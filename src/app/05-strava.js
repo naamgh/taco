@@ -248,6 +248,25 @@
     return 'HR drift ' + Math.round(h1) + ' → ' + Math.round(h2) + ' bpm (' + word + ': ' + (dec >= 0 ? '+' : '−') + Math.abs(dec) + '%)';
   }
 
+  // Whole minutes the ridden power sat in `zone` (the app's own bands, sweet
+  // spot included - see zoneForPct). Power is smoothed over 5 s so one-second
+  // jitter doesn't flick a steady effort in and out of a narrow band. Pauses
+  // record no samples, and skipped segments simply aren't there. null when
+  // there's no FTP or no power to judge by.
+  function riddenZoneMin(samples, zone){
+    var f = rideFtp();
+    if(!f || !samples || !samples.length || !zone) return null;
+    var win = [], sum = 0, secs = 0, seen = 0;
+    for(var i = 0; i < samples.length; i++){
+      var w = samples[i].power;
+      if(w === null || w === undefined){ win = []; sum = 0; continue; }
+      win.push(w); sum += w; seen++;
+      if(win.length > 5) sum -= win.shift();
+      if(zoneForPct(sum / win.length / f * 100) === zone) secs++;
+    }
+    return seen ? Math.round(secs / 60) : null;
+  }
+
   // Upload the ride just finished. Strava processes uploads asynchronously,
   // so poll until it hands back an activity id (or an error, e.g. duplicate).
   async function stravaUpload(){
@@ -264,12 +283,20 @@
       fd.append('data_type', 'fit');
       fd.append('name', wo ? wo.name : 'Indoor ride');
       if(wo){
-        // Same figures as the detail pane: the plan's zone, time in zone,
-        // TSS and normalised power at the FTP it was ridden with.
+        // What was actually ridden, not the plan: the rider may have trimmed
+        // the intensity, skipped intervals or stopped early. Same NP and TSS
+        // as the summary screen, plus time spent in the workout's zone.
         var zl = (ZONES[wo.zone] || ZONES.endurance).label;
-        var desc = wo.test
-          ? zl + ' · ' + wo.durationMin + ' min'
-          : zl + ' · ' + wo.workMin + ' min in zone · TSS ' + wo.tss + ' · Normalised ' + planPower(wo).np + ' W';
+        var rs = computeSummary(liveState.samples);
+        var parts = [zl];
+        if(wo.test) parts.push(Math.round(rs.duration / 60) + ' min');
+        else {
+          var zMin = riddenZoneMin(liveState.samples, wo.zone);
+          if(zMin !== null) parts.push(zMin + ' min in zone');
+          if(rs.tss !== null) parts.push('TSS ' + rs.tss);
+          if(rs.np !== null) parts.push('Normalised ' + rs.np + ' W');
+        }
+        var desc = parts.join(' · ');
         // Heart-rate drift of the working sets on its own line (plain-English
         // verdict + the numbers). Omitted for tests, ramps/ladders, and rides
         // without enough clean HR.
