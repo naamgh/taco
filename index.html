@@ -3686,6 +3686,25 @@
     .bt-tbl .w{display:none;}
   }
 
+  /* ============================================================
+     Training Log page (log.html, 11-log-mode.js): Calendar + Fitness only.
+     No close buttons (there's nothing behind them), no trainer/HR status,
+     and Workouts leaves for the full app. Phones get a section switch at
+     the top of each modal in place of the top bar.
+     ============================================================ */
+  .lm-switch{display:none;}
+  html[data-mode="log"] #trendsCloseBtn,
+  html[data-mode="log"] #logCloseBtn{display:none;}
+  html[data-mode="log"] #tbConns .tb-ind:not(.tb-ind-strava){display:none;}
+  html[data-mode="log"] .rn-item[data-view="workouts"]::after{content:" \2197";}
+  @media(max-width:900px){
+    html[data-mode="log"] .lm-switch{display:flex;align-items:flex-end;gap:22px;flex:none;margin:0 0 14px;border-bottom:1px solid var(--border);font-family:var(--display);}
+    .lm-switch button,.lm-switch a{font:inherit;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;margin-bottom:-1px;cursor:pointer;text-decoration:none;}
+    .lm-switch .on{color:var(--text-strong);border-bottom-color:var(--text);}
+    .lm-switch .lm-app{margin-left:auto;}
+    html[data-mode="log"] #trendsModal .trends-head{display:none;}   /* the switch names the page; Close is gone */
+  }
+
 </style>
 <script>
   // Apply the saved theme before anything paints, so there's no flash of the
@@ -4532,6 +4551,13 @@
   // Order used for the focus filter. Tests sit last and get a distinct chip.
   var FILTER_ZONES = ['endurance','tempo','sweetspot','threshold','vo2','anaerobic','test'];
 
+  // Training Log page (log.html): the same app opened straight into Calendar +
+  // Fitness, with no devices and no workout list. The build marks that copy's
+  // <html> with data-mode="log" and data-app-url (where the full app lives).
+  var LOG_MODE = document.documentElement.getAttribute('data-mode') === 'log';
+  var APP_URL = document.documentElement.getAttribute('data-app-url') || './';
+  var logDeskView = null;   // set by the desktop nav (10) so log mode (11) can open a view
+
   // Populated from library.json at startup.
   var WORKOUTS = [];
   var LIBRARY = null;
@@ -5361,7 +5387,7 @@
   // Until the rider searches or filters, the whole list sits blurred behind a
   // single "Find a workout" call, so the library isn't a wall on open. Engaging
   // (a pick, or "browse all") clears it for the session; Reset brings it back.
-  var browseAll = false, findLandingDone = false;
+  var browseAll = false, findLandingDone = LOG_MODE;   // the log page never lands on Quick Pick
   function isZeroQuery(){
     return filters.duration === null && filters.zone === null && filters.spice === null &&
            filters.shape === null && !filters.starredOnly && !(filters.search && filters.search.trim());
@@ -7394,6 +7420,25 @@
     return 'HR drift ' + Math.round(h1) + ' → ' + Math.round(h2) + ' bpm (' + word + ': ' + (dec >= 0 ? '+' : '−') + Math.abs(dec) + '%)';
   }
 
+  // Whole minutes the ridden power sat in `zone` (the app's own bands, sweet
+  // spot included - see zoneForPct). Power is smoothed over 5 s so one-second
+  // jitter doesn't flick a steady effort in and out of a narrow band. Pauses
+  // record no samples, and skipped segments simply aren't there. null when
+  // there's no FTP or no power to judge by.
+  function riddenZoneMin(samples, zone){
+    var f = rideFtp();
+    if(!f || !samples || !samples.length || !zone) return null;
+    var win = [], sum = 0, secs = 0, seen = 0;
+    for(var i = 0; i < samples.length; i++){
+      var w = samples[i].power;
+      if(w === null || w === undefined){ win = []; sum = 0; continue; }
+      win.push(w); sum += w; seen++;
+      if(win.length > 5) sum -= win.shift();
+      if(zoneForPct(sum / win.length / f * 100) === zone) secs++;
+    }
+    return seen ? Math.round(secs / 60) : null;
+  }
+
   // Upload the ride just finished. Strava processes uploads asynchronously,
   // so poll until it hands back an activity id (or an error, e.g. duplicate).
   async function stravaUpload(){
@@ -7410,12 +7455,20 @@
       fd.append('data_type', 'fit');
       fd.append('name', wo ? wo.name : 'Indoor ride');
       if(wo){
-        // Same figures as the detail pane: the plan's zone, time in zone,
-        // TSS and normalised power at the FTP it was ridden with.
+        // What was actually ridden, not the plan: the rider may have trimmed
+        // the intensity, skipped intervals or stopped early. Same NP and TSS
+        // as the summary screen, plus time spent in the workout's zone.
         var zl = (ZONES[wo.zone] || ZONES.endurance).label;
-        var desc = wo.test
-          ? zl + ' · ' + wo.durationMin + ' min'
-          : zl + ' · ' + wo.workMin + ' min in zone · TSS ' + wo.tss + ' · Normalised ' + planPower(wo).np + ' W';
+        var rs = computeSummary(liveState.samples);
+        var parts = [zl];
+        if(wo.test) parts.push(Math.round(rs.duration / 60) + ' min');
+        else {
+          var zMin = riddenZoneMin(liveState.samples, wo.zone);
+          if(zMin !== null) parts.push(zMin + ' min in zone');
+          if(rs.tss !== null) parts.push('TSS ' + rs.tss);
+          if(rs.np !== null) parts.push('Normalised ' + rs.np + ' W');
+        }
+        var desc = parts.join(' · ');
         // Heart-rate drift of the working sets on its own line (plain-English
         // verdict + the numbers). Omitted for tests, ramps/ladders, and rides
         // without enough clean HR.
@@ -9672,6 +9725,315 @@
   }
 
   // ============================================================
+  // .FIT EXPORT (for Strava / Garmin Connect / TrainingPeaks, etc.)
+  // ============================================================
+  var FIT_EPOCH_OFFSET = 631065600; // seconds between Unix epoch and FIT epoch (1989-12-31 00:00:00 UTC)
+
+  function fitTimestamp(dateMs){
+    return Math.floor(dateMs / 1000) - FIT_EPOCH_OFFSET;
+  }
+
+  function fitU8(v){ return [v & 0xFF]; }
+  function fitU16le(v){ return [v & 0xFF, (v >> 8) & 0xFF]; }
+  function fitU32le(v){ return [v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF]; }
+
+  var FIT_BASE = {
+    enum:   {id:0x00, size:1, write:fitU8,    invalid:0xFF},
+    uint8:  {id:0x02, size:1, write:fitU8,    invalid:0xFF},
+    uint16: {id:0x84, size:2, write:fitU16le, invalid:0xFFFF},
+    uint32: {id:0x86, size:4, write:fitU32le, invalid:0xFFFFFFFF}
+  };
+
+  function fitDefMessage(localNum, globalNum, fields){
+    var bytes = [];
+    bytes.push(0x40 | (localNum & 0x0F));
+    bytes.push(0); // reserved
+    bytes.push(0); // architecture: 0 = little endian
+    bytes.push(globalNum & 0xFF, (globalNum >> 8) & 0xFF);
+    bytes.push(fields.length);
+    fields.forEach(function(f){
+      bytes.push(f.num, FIT_BASE[f.base].size, FIT_BASE[f.base].id);
+    });
+    return bytes;
+  }
+
+  function fitDataMessage(localNum, fields, values){
+    var bytes = [localNum & 0x0F];
+    fields.forEach(function(f, i){
+      var v = values[i];
+      if(v === null || v === undefined) v = FIT_BASE[f.base].invalid;
+      bytes = bytes.concat(FIT_BASE[f.base].write(v));
+    });
+    return bytes;
+  }
+
+  function fitCrc16(bytes, seed){
+    var crcTable = [0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,
+                    0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
+    var crc = seed || 0;
+    for(var i = 0; i < bytes.length; i++){
+      var b = bytes[i];
+      var tmp = crcTable[crc & 0xF];
+      crc = (crc >> 4) & 0x0FFF;
+      crc = crc ^ tmp ^ crcTable[b & 0xF];
+      tmp = crcTable[crc & 0xF];
+      crc = (crc >> 4) & 0x0FFF;
+      crc = crc ^ tmp ^ crcTable[(b >> 4) & 0xF];
+    }
+    return crc;
+  }
+
+  var FIT_FILE_ID_FIELDS = [
+    {num:0, base:'enum'}, {num:1, base:'uint16'}, {num:2, base:'uint16'},
+    {num:3, base:'uint32'}, {num:4, base:'uint32'}
+  ];
+  var FIT_RECORD_FIELDS = [
+    {num:253, base:'uint32'}, // timestamp
+    {num:3,   base:'uint8'},  // heart_rate
+    {num:4,   base:'uint8'},  // cadence
+    {num:7,   base:'uint16'}, // power
+    {num:5,   base:'uint32'}, // distance (cm)
+    {num:6,   base:'uint16'}  // speed (mm/s)
+  ];
+
+  // Virtual speed from power, the way TrainerRoad and Wahoo fill in a
+  // trainer ride: a flat road, 85 kg rider+bike, Crr 0.004, CdA 0.32.
+  // Strava's web analysis keys its charts off the distance stream and shows
+  // nothing without one, even when power and HR are all there — the phone
+  // app copes, the website doesn't. The numbers are a plausible flat-road
+  // equivalent, not a measurement.
+  var VSPEED = {mass:85, crr:0.004, cda:0.32, rho:1.226, g:9.81};
+  function virtualSpeed(watts){
+    if(!(watts > 0)) return 0;
+    var roll = VSPEED.crr * VSPEED.mass * VSPEED.g, aero = 0.5 * VSPEED.rho * VSPEED.cda;
+    var v = 5;
+    for(var i = 0; i < 12; i++){            // Newton on P = roll*v + aero*v^3
+      var f = roll * v + aero * v * v * v - watts;
+      var d = roll + 3 * aero * v * v;
+      v -= f / d;
+      if(v < 0.1) v = 0.1;
+    }
+    return v;                                // m/s
+  }
+  // Cumulative distance per sample (m), one second per sample.
+  function virtualDistances(samples){
+    var out = [], dist = 0;
+    for(var i = 0; i < samples.length; i++){
+      var p = samples[i].power;
+      var v = p === null || p === undefined ? 0 : virtualSpeed(p);
+      dist += v;
+      out.push({v:v, d:dist});
+    }
+    return out;
+  }
+  // Lap field numbers are NOT the same as the session's: lap avg_heart_rate is
+  // 15 and avg_power 19, where the session uses 16 and 20. Getting these wrong
+  // produces a file that parses cleanly and shows nonsense.
+  var FIT_LAP_FIELDS = [
+    {num:254, base:'uint16'}, // message_index (must increment from 0)
+    {num:253, base:'uint32'}, // timestamp (lap end)
+    {num:0,   base:'enum'},   // event = 9 (lap)
+    {num:1,   base:'enum'},   // event_type = 1 (stop)
+    {num:2,   base:'uint32'}, // start_time
+    {num:7,   base:'uint32'}, // total_elapsed_time (ms)
+    {num:8,   base:'uint32'}, // total_timer_time (ms)
+    {num:15,  base:'uint8'},  // avg_heart_rate
+    {num:16,  base:'uint8'},  // max_heart_rate
+    {num:17,  base:'uint8'},  // avg_cadence
+    {num:18,  base:'uint8'},  // max_cadence
+    {num:19,  base:'uint16'}, // avg_power
+    {num:20,  base:'uint16'}, // max_power
+    {num:9,   base:'uint32'}  // total_distance (cm)
+  ];
+  var FIT_SESSION_FIELDS = [
+    {num:253, base:'uint32'}, {num:0, base:'enum'}, {num:1, base:'enum'}, {num:2, base:'uint32'},
+    {num:5, base:'enum'}, {num:6, base:'enum'}, {num:7, base:'uint32'}, {num:8, base:'uint32'},
+    {num:25, base:'uint16'},  // first_lap_index
+    {num:26, base:'uint16'},  // num_laps
+    {num:9,  base:'uint32'}   // total_distance (cm)
+  ];
+  // 58 = virtual_activity. This is the byte Strava reads to file a ride as a
+  // Virtual Ride (it's what Zwift and Rouvy write); indoor_cycling (6) lands
+  // as a plain Ride with the trainer flag. Applies to hand-uploaded .fit
+  // downloads as well as the direct sync.
+  var FIT_SUB_SPORT_VIRTUAL_ACTIVITY = 58;
+  var FIT_ACTIVITY_FIELDS = [
+    {num:253, base:'uint32'}, {num:0, base:'uint32'}, {num:1, base:'uint16'},
+    {num:2, base:'enum'}, {num:3, base:'enum'}, {num:4, base:'enum'}
+  ];
+
+  function buildFitActivity(samples, startDateMs, laps){
+    var startFit = fitTimestamp(startDateMs);
+    var durationSec = samples.length;
+    var endFit = startFit + durationSec;
+
+    // A ride ended before the first segment boundary has no recorded laps;
+    // FIT still wants at least one, so fall back to a single whole-ride lap.
+    if(!laps || !laps.length) laps = [{start:0, end:durationSec}];
+
+    var recs = [];
+    recs = recs.concat(fitDefMessage(0, 0, FIT_FILE_ID_FIELDS));
+    recs = recs.concat(fitDataMessage(0, FIT_FILE_ID_FIELDS, [4, 255, 0, 1, startFit]));
+
+    var vd = virtualDistances(samples);
+    var totalCm = vd.length ? Math.round(vd[vd.length - 1].d * 100) : 0;
+
+    recs = recs.concat(fitDefMessage(1, 20, FIT_RECORD_FIELDS));
+    // Sample i holds the reading at the end of second i+1, so the first
+    // record naturally lands at start+1. Strava takes elapsed time from the
+    // record span rather than the session field, which left every ride one
+    // second short. Head units write a record the instant the timer starts,
+    // so do the same: stamp the first reading at the start time as well.
+    if(samples.length){
+      var s0 = samples[0];
+      recs = recs.concat(fitDataMessage(1, FIT_RECORD_FIELDS, [startFit, s0.hr, s0.cadence, s0.power, 0, Math.round(vd[0].v * 1000)]));
+    }
+    samples.forEach(function(s, i){
+      var ts = startFit + Math.round(s.t / 1000);
+      recs = recs.concat(fitDataMessage(1, FIT_RECORD_FIELDS, [
+        ts, s.hr, s.cadence, s.power, Math.round(vd[i].d * 100), Math.round(vd[i].v * 1000)
+      ]));
+    });
+
+    // One lap per interval as actually ridden. Samples are 1 Hz with sample i
+    // covering second i+1, so seconds start+1..end map to indices start..end-1.
+    recs = recs.concat(fitDefMessage(2, 19, FIT_LAP_FIELDS));
+    laps.forEach(function(lap, i){
+      var st = computeSummary(samples.slice(lap.start, lap.end));
+      var durMs = (lap.end - lap.start) * 1000;
+      var dFrom = lap.start > 0 ? vd[lap.start - 1].d : 0;
+      var dTo = lap.end > 0 ? vd[lap.end - 1].d : 0;
+      recs = recs.concat(fitDataMessage(2, FIT_LAP_FIELDS, [
+        i, startFit + lap.end, 9, 1, startFit + lap.start, durMs, durMs,
+        st.avgHr, st.maxHr, st.avgCadence, st.maxCadence, st.avgPower, st.maxPower,
+        Math.round((dTo - dFrom) * 100)
+      ]));
+    });
+
+    recs = recs.concat(fitDefMessage(3, 18, FIT_SESSION_FIELDS));
+    recs = recs.concat(fitDataMessage(3, FIT_SESSION_FIELDS, [
+      endFit, 8, 1, startFit, 2, FIT_SUB_SPORT_VIRTUAL_ACTIVITY, durationSec * 1000, durationSec * 1000, 0, laps.length, totalCm
+    ]));
+
+    recs = recs.concat(fitDefMessage(4, 34, FIT_ACTIVITY_FIELDS));
+    recs = recs.concat(fitDataMessage(4, FIT_ACTIVITY_FIELDS, [endFit, durationSec * 1000, 1, 0, 26, 1]));
+
+    var header = [14, 0x10, 0x64, 0x00, 0, 0, 0, 0, 0x2E, 0x46, 0x49, 0x54];
+    var dataSize = recs.length;
+    header[4] = dataSize & 0xFF;
+    header[5] = (dataSize >> 8) & 0xFF;
+    header[6] = (dataSize >> 16) & 0xFF;
+    header[7] = (dataSize >> 24) & 0xFF;
+    var headerCrc = fitCrc16(header, 0);
+    header = header.concat([headerCrc & 0xFF, (headerCrc >> 8) & 0xFF]);
+
+    var fileBytes = header.concat(recs);
+    var finalCrc = fitCrc16(fileBytes, 0);
+    fileBytes = fileBytes.concat([finalCrc & 0xFF, (finalCrc >> 8) & 0xFF]);
+
+    return new Uint8Array(fileBytes);
+  }
+
+  // ---- theme ----
+  // The <head> script already set data-theme before first paint; this just
+  // keeps the toggle, the chart colours and storage in step with it.
+  var THEME_KEY = 'ftpPlan_theme_v1';
+  function currentTheme(){ return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function applyTheme(theme){
+    if(theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    try{ localStorage.setItem(THEME_KEY, theme); }catch(e){}
+    els.themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+    els.themeToggle.title = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+    refreshChartColors();
+    if(liveState.active){ setupLiveChartCanvas(); drawLiveChart(); }
+  }
+  els.themeToggle.addEventListener('click', function(){
+    applyTheme(currentTheme() === 'light' ? 'dark' : 'light');
+  });
+  applyTheme(currentTheme());
+
+  // ---- quick guide ----
+  // Click toggles it open (was hover); Esc or clicking elsewhere closes.
+  // Positioned beside the button and clamped so it never opens off-screen.
+  // On desktop the guide is triggered from the rail util button, so anchor the
+  // popover to whichever trigger is actually visible (the menu's guideBtn is
+  // hidden on desktop and would give a zero rect at 0,0).
+  function guideAnchor(){
+    var rg = document.getElementById('railGuide');
+    return (rg && rg.offsetParent !== null) ? rg : els.guideBtn;
+  }
+  function placeGuide(){
+    var pop = els.guidePop, r = guideAnchor().getBoundingClientRect();
+    pop.style.display = 'block';
+    var pw = pop.offsetWidth, ph = pop.offsetHeight, m = 12;
+    // Prefer to the right of the button, bottom-aligned with it; fall back
+    // to above/anywhere that fits.
+    var left = r.right + 10;
+    if(left + pw > window.innerWidth - m) left = Math.max(m, window.innerWidth - m - pw);
+    var top = r.bottom - ph;
+    if(top < m) top = m;
+    if(top + ph > window.innerHeight - m) top = Math.max(m, window.innerHeight - m - ph);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+  function guideOpen(){ return els.guidePop.style.display !== 'none' && els.guidePop.style.display !== ''; }
+  function showGuide(){ placeGuide(); els.guideBtn.classList.add('on'); }
+  function hideGuide(){ els.guidePop.style.display = 'none'; els.guideBtn.classList.remove('on'); }
+  els.guideBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(guideOpen()) hideGuide(); else showGuide();
+  });
+  document.addEventListener('click', function(e){
+    var rg = document.getElementById('railGuide');
+    if(guideOpen() && !els.guidePop.contains(e.target) && !els.guideBtn.contains(e.target) && !(rg && rg.contains(e.target))) hideGuide();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && guideOpen()) hideGuide();
+  });
+  window.addEventListener('resize', function(){ if(guideOpen()) placeGuide(); });
+
+  // Spacebar: pause while riding, "Resume now" while paused. Ignored when
+  // typing in a field, and the default is swallowed so a focused button
+  // doesn't also get "clicked" by the same press.
+  document.addEventListener('keydown', function(e){
+    if(e.code !== 'Space' || !liveState.active) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if(liveState.phase === 'running' && !liveState.paused){
+      e.preventDefault();
+      pauseWorkout('manual');
+    } else if(liveState.phase === 'waiting' && liveState.armMode === 'resume'){
+      e.preventDefault();
+      initAudio();
+      resumeWorkout();
+    }
+  });
+
+  // Offline fallback for the hosted copy. Network-first, so a push to the
+  // repo is picked up on the next open rather than a stale cache winning.
+  // Skipped on localhost: the local dev server has no sw.js and doesn't need one.
+  if('serviceWorker' in navigator && location.protocol === 'https:'){
+    navigator.serviceWorker.register('sw.js').catch(function(e){ console.log('Service worker not registered:', e && e.message); });
+  }
+
+  checkBleSupport();
+  updateDeviceUI();   // shows "Reconnect" if a device is remembered
+  updateStravaUI();
+  // Verify a remembered Strava session is still live (token due → refresh now;
+  // revoked/expired → sign out), so "connected" always reflects reality.
+  if(typeof stravaValidateSession === 'function') stravaValidateSession();
+  // Coming back from Strava's consent page (or reopening after a ride that
+  // never got closed): finish the sign-in, then bring the parked ride back.
+  stravaHandleCallback().then(function(){ restoreStashedRide(); });
+  renderSortMenu();
+  updateStarFilterUI();
+  els.ftpInput.value = hasFtp() ? ftp : '';
+  els.maxHrInput.value = maxHr || '';
+  els.zonePopFtp.textContent = hasFtp() ? ftp : '—';
+  renderZoneTable();
+
+  // ============================================================
   // RIDE LOG
   // ============================================================
   // Every finished ride is kept, in this browser, in IndexedDB — binary-safe
@@ -10642,6 +11004,10 @@
   // Apply the filter and jump back to the library; clears the rest so the list
   // isn't accidentally empty.
   function browsePlanZone(base, duration){
+    if(LOG_MODE){   // hand the same filter to the full app
+      location.href = APP_URL + '#browse=' + encodeURIComponent([base.zone || '', base.spice != null ? base.spice : '', duration || ''].join(','));
+      return;
+    }
     filters.zone = base.zone; filters.spice = base.spice != null ? spiceGroupOf(base.spice) : null; filters.duration = duration || null; filters.shape = null;
     filters.search = ''; filters.starredOnly = false;
     if(els.searchBox) els.searchBox.value = '';
@@ -12623,6 +12989,7 @@
   // intervals before starting. The list narrows to that zone (other filters
   // cleared, like the calendar's "Show me…") so the workout is sure to be in it.
   function viewWorkout(key){
+    if(LOG_MODE){ location.href = APP_URL + '#workout=' + encodeURIComponent(key); return; }   // the list lives in the full app
     var wo = byKey(key); if(!wo) return;
     closeTrends();
     if(typeof closeLog === 'function') closeLog();
@@ -12666,320 +13033,12 @@
     if(e.target.closest('[data-ftp-ramp]')){
       var ramp = WORKOUTS.filter(function(w){ return w.test === 'ramp'; })[0];
       if(!ramp) return;
+      if(LOG_MODE){ viewWorkout(ramp.key); return; }
       closeTrends();
       if(typeof selectWorkout === 'function') selectWorkout(ramp.key, {scrollIntoView:true});
       startWorkout(ramp.key);
     }
   });
-
-  // ============================================================
-  // .FIT EXPORT (for Strava / Garmin Connect / TrainingPeaks, etc.)
-  // ============================================================
-  var FIT_EPOCH_OFFSET = 631065600; // seconds between Unix epoch and FIT epoch (1989-12-31 00:00:00 UTC)
-
-  function fitTimestamp(dateMs){
-    return Math.floor(dateMs / 1000) - FIT_EPOCH_OFFSET;
-  }
-
-  function fitU8(v){ return [v & 0xFF]; }
-  function fitU16le(v){ return [v & 0xFF, (v >> 8) & 0xFF]; }
-  function fitU32le(v){ return [v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF]; }
-
-  var FIT_BASE = {
-    enum:   {id:0x00, size:1, write:fitU8,    invalid:0xFF},
-    uint8:  {id:0x02, size:1, write:fitU8,    invalid:0xFF},
-    uint16: {id:0x84, size:2, write:fitU16le, invalid:0xFFFF},
-    uint32: {id:0x86, size:4, write:fitU32le, invalid:0xFFFFFFFF}
-  };
-
-  function fitDefMessage(localNum, globalNum, fields){
-    var bytes = [];
-    bytes.push(0x40 | (localNum & 0x0F));
-    bytes.push(0); // reserved
-    bytes.push(0); // architecture: 0 = little endian
-    bytes.push(globalNum & 0xFF, (globalNum >> 8) & 0xFF);
-    bytes.push(fields.length);
-    fields.forEach(function(f){
-      bytes.push(f.num, FIT_BASE[f.base].size, FIT_BASE[f.base].id);
-    });
-    return bytes;
-  }
-
-  function fitDataMessage(localNum, fields, values){
-    var bytes = [localNum & 0x0F];
-    fields.forEach(function(f, i){
-      var v = values[i];
-      if(v === null || v === undefined) v = FIT_BASE[f.base].invalid;
-      bytes = bytes.concat(FIT_BASE[f.base].write(v));
-    });
-    return bytes;
-  }
-
-  function fitCrc16(bytes, seed){
-    var crcTable = [0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,
-                    0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
-    var crc = seed || 0;
-    for(var i = 0; i < bytes.length; i++){
-      var b = bytes[i];
-      var tmp = crcTable[crc & 0xF];
-      crc = (crc >> 4) & 0x0FFF;
-      crc = crc ^ tmp ^ crcTable[b & 0xF];
-      tmp = crcTable[crc & 0xF];
-      crc = (crc >> 4) & 0x0FFF;
-      crc = crc ^ tmp ^ crcTable[(b >> 4) & 0xF];
-    }
-    return crc;
-  }
-
-  var FIT_FILE_ID_FIELDS = [
-    {num:0, base:'enum'}, {num:1, base:'uint16'}, {num:2, base:'uint16'},
-    {num:3, base:'uint32'}, {num:4, base:'uint32'}
-  ];
-  var FIT_RECORD_FIELDS = [
-    {num:253, base:'uint32'}, // timestamp
-    {num:3,   base:'uint8'},  // heart_rate
-    {num:4,   base:'uint8'},  // cadence
-    {num:7,   base:'uint16'}, // power
-    {num:5,   base:'uint32'}, // distance (cm)
-    {num:6,   base:'uint16'}  // speed (mm/s)
-  ];
-
-  // Virtual speed from power, the way TrainerRoad and Wahoo fill in a
-  // trainer ride: a flat road, 85 kg rider+bike, Crr 0.004, CdA 0.32.
-  // Strava's web analysis keys its charts off the distance stream and shows
-  // nothing without one, even when power and HR are all there — the phone
-  // app copes, the website doesn't. The numbers are a plausible flat-road
-  // equivalent, not a measurement.
-  var VSPEED = {mass:85, crr:0.004, cda:0.32, rho:1.226, g:9.81};
-  function virtualSpeed(watts){
-    if(!(watts > 0)) return 0;
-    var roll = VSPEED.crr * VSPEED.mass * VSPEED.g, aero = 0.5 * VSPEED.rho * VSPEED.cda;
-    var v = 5;
-    for(var i = 0; i < 12; i++){            // Newton on P = roll*v + aero*v^3
-      var f = roll * v + aero * v * v * v - watts;
-      var d = roll + 3 * aero * v * v;
-      v -= f / d;
-      if(v < 0.1) v = 0.1;
-    }
-    return v;                                // m/s
-  }
-  // Cumulative distance per sample (m), one second per sample.
-  function virtualDistances(samples){
-    var out = [], dist = 0;
-    for(var i = 0; i < samples.length; i++){
-      var p = samples[i].power;
-      var v = p === null || p === undefined ? 0 : virtualSpeed(p);
-      dist += v;
-      out.push({v:v, d:dist});
-    }
-    return out;
-  }
-  // Lap field numbers are NOT the same as the session's: lap avg_heart_rate is
-  // 15 and avg_power 19, where the session uses 16 and 20. Getting these wrong
-  // produces a file that parses cleanly and shows nonsense.
-  var FIT_LAP_FIELDS = [
-    {num:254, base:'uint16'}, // message_index (must increment from 0)
-    {num:253, base:'uint32'}, // timestamp (lap end)
-    {num:0,   base:'enum'},   // event = 9 (lap)
-    {num:1,   base:'enum'},   // event_type = 1 (stop)
-    {num:2,   base:'uint32'}, // start_time
-    {num:7,   base:'uint32'}, // total_elapsed_time (ms)
-    {num:8,   base:'uint32'}, // total_timer_time (ms)
-    {num:15,  base:'uint8'},  // avg_heart_rate
-    {num:16,  base:'uint8'},  // max_heart_rate
-    {num:17,  base:'uint8'},  // avg_cadence
-    {num:18,  base:'uint8'},  // max_cadence
-    {num:19,  base:'uint16'}, // avg_power
-    {num:20,  base:'uint16'}, // max_power
-    {num:9,   base:'uint32'}  // total_distance (cm)
-  ];
-  var FIT_SESSION_FIELDS = [
-    {num:253, base:'uint32'}, {num:0, base:'enum'}, {num:1, base:'enum'}, {num:2, base:'uint32'},
-    {num:5, base:'enum'}, {num:6, base:'enum'}, {num:7, base:'uint32'}, {num:8, base:'uint32'},
-    {num:25, base:'uint16'},  // first_lap_index
-    {num:26, base:'uint16'},  // num_laps
-    {num:9,  base:'uint32'}   // total_distance (cm)
-  ];
-  // 58 = virtual_activity. This is the byte Strava reads to file a ride as a
-  // Virtual Ride (it's what Zwift and Rouvy write); indoor_cycling (6) lands
-  // as a plain Ride with the trainer flag. Applies to hand-uploaded .fit
-  // downloads as well as the direct sync.
-  var FIT_SUB_SPORT_VIRTUAL_ACTIVITY = 58;
-  var FIT_ACTIVITY_FIELDS = [
-    {num:253, base:'uint32'}, {num:0, base:'uint32'}, {num:1, base:'uint16'},
-    {num:2, base:'enum'}, {num:3, base:'enum'}, {num:4, base:'enum'}
-  ];
-
-  function buildFitActivity(samples, startDateMs, laps){
-    var startFit = fitTimestamp(startDateMs);
-    var durationSec = samples.length;
-    var endFit = startFit + durationSec;
-
-    // A ride ended before the first segment boundary has no recorded laps;
-    // FIT still wants at least one, so fall back to a single whole-ride lap.
-    if(!laps || !laps.length) laps = [{start:0, end:durationSec}];
-
-    var recs = [];
-    recs = recs.concat(fitDefMessage(0, 0, FIT_FILE_ID_FIELDS));
-    recs = recs.concat(fitDataMessage(0, FIT_FILE_ID_FIELDS, [4, 255, 0, 1, startFit]));
-
-    var vd = virtualDistances(samples);
-    var totalCm = vd.length ? Math.round(vd[vd.length - 1].d * 100) : 0;
-
-    recs = recs.concat(fitDefMessage(1, 20, FIT_RECORD_FIELDS));
-    // Sample i holds the reading at the end of second i+1, so the first
-    // record naturally lands at start+1. Strava takes elapsed time from the
-    // record span rather than the session field, which left every ride one
-    // second short. Head units write a record the instant the timer starts,
-    // so do the same: stamp the first reading at the start time as well.
-    if(samples.length){
-      var s0 = samples[0];
-      recs = recs.concat(fitDataMessage(1, FIT_RECORD_FIELDS, [startFit, s0.hr, s0.cadence, s0.power, 0, Math.round(vd[0].v * 1000)]));
-    }
-    samples.forEach(function(s, i){
-      var ts = startFit + Math.round(s.t / 1000);
-      recs = recs.concat(fitDataMessage(1, FIT_RECORD_FIELDS, [
-        ts, s.hr, s.cadence, s.power, Math.round(vd[i].d * 100), Math.round(vd[i].v * 1000)
-      ]));
-    });
-
-    // One lap per interval as actually ridden. Samples are 1 Hz with sample i
-    // covering second i+1, so seconds start+1..end map to indices start..end-1.
-    recs = recs.concat(fitDefMessage(2, 19, FIT_LAP_FIELDS));
-    laps.forEach(function(lap, i){
-      var st = computeSummary(samples.slice(lap.start, lap.end));
-      var durMs = (lap.end - lap.start) * 1000;
-      var dFrom = lap.start > 0 ? vd[lap.start - 1].d : 0;
-      var dTo = lap.end > 0 ? vd[lap.end - 1].d : 0;
-      recs = recs.concat(fitDataMessage(2, FIT_LAP_FIELDS, [
-        i, startFit + lap.end, 9, 1, startFit + lap.start, durMs, durMs,
-        st.avgHr, st.maxHr, st.avgCadence, st.maxCadence, st.avgPower, st.maxPower,
-        Math.round((dTo - dFrom) * 100)
-      ]));
-    });
-
-    recs = recs.concat(fitDefMessage(3, 18, FIT_SESSION_FIELDS));
-    recs = recs.concat(fitDataMessage(3, FIT_SESSION_FIELDS, [
-      endFit, 8, 1, startFit, 2, FIT_SUB_SPORT_VIRTUAL_ACTIVITY, durationSec * 1000, durationSec * 1000, 0, laps.length, totalCm
-    ]));
-
-    recs = recs.concat(fitDefMessage(4, 34, FIT_ACTIVITY_FIELDS));
-    recs = recs.concat(fitDataMessage(4, FIT_ACTIVITY_FIELDS, [endFit, durationSec * 1000, 1, 0, 26, 1]));
-
-    var header = [14, 0x10, 0x64, 0x00, 0, 0, 0, 0, 0x2E, 0x46, 0x49, 0x54];
-    var dataSize = recs.length;
-    header[4] = dataSize & 0xFF;
-    header[5] = (dataSize >> 8) & 0xFF;
-    header[6] = (dataSize >> 16) & 0xFF;
-    header[7] = (dataSize >> 24) & 0xFF;
-    var headerCrc = fitCrc16(header, 0);
-    header = header.concat([headerCrc & 0xFF, (headerCrc >> 8) & 0xFF]);
-
-    var fileBytes = header.concat(recs);
-    var finalCrc = fitCrc16(fileBytes, 0);
-    fileBytes = fileBytes.concat([finalCrc & 0xFF, (finalCrc >> 8) & 0xFF]);
-
-    return new Uint8Array(fileBytes);
-  }
-
-  // ---- theme ----
-  // The <head> script already set data-theme before first paint; this just
-  // keeps the toggle, the chart colours and storage in step with it.
-  var THEME_KEY = 'ftpPlan_theme_v1';
-  function currentTheme(){ return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
-  function applyTheme(theme){
-    if(theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-    else document.documentElement.removeAttribute('data-theme');
-    try{ localStorage.setItem(THEME_KEY, theme); }catch(e){}
-    els.themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-    els.themeToggle.title = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
-    refreshChartColors();
-    if(liveState.active){ setupLiveChartCanvas(); drawLiveChart(); }
-  }
-  els.themeToggle.addEventListener('click', function(){
-    applyTheme(currentTheme() === 'light' ? 'dark' : 'light');
-  });
-  applyTheme(currentTheme());
-
-  // ---- quick guide ----
-  // Click toggles it open (was hover); Esc or clicking elsewhere closes.
-  // Positioned beside the button and clamped so it never opens off-screen.
-  // On desktop the guide is triggered from the rail util button, so anchor the
-  // popover to whichever trigger is actually visible (the menu's guideBtn is
-  // hidden on desktop and would give a zero rect at 0,0).
-  function guideAnchor(){
-    var rg = document.getElementById('railGuide');
-    return (rg && rg.offsetParent !== null) ? rg : els.guideBtn;
-  }
-  function placeGuide(){
-    var pop = els.guidePop, r = guideAnchor().getBoundingClientRect();
-    pop.style.display = 'block';
-    var pw = pop.offsetWidth, ph = pop.offsetHeight, m = 12;
-    // Prefer to the right of the button, bottom-aligned with it; fall back
-    // to above/anywhere that fits.
-    var left = r.right + 10;
-    if(left + pw > window.innerWidth - m) left = Math.max(m, window.innerWidth - m - pw);
-    var top = r.bottom - ph;
-    if(top < m) top = m;
-    if(top + ph > window.innerHeight - m) top = Math.max(m, window.innerHeight - m - ph);
-    pop.style.left = left + 'px';
-    pop.style.top = top + 'px';
-  }
-  function guideOpen(){ return els.guidePop.style.display !== 'none' && els.guidePop.style.display !== ''; }
-  function showGuide(){ placeGuide(); els.guideBtn.classList.add('on'); }
-  function hideGuide(){ els.guidePop.style.display = 'none'; els.guideBtn.classList.remove('on'); }
-  els.guideBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(guideOpen()) hideGuide(); else showGuide();
-  });
-  document.addEventListener('click', function(e){
-    var rg = document.getElementById('railGuide');
-    if(guideOpen() && !els.guidePop.contains(e.target) && !els.guideBtn.contains(e.target) && !(rg && rg.contains(e.target))) hideGuide();
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && guideOpen()) hideGuide();
-  });
-  window.addEventListener('resize', function(){ if(guideOpen()) placeGuide(); });
-
-  // Spacebar: pause while riding, "Resume now" while paused. Ignored when
-  // typing in a field, and the default is swallowed so a focused button
-  // doesn't also get "clicked" by the same press.
-  document.addEventListener('keydown', function(e){
-    if(e.code !== 'Space' || !liveState.active) return;
-    var tag = (e.target && e.target.tagName) || '';
-    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if(liveState.phase === 'running' && !liveState.paused){
-      e.preventDefault();
-      pauseWorkout('manual');
-    } else if(liveState.phase === 'waiting' && liveState.armMode === 'resume'){
-      e.preventDefault();
-      initAudio();
-      resumeWorkout();
-    }
-  });
-
-  // Offline fallback for the hosted copy. Network-first, so a push to the
-  // repo is picked up on the next open rather than a stale cache winning.
-  // Skipped on localhost: the local dev server has no sw.js and doesn't need one.
-  if('serviceWorker' in navigator && location.protocol === 'https:'){
-    navigator.serviceWorker.register('sw.js').catch(function(e){ console.log('Service worker not registered:', e && e.message); });
-  }
-
-  checkBleSupport();
-  updateDeviceUI();   // shows "Reconnect" if a device is remembered
-  updateStravaUI();
-  // Verify a remembered Strava session is still live (token due → refresh now;
-  // revoked/expired → sign out), so "connected" always reflects reality.
-  if(typeof stravaValidateSession === 'function') stravaValidateSession();
-  // Coming back from Strava's consent page (or reopening after a ride that
-  // never got closed): finish the sign-in, then bring the parked ride back.
-  stravaHandleCallback().then(function(){ restoreStashedRide(); });
-  renderSortMenu();
-  updateStarFilterUI();
-  els.ftpInput.value = hasFtp() ? ftp : '';
-  els.maxHrInput.value = maxHr || '';
-  els.zonePopFtp.textContent = hasFtp() ? ftp : '—';
-  renderZoneTable();
 
   // ============================================================
   // FITNESS › BETA — charts on trial (from mockups/typographic-fitness-new-charts.html)
@@ -13314,6 +13373,8 @@
     // deferred so the on-load Strava token validation settles first.
     if(typeof maybeAutoSync === 'function') setTimeout(maybeAutoSync, 1500);
     dismissLoadScreen();
+    // The log page has no rides to start: no FTP prompt, no trainer pairing.
+    if(LOG_MODE) return;
     // After the library exists, so the prompt can name the real ramp test.
     maybeShowIntro();
     // Needs no click, so it can start as soon as the page is up.
@@ -13380,8 +13441,11 @@
     function shown(m){ return m && m.style.display !== 'none'; }
 
     var PAGE = {workouts:'Workouts', calendar:'Calendar', fitness:'Fitness'};
+    var lastLogView = 'calendar';
     function setDeskView(v){
       if(!PAGE[v]) v = 'workouts';
+      if(LOG_MODE && v === 'workouts'){ location.href = APP_URL; return; }   // the full app is its own page
+      if(LOG_MODE) lastLogView = v;
       if(v !== 'calendar' && shown(logModal) && typeof closeLog === 'function') closeLog();
       if(v !== 'fitness' && shown(trendsModal)) trendsModal.style.display = 'none';
       document.body.setAttribute('data-deskview', v);
@@ -13391,6 +13455,7 @@
       if(v === 'calendar' && els.logBtn) els.logBtn.click();
       else if(v === 'fitness' && els.trendsBtn) els.trendsBtn.click();
     }
+    logDeskView = setDeskView;
     railNav.addEventListener('click', function(e){
       var b = e.target.closest('.rn-item'); if(b) setDeskView(b.getAttribute('data-view'));
     });
@@ -13399,6 +13464,12 @@
     // display to snap the nav back to Workouts.
     function resync(){
       if(isMobile()) return;
+      // Log page: there's nothing behind the modals, so a close (Esc) reopens the
+      // last view. Deferred, because switching views closes one before opening the other.
+      if(LOG_MODE){
+        setTimeout(function(){ if(!isMobile() && !shown(logModal) && !shown(trendsModal)) setDeskView(lastLogView); }, 0);
+        return;
+      }
       if(!shown(logModal) && !shown(trendsModal) && document.body.getAttribute('data-deskview') !== 'workouts') setDeskView('workouts');
     }
     [logModal, trendsModal].forEach(function(m){
@@ -13679,6 +13750,65 @@
       onFiltersRendered = updateFacets;   // every renderFilters refreshes the bar
       updateFacets();                     // once now, if the library is already in
     }
+  })();
+
+  // ============================================================
+  // TRAINING LOG PAGE (log.html) + hand-offs from it
+  // ============================================================
+  // The log page is this same app built with <html data-mode="log">: it opens
+  // straight into Calendar, keeps Calendar or Fitness on screen, and sends
+  // anything to do with the workout list to the full app (APP_URL) via the
+  // URL hash. The full app picks those hashes up here once it has booted.
+  (function(){
+    if(!LOG_MODE){
+      // #workout=<key> → open that workout's card; #browse=zone,spice,duration → the
+      // calendar's "Show me … workouts" filter.
+      var m = location.hash.match(/^#(workout|browse)=(.*)$/);
+      if(!m) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      var arg = decodeURIComponent(m[2]);
+      if(m[1] === 'workout'){ viewWorkout(arg); return; }
+      var p = arg.split(','), spice = p[1] === '' || p[1] === undefined ? null : (isNaN(+p[1]) ? p[1] : +p[1]);
+      browseAll = true;
+      closeFindModal();
+      browsePlanZone({zone:p[0] || null, spice:spice}, +p[2] || null);
+      return;
+    }
+
+    document.title = 'Training Log';
+    var mq = window.matchMedia('(max-width:900px)');
+    function shown(m){ return m && m.style.display !== 'none'; }
+    var last = 'calendar';
+
+    // Phone: no top bar, so each modal gets a small section switch at its top.
+    function switchHTML(on){
+      return '<nav class="lm-switch" aria-label="Sections">' +
+        '<button type="button" data-lm="calendar"' + (on === 'calendar' ? ' class="on" aria-current="page"' : '') + '>Calendar</button>' +
+        '<button type="button" data-lm="fitness"' + (on === 'fitness' ? ' class="on" aria-current="page"' : '') + '>Fitness</button>' +
+        '<a href="' + APP_URL + '" class="lm-app">Workouts ↗</a></nav>';
+    }
+    [[els.logModal, 'calendar'], [els.trendsModal, 'fitness']].forEach(function(p){
+      var inner = p[0] && p[0].querySelector('.live-inner');
+      if(inner) inner.insertAdjacentHTML('afterbegin', switchHTML(p[1]));
+    });
+    function open(v){
+      last = v;
+      if(!mq.matches && logDeskView){ logDeskView(v); return; }
+      if(v === 'calendar'){ if(shown(els.trendsModal)) closeTrends(); if(!shown(els.logModal)) els.logBtn.click(); }
+      else { if(shown(els.logModal)) closeLog(); if(!shown(els.trendsModal)) els.trendsBtn.click(); }
+    }
+    document.addEventListener('click', function(e){
+      var b = e.target.closest('.lm-switch [data-lm]'); if(b) open(b.getAttribute('data-lm'));
+    });
+    // Phone: nothing sits behind the modals, so a close (Esc, back gesture)
+    // reopens the last view. Desktop does the same in the desktop nav (10).
+    [els.logModal, els.trendsModal].forEach(function(m){
+      if(m) new MutationObserver(function(){
+        if(shown(els.trendsModal)) last = 'fitness'; else if(shown(els.logModal)) last = 'calendar';
+        setTimeout(function(){ if(mq.matches && !shown(els.logModal) && !shown(els.trendsModal)) open(last); }, 0);
+      }).observe(m, {attributes:true, attributeFilter:['style']});
+    });
+    open('calendar');
   })();
 
 })();

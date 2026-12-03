@@ -768,10 +768,53 @@
   //   flatwater: {why:'The Z2 ride to build on — long enough to matter, easy enough to finish.',
   //               expect:'endurance|3|60|steady'},
   // ---------------------------------------------------------------
+  // A deliberate ladder: Long Glass → Flatwater → Stonemason → Brazier →
+  // Fault Line → Norwegian. Middle spice, the 60-minute slot, plain
+  // structures — the honest version of each zone, nothing to decode.
   var RECOMMENDED = {
+    'the-long-glass': {
+      why:'A first ride. Half an hour at 69% — long enough to feel like training, short enough that nothing can go wrong.',
+      expect:'endurance|3|30|steady'
+    },
+    'flatwater': {
+      why:'The Z2 hour. If you only ever did one workout on repeat, this is the one.',
+      expect:'endurance|3|60|steady'
+    },
+    'the-causeway': {
+      why:'The long ride, for when there’s time. Same intensity as Flatwater, just more of it.',
+      expect:'endurance|3|90|steady'
+    },
+    'stonemason': {
+      why:'Tempo done properly: long steady blocks, honest but not hard. The step between Z2 and sweet spot.',
+      expect:'tempo|3|60|reps'
+    },
+    'brazier': {
+      why:'The classic 15-minute sweet spot blocks — the most time-efficient FTP builder in the library.',
+      expect:'sweetspot|3|60|reps'
+    },
+    'sunstroke': {
+      why:'Sweet spot with volume. The session that moves FTP once the 60-minute version stops being hard.',
+      expect:'sweetspot|3|90|reps'
+    },
+    'fault-line': {
+      why:'Threshold at threshold: 8-minute efforts at exactly FTP. The workout that tells you whether your number is right.',
+      expect:'threshold|3|60|short reps'
+    },
+    'endline': {
+      why:'The race-shaped one: alternating just under and just over threshold. Teaches you to recover while still working.',
+      expect:'threshold|3|75|overunder'
+    },
     'norwegian-4x4': {
       why:'The VO₂max session with the research behind it: four 4-minute efforts you can actually finish, with your heart rate doing the coaching.',
       expect:'vo2|2|45|short reps'
+    },
+    'coldlash': {
+      why:'The gentler way into VO₂ work: thirty seconds on, thirty off. More time at high oxygen uptake than the 4×4, with less suffering per rep.',
+      expect:'vo2|3|60|micro'
+    },
+    'live-wire': {
+      why:'The only anaerobic session most people need. Short, sharp, done in 45.',
+      expect:'anaerobic|3|45|micro'
     }
   };
 

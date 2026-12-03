@@ -136,8 +136,15 @@ workout, and checks the derived chilli rating against the one the generator inte
         '. Usually a recipe’s budget maths not counting its own recoveries.</div>'
       : '';
 
+    var ri = lib.recommendedIssues || [];
+    var recHtml = ri.length
+      ? '<div class="warnbox"><b>' + ri.length + ' recommended entr' + (ri.length === 1 ? 'y' : 'ies') + ' not applied</b> — ' +
+        ri.map(function(x){ return x.key + ': ' + x.problem; }).join('; ') +
+        '. The key no longer points at the workout it was picked for; fix RECOMMENDED in library-gen.js before shipping.</div>'
+      : '';
+
     var m = lib.mismatches;
-    document.getElementById('check').innerHTML = shortHtml + snapHtml + (m.length === 0
+    document.getElementById('check').innerHTML = shortHtml + snapHtml + recHtml + (m.length === 0
       ? '<div class="okbox">Cross-check passed: the classifier independently derived the intended chilli rating for all ' +
         lib.count + ' workouts.</div>'
       : '<div class="warnbox"><b>' + m.length + ' of ' + lib.count +
