@@ -206,12 +206,17 @@
   .zsum > div.f b{color:var(--strong);font-weight:500;}
   .zsum > div .sw{display:block;height:3px;border-radius:2px;margin:0 3px 7px;}
   .one{margin-top:30px;}
+  .tr-rings .rings{gap:16px;}
+  .tr-rings .rings svg{width:104px;height:104px;}
+  .tr-rings .rk{font-size:10.5px;gap:5px;}
+  .phone .tr-rings .rings svg{width:118px;height:118px;}
+  .phone .tr-rings .rk{font-size:11px;}
 </style>
 </head>
 <body>
 <div class="chrome">
   <span class="t">End of workout</span>
-  <div class="seg" data-k="chart"><button data-v="cols" class="on">1 · Columns</button><button data-v="bars">2 · Bars</button><button data-v="strip">3 · Strip</button><button data-v="rings">4 · Rings</button><button data-v="waffle">5 · Waffle</button><button data-v="trace">6 · Ride trace</button></div>
+  <div class="seg" data-k="chart"><button data-v="cols" class="on">1 · Columns</button><button data-v="bars">2 · Bars</button><button data-v="strip">3 · Strip</button><button data-v="rings">4 · Rings</button><button data-v="waffle">5 · Waffle</button><button data-v="trace">6 · Ride trace</button><button data-v="tracerings">7 · Trace + rings</button></div>
   <div class="seg" data-k="units"><button data-v="pct" class="on">%</button><button data-v="min">Minutes</button></div>
   <div class="seg" data-k="dev"><button data-v="desktop" class="on">Desktop</button><button data-v="phone">Phone</button></div>
   <div class="seg" data-k="theme"><button data-v="light" class="on">Light</button><button data-v="dark">Dark</button></div>
@@ -370,6 +375,7 @@ var CHART_CAPS = {
   strip:'<b>3 · Strip.</b> The whole ride as one ribbon split by zone, with the numbers lined up underneath. Shows proportion best; small zones get thin.',
   rings:'<b>4 · Rings.</b> A ring per signal with the focus zone (or most-time zone) in the middle and a key beside it. Compact and a bit more celebratory.',
   waffle:'<b>5 · Waffle.</b> 100 squares, each 1% of the ride. Very literal and easy to count; the focus zone is solid, the rest faded.',
+  tracerings:'<b>7 · Trace + rings.</b> The ride over time on top, then a ring each for power and heart rate zones. The trace shows <i>when</i>, the rings show <i>how much</i>, with the main zone called out in the middle.',
   trace:'<b>6 · Ride trace.</b> New idea: the ride over time. Power columns (30 s) coloured by zone, heart rate as the dark line, dashed line at FTP. Shows <i>when</i> you were in each zone; the zone totals sit underneath as strips.'
 };
 
@@ -506,6 +512,13 @@ function renderB(r){
 /* ---------- C ---------- */
 function zonesBlock(r){
   var pm = r.test ? '' : 'focus ' + PZ[r.pFocus][1];
+  if(S.chart === 'tracerings'){
+    return '<div class="sec one"><div class="hd"><span class="lbl">The ride</span><span class="trace-lgd"><span><i style="background:var(--z4)"></i>Power</span><span><i style="background:var(--strong)"></i>Heart rate</span></span></div>' + rideTrace(r) + '</div>' +
+      '<div class="two tr-rings">' +
+        '<div class="sec"><div class="hd"><span class="lbl">Power zones</span><span class="meta">' + pm + '</span></div>' + zoneRing(PZ, r.pz, r.pFocus) + '</div>' +
+        '<div class="sec"><div class="hd"><span class="lbl">Heart rate zones</span><span class="meta">max ' + r.maxHr + '</span></div>' + zoneRing(HZ, r.hz, r.hFocus) + '</div>' +
+      '</div>';
+  }
   if(S.chart === 'trace'){
     return '<div class="sec one"><div class="hd"><span class="lbl">The ride</span><span class="trace-lgd"><span><i style="background:var(--z4)"></i>Power</span><span><i style="background:var(--strong)"></i>Heart rate</span></span></div>' + rideTrace(r) + '</div>' +
       '<div class="two">' +
