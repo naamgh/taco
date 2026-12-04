@@ -352,6 +352,6 @@
     els.summaryStravaText.textContent = 'Opening Strava…';
     els.summaryStravaStatus.classList.remove('err');
     els.summaryStravaStatus.style.display = 'block';
-    els.summaryStravaStatus.textContent = 'Your ride is saved ✓  Taking you to Strava to connect — you’ll come straight back to this screen to post it.';
+    els.summaryStravaStatus.textContent = 'Your ride is saved ✓  Taking you to Strava to connect - you’ll come straight back to this screen to post it.';
     setTimeout(stravaConnect, 1600);
   });

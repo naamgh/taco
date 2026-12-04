@@ -3691,3 +3691,136 @@
     .lm-switch .lm-app{margin-left:auto;}
     html[data-mode="log"] #trendsModal .trends-head{display:none;}   /* the switch names the page; Close is gone */
   }
+  /* ---------- End-of-workout screen (redesign, Dec 2026) ----------
+     Mock: mockups/typographic-summary-charts.html, option 8 (desktop) and
+     option 7 (phone). Desktop is sized to fit a 1366x768 laptop with
+     nothing scrolling: header on top, numbers left, ride trace + zone rings
+     + RPE right, actions in one row. Phone stacks the same pieces in
+     reading order. These rules come last so they win over the older
+     summary styles above. */
+  #summaryModal .summary-inner{max-width:1040px;font-family:var(--display);text-align:left;}
+  #summaryModal .sm-head{text-align:center;}
+  #summaryModal .summary-title{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:var(--display);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint);}
+  #summaryModal .summary-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent);}
+  #summaryModal .sm-name{margin:8px 0 4px;font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--text-strong);line-height:1.2;}
+  #summaryModal .sm-meta{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);line-height:1.6;}
+  #summaryModal .sm-zc{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;}
+  #summaryModal small{font-size:.62em;color:var(--text-dim);margin-left:3px;letter-spacing:0;font-weight:400;}
+
+  /* numbers */
+  #summaryModal .sm-tss b{display:block;font-size:56px;font-weight:400;color:var(--text-strong);line-height:.95;letter-spacing:-.03em;}
+  #summaryModal .sm-tss span,#summaryModal .sm-trio span,#summaryModal .sm-row > span,#summaryModal .sm-hd > span:first-child,#summaryModal .ftp-est-title{
+    display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);font-weight:400;}
+  #summaryModal .sm-tss span{margin-top:8px;}
+  #summaryModal .sm-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);}
+  #summaryModal .sm-trio > div{padding:10px 0;}
+  #summaryModal .sm-trio > div + div{padding-left:12px;border-left:1px solid var(--border-soft);}
+  #summaryModal .sm-trio b{display:block;font-size:17px;font-weight:400;color:var(--text-strong);white-space:nowrap;}
+  #summaryModal .sm-trio span{margin-top:5px;font-size:9.5px;}
+  #summaryModal .sm-rows{display:grid;grid-template-columns:1fr;column-gap:22px;margin-top:4px;}
+  #summaryModal .sm-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-soft);}
+  #summaryModal .sm-row b{font-size:14px;font-weight:400;color:var(--text-strong);white-space:nowrap;}
+  #summaryModal .l-short{display:none;}
+  /* A fitness test adds the FTP estimate, so its list packs into two columns. */
+  #summaryModal.is-test .sm-rows{grid-template-columns:1fr 1fr;margin-top:10px;}
+  #summaryModal.is-test .l-long{display:none;}
+  #summaryModal.is-test .l-short{display:inline;}
+
+  /* FTP estimate: an inline block, value and button on one line */
+  #summaryModal .ftp-estimate{background:none;border:0;border-top:1px solid var(--border-soft);border-radius:0;margin:12px 0 0;padding:10px 0 0;text-align:left;}
+  #summaryModal .ftp-est-title{margin:0;font-weight:400;}
+  #summaryModal .ftp-est-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;}
+  #summaryModal .ftp-est-value{font-family:var(--display);font-size:30px;font-weight:400;line-height:1;margin:0;color:var(--text-strong);}
+  #summaryModal .ftp-est-value span{font-size:.5em;color:var(--text-dim);margin-left:3px;}
+  #summaryModal .ftp-est-why{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--text-dim);}
+  #summaryModal .ftp-est-why b{color:var(--ok);font-weight:500;}
+  #summaryModal .ftp-estimate .action-btn{height:36px;padding:0 14px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;margin:0;}
+
+  /* section heads on the right */
+  #summaryModal .sm-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;}
+  #summaryModal .sm-meta2,#summaryModal .sm-lgd{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
+  #summaryModal .sm-lgd{display:flex;gap:16px;}
+  #summaryModal .sm-lgd i{display:inline-block;width:14px;height:2px;vertical-align:3px;margin-right:6px;}
+  #summaryModal .sm-lgd i.p{background:var(--c-threshold);}
+  #summaryModal .sm-lgd i.h{background:var(--text-strong);}
+
+  /* the ride trace */
+  #summaryModal .sm-trace:empty{display:none;}
+  #summaryModal .sm-trace-svg{display:block;width:100%;height:112px;}
+  #summaryModal .sm-ftp-line{stroke:var(--text-faint);stroke-width:1;stroke-dasharray:3 4;}
+  #summaryModal .sm-hr-line{fill:none;stroke:var(--text-strong);stroke-width:1.6;stroke-linejoin:round;}
+  #summaryModal .sm-ticks{position:relative;height:14px;margin-top:6px;}
+  #summaryModal .sm-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;letter-spacing:.06em;color:var(--text-faint);}
+  #summaryModal .sm-ticks span:first-child{transform:none;}
+  #summaryModal .sm-ticks span.end{transform:translateX(-100%);}
+
+  /* zone rings */
+  #summaryModal .sm-rings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;}
+  #summaryModal .sm-rings:empty{display:none;}
+  #summaryModal .sm-trace + .sm-rings,#summaryModal .sm-rings + .sm-rpe,#summaryModal .sm-trace + .sm-rpe{margin-top:18px;}
+  #summaryModal .sm-ring-body{display:flex;align-items:center;gap:16px;}
+  #summaryModal .sm-ring-body svg{flex:none;width:92px;height:92px;}
+  #summaryModal .sm-ring-v{font-family:var(--display);font-size:20px;fill:var(--text-strong);}
+  #summaryModal .sm-ring-l{font-family:var(--display);font-size:8px;letter-spacing:.8px;fill:var(--text-faint);}
+  #summaryModal .sm-key{flex:1;min-width:0;display:grid;gap:2px;font-size:10.5px;line-height:1.35;color:var(--text-dim);}
+  #summaryModal .sm-key > span{display:flex;justify-content:space-between;gap:10px;white-space:nowrap;}
+  #summaryModal .sm-key > span > span{overflow:hidden;text-overflow:ellipsis;}
+  #summaryModal .sm-key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;}
+  #summaryModal .sm-key b{font-weight:400;color:var(--text-strong);}
+  #summaryModal .sm-key .f{color:var(--text-strong);}
+
+  /* RPE ladder */
+  #summaryModal .sm-ladder{display:flex;gap:4px;}
+  #summaryModal .sm-ladder button{flex:1;min-width:0;display:grid;grid-template-rows:30px auto;gap:6px;background:none;border:0;padding:0;cursor:pointer;font:inherit;}
+  #summaryModal .sm-ladder i{align-self:end;display:block;border-radius:3px 3px 0 0;background:var(--border);transition:background .12s;}
+  #summaryModal .sm-ladder span{font-size:10px;color:var(--text-faint);text-align:center;}
+  #summaryModal .sm-ladder button:hover i{background:var(--text-faint);}
+  #summaryModal .sm-ladder button.lit i{background:var(--text-faint);}
+  #summaryModal .sm-ladder button.on i{background:var(--text-strong);}
+  #summaryModal .sm-ladder button.on span{color:var(--text-strong);font-weight:500;}
+
+  /* actions */
+  #summaryModal .summary-actions{max-width:none;width:auto;border-top:1px solid var(--border);}
+  #summaryModal .summary-actions .action-btn{font-family:var(--display);margin:0;}
+  #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{height:40px;padding:0 18px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;}
+  #summaryModal .strava-status{margin:0;text-align:left;font-size:11.5px;}
+  #summaryModal .sm-links{display:flex;gap:22px;justify-content:center;}
+  #summaryModal .sm-link{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:6px 0;cursor:pointer;font-family:var(--display);font-size:11.5px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin:0;min-height:0;}
+  #summaryModal .sm-link:hover{color:var(--text-strong);}
+  #summaryModal .sm-drop{color:var(--c-anaerobic);}
+  #summaryModal .sm-drop:hover{color:var(--c-anaerobic);text-decoration:underline;}
+  #summaryModal .summary-row{display:flex;align-items:center;gap:18px;}
+  #summaryModal #summaryCloseBtn{height:40px;padding:0 22px;justify-content:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;}
+
+  @media(min-width:901px){
+    #summaryModal .summary-inner{padding:18px 36px 0;}
+    #summaryModal .sm-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 44px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+    #summaryModal .sm-left{padding-right:36px;border-right:1px solid var(--border-soft);}
+    #summaryModal .summary-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:16px -36px 0;padding:12px 36px 14px;}
+    #summaryModal .strava-status{flex:1 1 160px;min-width:0;}
+    #summaryModal .summary-row{margin-left:auto;}
+  }
+  @media(max-width:900px){
+    #summaryModal .summary-inner{padding:18px 18px 14px;}
+    #summaryModal .sm-grid{display:flex;flex-direction:column;}
+    #summaryModal .sm-left,#summaryModal .sm-right{display:contents;}
+    #summaryModal .sm-tss{order:1;text-align:center;margin-top:20px;}
+    #summaryModal .sm-tss b{font-size:56px;}
+    #summaryModal .sm-trio{order:2;text-align:center;margin-top:20px;}
+    #summaryModal .sm-trio > div + div{padding-left:0;}
+    #summaryModal .sm-trio b{font-size:16px;}
+    #summaryModal .ftp-estimate{order:3;margin-top:22px;}
+    #summaryModal .sm-trace{order:4;margin-top:26px;}
+    #summaryModal .sm-trace-svg{height:120px;}
+    #summaryModal .sm-rings{order:5;grid-template-columns:1fr;gap:22px;margin-top:26px;}
+    #summaryModal .sm-ring-body svg{width:110px;height:110px;}
+    #summaryModal .sm-key{font-size:11px;gap:5px;}
+    #summaryModal .sm-rows{order:6;margin-top:22px;}
+    #summaryModal .sm-rpe{order:7;margin-top:26px;}
+    #summaryModal .sm-ladder button{grid-template-rows:40px auto;}
+    #summaryModal .summary-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px -18px 0;padding:12px 18px 0;}
+    #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{height:44px;}
+    #summaryModal .strava-status{text-align:center;}
+    #summaryModal .summary-row{justify-content:space-between;}
+    #summaryModal #summaryCloseBtn{flex:1;height:44px;max-width:240px;}
+  }

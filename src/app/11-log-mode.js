@@ -51,7 +51,7 @@
     [els.logModal, els.trendsModal].forEach(function(m){
       if(m) new MutationObserver(function(){
         if(shown(els.trendsModal)) last = 'fitness'; else if(shown(els.logModal)) last = 'calendar';
-        setTimeout(function(){ if(mq.matches && !shown(els.logModal) && !shown(els.trendsModal)) open(last); }, 0);
+        setTimeout(function(){ if(mq.matches && !shown(els.logModal) && !shown(els.trendsModal) && !shown(els.summaryModal)) open(last); }, 0);
       }).observe(m, {attributes:true, attributeFilter:['style']});
     });
     open('calendar');

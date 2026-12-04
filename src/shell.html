@@ -743,15 +743,27 @@
 <div id="summaryModal" class="live-player no-print" style="display:none;" role="dialog" aria-modal="true" aria-label="Workout summary">
   <div class="live-inner summary-inner">
     <div class="summary-scroll">
-      <p class="summary-title" id="summaryTitle">Workout complete</p>
-      <p class="live-segment-index" id="summaryWorkoutName"></p>
-      <div class="summary-cols">
-        <div class="summary-grid" id="summaryGrid"></div>
-        <div class="summary-pies" id="summaryPies"></div>
+      <!-- Header, then two columns on desktop: the numbers on the left, the
+           ride (trace, zone rings, RPE) on the right. Phone stacks it all. -->
+      <header class="sm-head">
+        <p class="summary-title" id="summaryTitle">Workout complete</p>
+        <p class="sm-name" id="summaryWorkoutName"></p>
+        <p class="sm-meta" id="summaryMeta"></p>
+      </header>
+      <div class="sm-grid">
+        <div class="sm-left">
+          <div class="sm-tss"><b id="summaryTss"></b><span>Training stress</span></div>
+          <div class="sm-trio" id="summaryTrio"></div>
+          <div class="ftp-estimate" id="ftpEstimate" style="display:none;"></div>
+          <div class="sm-rows" id="summaryGrid"></div>
+        </div>
+        <div class="sm-right">
+          <div class="sm-trace" id="summaryTrace"></div>
+          <div class="sm-rings" id="summaryPies"></div>
+          <!-- Rate of perceived exertion, 1-10; saved with the ride. -->
+          <div class="sm-rpe" id="rpeRow"></div>
+        </div>
       </div>
-      <div class="ftp-estimate" id="ftpEstimate" style="display:none;"></div>
-      <!-- Rate of perceived exertion, 1-10; saved with the ride. -->
-      <div class="rpe-row" id="rpeRow"></div>
     </div>
     <div class="summary-actions">
       <button class="action-btn strava-sync" id="summaryStravaBtn">
@@ -760,13 +772,18 @@
       </button>
       <a class="action-btn strava-link" id="summaryStravaLink" href="#" target="_blank" rel="noopener" style="display:none;">View on Strava &#8599;</a>
       <p class="strava-status" id="summaryStravaStatus" style="display:none;"></p>
-      <button class="action-btn open-share-btn" id="openShareBtn" type="button">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3.5v11M12 14.5l-4.2-4.2M12 14.5l4.2-4.2M4.5 16.5v2.2a1.8 1.8 0 001.8 1.8h11.4a1.8 1.8 0 001.8-1.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="open-share-label">Download share image</span>
-      </button>
-      <button class="action-btn fit-link" id="summaryFitBtn" type="button">Download .fit file</button>
+      <div class="sm-links">
+        <button class="sm-link open-share-btn" id="openShareBtn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 16l4-4.5 3 3 2-2 2.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="open-share-label">Share image</span>
+        </button>
+        <button class="sm-link fit-link" id="summaryFitBtn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.5v11M12 14.5l-4.2-4.2M12 14.5l4.2-4.2M4.5 16.5v2.2a1.8 1.8 0 001.8 1.8h11.4a1.8 1.8 0 001.8-1.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>.fit file</span>
+        </button>
+      </div>
       <div class="summary-row">
-        <button class="action-btn danger" id="summaryDeleteBtn" style="display:none;">Delete ride</button>
+        <button class="sm-link sm-drop" id="summaryDeleteBtn" style="display:none;">Delete ride</button>
         <button class="action-btn primary" id="summaryCloseBtn">Close</button>
       </div>
     </div>

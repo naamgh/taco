@@ -45,7 +45,7 @@
       // Log page: there's nothing behind the modals, so a close (Esc) reopens the
       // last view. Deferred, because switching views closes one before opening the other.
       if(LOG_MODE){
-        setTimeout(function(){ if(!isMobile() && !shown(logModal) && !shown(trendsModal)) setDeskView(lastLogView); }, 0);
+        setTimeout(function(){ if(!isMobile() && !shown(logModal) && !shown(trendsModal) && !shown(els.summaryModal)) setDeskView(lastLogView); }, 0);
         return;
       }
       if(!shown(logModal) && !shown(trendsModal) && document.body.getAttribute('data-deskview') !== 'workouts') setDeskView('workouts');
