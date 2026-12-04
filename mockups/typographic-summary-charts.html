@@ -210,11 +210,11 @@
   .fitwrap{position:relative;}
   .fold{position:absolute;left:-14px;right:-14px;border-top:1.5px dashed var(--danger);pointer-events:none;z-index:2;}
   .fold span{position:absolute;right:0;top:-18px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--danger);background:var(--bg);padding:0 4px;}
-  .F .body{padding:22px 40px 0;}
+  .F .body{padding:18px 40px 0;}
   .F .top{text-align:center;}
   .F .top .eyebrow{justify-content:center;}
   .F .wname{font-size:22px;margin:8px 0 4px;}
-  .F .grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 44px;margin-top:20px;border-top:1px solid var(--rule);padding-top:18px;}
+  .F .grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 44px;margin-top:16px;border-top:1px solid var(--rule);padding-top:16px;}
   .F .left{border-right:1px solid var(--hair);padding-right:36px;}
   .F .bigt .v{font-size:60px;color:var(--strong);line-height:.95;letter-spacing:-.03em;}
   .F .bigt .l{margin-top:8px;}
@@ -226,7 +226,7 @@
   .F .rows{grid-template-columns:1fr;margin-top:4px;}
   .F .row{padding:8px 0;}
   .F .row .v{font-size:14px;}
-  .F .ftpc{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);}
+  .F .ftpc{margin-top:12px;padding-top:10px;border-top:1px solid var(--hair);}
   .F .ftpc .v{font-size:30px;color:var(--strong);line-height:1;}
   .F .ftpc .why{font-size:11px;color:var(--dim);margin:6px 0 10px;line-height:1.5;}
   .F .ftpc .why b{color:var(--ok);}
@@ -239,7 +239,7 @@
   .F .tr-rings .rk{gap:4px;}
   .F .rpe-ladder{height:30px;margin-top:6px;}
   .F .rpe-nums span{font-size:10px;}
-  .F .foot{margin-top:20px;padding:14px 40px;}
+  .F .foot{margin-top:16px;padding:12px 40px;}
   .F .foot .btn{height:40px;}
 
   .tr-rings .rings{gap:16px;}
@@ -448,7 +448,7 @@ var CHART_CAPS = {
   strip:'<b>3 · Strip.</b> The whole ride as one ribbon split by zone, with the numbers lined up underneath. Shows proportion best; small zones get thin.',
   rings:'<b>4 · Rings.</b> A ring per signal with the focus zone (or most-time zone) in the middle and a key beside it. Compact and a bit more celebratory.',
   waffle:'<b>5 · Waffle.</b> 100 squares, each 1% of the ride. Very literal and easy to count; the focus zone is solid, the rest faded.',
-  fit:'<b>8 · Laptop fit.</b> Option 7 restacked so it fits a laptop without scrolling: header centred on top, numbers on the left, ride trace + rings + RPE on the right, buttons in one row. The dashed line marks the bottom of a 1366×768 laptop window; 1440×900 has more room. Phone stays stacked like option 7.',
+  fit:'<b>8 · Laptop fit.</b> Option 7 restacked so it fits a laptop without scrolling: header centred on top, numbers on the left, ride trace + rings + RPE on the right, buttons in one row. The dashed line is the most the modal can use on a 1366×768 laptop (window minus browser bars and the modal margin); everything sits above it, nothing scrolls inside. 1440×900 has more room. Phone stays stacked like option 7.',
   tracerings:'<b>7 · Trace + rings.</b> Mock data for <b>Fault Line</b> from your library (3 × 8 min @ 100%), ridden in ERG: power lags each step by a few seconds, a short soft-pedal for a drink in the 2nd recovery, HR lagging and drifting up through the reps. Every number on the screen comes from that ride. Ring keys only list zones you spent at least 1% of the ride in.',
   trace:'<b>6 · Ride trace.</b> New idea: the ride over time. Power columns (30 s) coloured by zone, heart rate as the dark line, dashed line at FTP. Shows <i>when</i> you were in each zone; the zone totals sit underneath as strips.'
 };
@@ -610,12 +610,12 @@ function zonesBlock(r){
 function renderFit(r){
   var pm = r.test ? '' : 'focus ' + PZ[r.pFocus][1];
   var rows = [['Avg power', r.avg, 'W'],['Max power', r.max, 'W'],['Avg heart rate', r.avgHr, 'bpm'],['Max heart rate', r.maxHr2, 'bpm'],['Avg cadence', r.cad, 'rpm'],['Work', r.kj, 'kJ']];
-  var ftp = r.test ? '<div class="ftpc"><div class="lbl">Estimated FTP</div><div style="display:flex;align-items:baseline;gap:14px;margin-top:8px"><span class="v">' + r.test.ftp + '<span class="unit">W</span></span></div><div class="why">' + r.test.basis + ' · <b>' + r.test.delta + '</b></div><button class="btn primary">Set FTP to ' + r.test.ftp + ' W</button></div>' : '';
-  var trace = '<div class="sec"><div class="hd"><span class="lbl">The ride</span><span class="trace-lgd"><span><i style="background:var(--z4)"></i>Power</span><span><i style="background:var(--strong)"></i>Heart rate</span></span></div>' + rideTrace(r).replace(/height="150"/, 'height="128"') + '</div>';
+  var ftp = r.test ? '<div class="ftpc"><div class="lbl">Estimated FTP</div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><span class="v">' + r.test.ftp + '<span class="unit">W</span></span><button class="btn primary">Set FTP to ' + r.test.ftp + ' W</button></div><div class="why" style="margin-bottom:0">' + r.test.basis + ' · <b>' + r.test.delta + '</b></div></div>' : '';
+  var trace = '<div class="sec"><div class="hd"><span class="lbl">The ride</span><span class="trace-lgd"><span><i style="background:var(--z4)"></i>Power</span><span><i style="background:var(--strong)"></i>Heart rate</span></span></div>' + rideTrace(r).replace(/height="150"/, 'height="112"') + '</div>';
   var rings = '<div class="two tr-rings">' +
       '<div class="sec"><div class="hd"><span class="lbl">Power zones</span><span class="meta">' + pm + '</span></div>' + zoneRing(PZ, r.pz, r.pFocus) + '</div>' +
       '<div class="sec"><div class="hd"><span class="lbl">Heart rate zones</span><span class="meta">max ' + r.maxHr + '</span></div>' + zoneRing(HZ, r.hz, r.hFocus) + '</div></div>';
-  return '<div class="fitwrap"><div class="fold" id="fold"><span>1366×768 laptop fold</span></div><div class="screen F"><div class="body">' +
+  return '<div class="fitwrap"><div class="fold" id="fold"><span>Modal limit on a 1366×768 laptop</span></div><div class="screen F"><div class="body">' +
     '<div class="top">' + head(r) + '</div>' +
     '<div class="grid"><div class="left">' +
       '<div class="bigt"><div class="v">' + r.tss + '</div><div class="lbl l">Training stress</div></div>' +
@@ -651,7 +651,7 @@ function render(){
   if(S.chart === 'fit' && S.dev === 'desktop'){
     el('mount').innerHTML = renderFit(r);
     // 1366x768 minus ~110 px of browser chrome = ~658 px of page
-    var sc = el('mount').querySelector('.screen'); el('fold').style.top = '658px';
+    var sc = el('mount').querySelector('.screen'); el('fold').style.top = '618px';
   } else {
     var keep = S.chart; if(S.chart === 'fit') S.chart = 'tracerings';
     el('mount').innerHTML = renderC(r); S.chart = keep;
