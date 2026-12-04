@@ -234,7 +234,7 @@ var S = {opt:'C', chart:'cols', units:'pct', dev:'desktop', theme:'light', ride:
 
 var RIDES = {
   workout: {
-    name:'Long Fuse', zone:'Threshold', zoneVar:'--z4', date:'Thu 3 Dec 2026, 6:12 pm', ftp:250, maxHr:186,
+    name:'Fault Line', zone:'Threshold', zoneVar:'--z4', date:'Thu 3 Dec 2026, 6:12 pm', ftp:250, maxHr:186,
     dur:'1:06:00', tss:72, avg:201, np:228, max:312, avgHr:148, maxHr2:171, cad:89, kj:796,
     pz:[11,18,9,48,6,4,4], pFocus:3, hz:[14,27,21,33,5], hFocus:3, test:null
   },
@@ -251,13 +251,38 @@ var HZ = [['Z1','Endurance','--z2'],['Z2','Moderate','--z3'],['Z3','Tempo','--ss
 
 /* Fake 1 Hz ride so every chart (incl. the trace) agrees. */
 function rnd(seed){ return function(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+var FAULT_LINE = [{"kind":"single","min":4,"pct":50},{"kind":"single","min":4,"pct":63},{"kind":"single","min":3,"pct":76},{"kind":"single","min":3,"pct":90},{"kind":"single","min":3,"pct":50},{"kind":"repeat","reps":3,"work":{"min":8,"pct":100},"rest":{"min":4,"pct":52},"trailingRest":false},{"kind":"single","min":3,"pct":60},{"kind":"single","min":8,"pct":58,"pctEnd":40}];
+function planFromBlocks(blocks){
+  var out = [];
+  function seg(b){ var n = Math.round(b.min*60); for(var k=0;k<n;k++) out.push(b.pctEnd != null ? b.pct + (b.pctEnd-b.pct)*k/n : b.pct); }
+  blocks.forEach(function(b){
+    if(b.kind === 'repeat'){ for(var r=0;r<b.reps;r++){ seg(b.work); if(r < b.reps-1 || b.trailingRest) seg(b.rest); } }
+    else seg(b);
+  });
+  return out;
+}
+/* ERG-style power: lags the target by a few seconds, pedal-stroke noise,
+   a short soft-pedal for a drink in the 2nd recovery. HR lags power
+   (faster up than down) and drifts up a little through the hard reps. */
+function ergSeries(plan, ftp, maxHr, seed){
+  var R = rnd(seed), p = ftp*plan[0]/100, hr = 98, P = [], H = [], drift = 0, i;
+  function g(){ return (R()+R()+R()-1.5)*1.4; }
+  for(i=0;i<plan.length;i++){
+    var tgt = ftp*plan[i]/100;
+    if(i >= 2290 && i < 2300) tgt = 35;                 // drink
+    p += (tgt - p)*0.38;
+    var w = Math.max(0, Math.round(p + g()*7 + (R() < .015 ? 25 : 0)));
+    if(plan[i] >= 95) drift += 0.0016;
+    var steady = 98 + (maxHr*0.885 - 98)*Math.pow(Math.max(0, plan[i]-35)/65, 1.25) + drift*6;
+    hr += (steady - hr)/(steady > hr ? 26 : 40);
+    P.push(w); H.push(Math.round(hr + g()));
+  }
+  return {p:P, h:H};
+}
 function buildSeries(kind, ftp, maxHr){
   var plan = [], i;
-  if(kind === 'workout'){
-    for(i=0;i<600;i++) plan.push(50 + 20*i/600);
-    for(var r=0;r<4;r++){ for(i=0;i<480;i++) plan.push(100); for(i=0;i<(r<3?240:120);i++) plan.push(55); }
-    for(i=0;i<480;i++) plan.push(50);
-  } else {
+  if(kind === 'workout') return ergSeries(planFromBlocks(FAULT_LINE), ftp, maxHr, 7);
+  else {
     for(i=0;i<600;i++) plan.push(50 + 15*i/600);
     for(var st=0;st<13;st++) for(i=0;i<60;i++) plan.push((120 + st*20)/ftp*100);
     for(i=0;i<240;i++) plan.push(45);
@@ -280,6 +305,17 @@ function prep(r, kind){
   s.p.forEach(function(w){ r.pz[zi(w, r.ftp, PZ_HI)]++; });
   s.h.forEach(function(h){ r.hz[zi(h, r.maxHr, HZ_HI)]++; });
   if(r.test){ r.pFocus = r.pz.indexOf(Math.max.apply(null,r.pz)); }
+  else {
+    var P = s.p, H = s.h, n = P.length, q = 0, roll = 0, k;
+    for(k=0;k<n;k++){ roll += P[k] - (k>=30 ? P[k-30] : 0); q += Math.pow(roll/Math.min(k+1,30), 4); }
+    var np = Math.round(Math.pow(q/n, .25)), IF = np/r.ftp;
+    var sum = function(a){ return a.reduce(function(x,y){return x+y;},0); };
+    var hh = Math.floor(n/3600), mm = Math.floor(n%3600/60), ss = n%60;
+    r.dur = hh + ':' + (mm<10?'0':'') + mm + ':' + (ss<10?'0':'') + ss;
+    r.np = np; r.tss = Math.round(n/3600*IF*IF*100);
+    r.avg = Math.round(sum(P)/n); r.max = Math.max.apply(null,P);
+    r.avgHr = Math.round(sum(H)/n); r.maxHr2 = Math.max.apply(null,H); r.kj = Math.round(sum(P)/1000);
+  }
   r.hFocus = r.hz.indexOf(Math.max.apply(null,r.hz));
 }
 prep(RIDES.workout, 'workout'); prep(RIDES.test, 'test');
@@ -317,7 +353,8 @@ function zoneRing(defs, secs, focus){
   var mid = '<text x="60" y="58" text-anchor="middle" class="ring-c" font-size="20" fill="var(--strong)">' + zval(secs[focus], tot) + '</text>' +
             '<text x="60" y="76" text-anchor="middle" class="ring-c" font-size="8" letter-spacing=".8" fill="var(--faint)">' + fz[1].toUpperCase() + '</text>';
   var key = defs.map(function(d,i){
-    return '<span class="' + (i===focus?'f':'') + (secs[i]?'':' z0') + '"><span><i class="sq" style="background:' + zc(d[2]) + '"></i>' + d[0] + ' ' + d[1] + '</span><b>' + zval(secs[i], tot) + '</b></span>';
+    if(secs[i]/tot < 0.01) return '';
+    return '<span class="' + (i===focus?'f':'') + '"><span><i class="sq" style="background:' + zc(d[2]) + '"></i>' + d[0] + ' ' + d[1] + '</span><b>' + zval(secs[i], tot) + '</b></span>';
   }).join('');
   return '<div class="rings"><svg viewBox="0 0 120 120" width="' + (S.dev==='phone'?118:132) + '" height="' + (S.dev==='phone'?118:132) + '">' + arcs + mid + '</svg><div class="rk">' + key + '</div></div>';
 }
@@ -375,7 +412,7 @@ var CHART_CAPS = {
   strip:'<b>3 · Strip.</b> The whole ride as one ribbon split by zone, with the numbers lined up underneath. Shows proportion best; small zones get thin.',
   rings:'<b>4 · Rings.</b> A ring per signal with the focus zone (or most-time zone) in the middle and a key beside it. Compact and a bit more celebratory.',
   waffle:'<b>5 · Waffle.</b> 100 squares, each 1% of the ride. Very literal and easy to count; the focus zone is solid, the rest faded.',
-  tracerings:'<b>7 · Trace + rings.</b> The ride over time on top, then a ring each for power and heart rate zones. The trace shows <i>when</i>, the rings show <i>how much</i>, with the main zone called out in the middle.',
+  tracerings:'<b>7 · Trace + rings.</b> Mock data for <b>Fault Line</b> from your library (3 × 8 min @ 100%), ridden in ERG: power lags each step by a few seconds, a short soft-pedal for a drink in the 2nd recovery, HR lagging and drifting up through the reps. Every number on the screen comes from that ride. Ring keys only list zones you spent at least 1% of the ride in.',
   trace:'<b>6 · Ride trace.</b> New idea: the ride over time. Power columns (30 s) coloured by zone, heart rate as the dark line, dashed line at FTP. Shows <i>when</i> you were in each zone; the zone totals sit underneath as strips.'
 };
 
