@@ -10343,7 +10343,18 @@
   // `rideAllRaw` keeps them (for sync and garbage collection).
   function rideSave(rec){ rec.updatedAt = Date.now(); if(typeof cloudSyncSoon === 'function') cloudSyncSoon(); return rideTx('readwrite', function(st){ st.put(rec); return rec; }); }
   function rideApply(rec){ return rideTx('readwrite', function(st){ st.put(rec); return rec; }); }
-  function rideDelete(id){ if(typeof cloudSyncSoon === 'function') cloudSyncSoon(); return rideTx('readwrite', function(st){ st.put({id:id, deleted:true, updatedAt:Date.now()}); return id; }); }
+  // A delete leaves a tombstone (so it reaches other devices). It keeps the
+  // Strava ids of an imported activity, so the auto-sync knows it was removed
+  // on purpose and doesn't bring it back.
+  function rideDelete(id){
+    if(typeof cloudSyncSoon === 'function') cloudSyncSoon();
+    return rideGet(id).catch(function(){ return null; }).then(function(old){
+      var tomb = {id:id, deleted:true, updatedAt:Date.now()};
+      if(old && old.stravaActivityId) tomb.stravaActivityId = old.stravaActivityId;
+      if(old && old.stravaTwinIds) tomb.stravaTwinIds = old.stravaTwinIds;
+      return rideTx('readwrite', function(st){ st.put(tomb); return id; });
+    });
+  }
   function rideGet(id){ return rideTx('readonly', function(st){ return st.get(id); }); }
   function rideAllRaw(){ return rideTx('readonly', function(st){ return st.getAll(); }).then(function(all){ return all || []; }); }
   function rideAll(){
@@ -10634,36 +10645,50 @@
 
   // ---- auto-sync from Strava on calendar open ----
   // New activities land on the calendar without a click. It's throttled so
-  // opening the calendar can't spam Strava, only *adds* (never overwrites edits
-  // or deletes), and advances a cursor past everything it fetched so a deleted
-  // import isn't quietly re-added. The manual "Import" button stays for
-  // choosing older activities. Nothing happens unless Strava is connected.
-  var AUTOSYNC_AT = 'ftpPlan_autoSyncAt_v1', AUTOSYNC_SINCE = 'ftpPlan_autoSyncSince_v1';
-  var AUTOSYNC_GAP = 20 * 60 * 1000;   // at most ~3 checks an hour
+  // opening the calendar can't spam Strava, and only *adds* (never overwrites
+  // edits). Each check looks back at least AUTOSYNC_BACK (further if the newest
+  // Strava activity in the log is older) and skips anything already in the log
+  // - including deleted imports, whose tombstones keep their Strava id.
+  // There is deliberately no saved "fetched up to" cursor: iOS Safari wipes a
+  // site's storage after 7 days away, and a cursor that moved before its batch
+  // was saved silently lost that batch. Both left holes in the calendar.
+  // The manual "Import" button stays for anything older.
+  var AUTOSYNC_AT = 'ftpPlan_autoSyncAt_v1';
+  var AUTOSYNC_GAP = 20 * 60 * 1000;          // at most ~3 checks an hour
+  var AUTOSYNC_BACK = 21 * 86400000, AUTOSYNC_MAX = 90 * 86400000;
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   // Strava-import status rides the same cloud indicator (defined in 08e).
   function syncNote(msg, fade){ if(typeof flashCloud === 'function' && msg) flashCloud(msg); }
+  function autoSyncSince(all, now){
+    var newest = 0;
+    all.forEach(function(r){ if(r.stravaActivityId && !r.pref && (r.startDateMs || 0) > newest) newest = r.startDateMs; });
+    var since = now - AUTOSYNC_BACK;
+    if(newest && newest - 2 * 86400000 < since) since = newest - 2 * 86400000;
+    return Math.max(since, now - AUTOSYNC_MAX);
+  }
   function maybeAutoSync(){
     if(typeof stravaConnected !== 'function' || !stravaConnected() || !stravaCanRead()) return;
     var now = Date.now(), last = +lsGet(AUTOSYNC_AT) || 0;
     if(now - last < AUTOSYNC_GAP) return;
     lsSet(AUTOSYNC_AT, String(now));
-    var since = +lsGet(AUTOSYNC_SINCE) || 0;
-    if(!since){ since = now - 3 * 86400000; lsSet(AUTOSYNC_SINCE, String(since)); }
     syncNote('Syncing Strava…');
-    Promise.all([stravaFetchActivities(since), rideAll()]).then(function(res){
-      var acts = res[0] || [], have = {};
-      res[1].forEach(function(r){ markStravaHave(have, r); });
-      var newest = since;
-      acts.forEach(function(a){ var t = Date.parse(a.start_date); if(t > newest) newest = t; });
-      if(newest > since) lsSet(AUTOSYNC_SINCE, String(newest + 1000));
-      var news = acts.map(stravaToRecord).filter(function(rec){ return rec.stravaActivityId && !have[rec.stravaActivityId]; });
-      if(!news.length){ syncNote(''); return; }
-      news.reduce(function(p, rec){ return p.then(function(){ return rideSave(rec); }); }, Promise.resolve())
-        .then(dedupeIndoorTwins)
-        .then(function(){ renderLog(); refreshDoneMarks(); if(typeof refreshReadiness === 'function') refreshReadiness(); syncNote(news.length + ' new from Strava', true); });
-    }).catch(function(){ syncNote(''); });
+    rideAllRaw().then(function(all){
+      return stravaFetchActivities(autoSyncSince(all, now)).then(function(acts){
+        var have = {};
+        all.forEach(function(r){ markStravaHave(have, r); });
+        var news = (acts || []).map(stravaToRecord).filter(function(rec){ return rec.stravaActivityId && !have[rec.stravaActivityId]; });
+        if(!news.length){ syncNote(''); return; }
+        return news.reduce(function(p, rec){ return p.then(function(){ return rideSave(rec); }); }, Promise.resolve())
+          .then(dedupeIndoorTwins)
+          .then(function(){ renderLog(); refreshDoneMarks(); if(typeof refreshReadiness === 'function') refreshReadiness(); syncNote(news.length + ' new from Strava', true); });
+      });
+    }).catch(function(e){
+      // Let the next calendar open try again straight away.
+      lsSet(AUTOSYNC_AT, '0');
+      console.log('Strava auto-sync failed:', e && e.message);
+      syncNote('Strava sync failed');
+    });
   }
   // Back from a saved ride: same month, fresh data.
   function reopenLog(){
@@ -12580,7 +12605,8 @@
   function stravaReadable(){ return typeof stravaConnected === 'function' && stravaConnected() && typeof stravaCanRead === 'function' && stravaCanRead(); }
   function npBackfill(){
     try{ if(localStorage.getItem(NP_BACKFILL_KEY)) return Promise.resolve(false); }catch(e){}
-    return Promise.all([stravaFetchActivities(Date.now() - 90 * DAY_MS), rideAllRaw()]).then(function(res){
+    // 86400000, not DAY_MS: this can run before 08d has set DAY_MS.
+    return Promise.all([stravaFetchActivities(Date.now() - 90 * 86400000), rideAllRaw()]).then(function(res){
       var byId = {}; res[0].forEach(function(a){ byId[a.id] = a; });
       var todo = res[1].filter(function(r){ return !r.deleted && r.type === 'ride' && r.stravaActivityId && r.devWatts === undefined && byId[r.stravaActivityId]; });
       return Promise.all(todo.map(function(r){
