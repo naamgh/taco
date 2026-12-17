@@ -90,7 +90,8 @@
   function stravaReadable(){ return typeof stravaConnected === 'function' && stravaConnected() && typeof stravaCanRead === 'function' && stravaCanRead(); }
   function npBackfill(){
     try{ if(localStorage.getItem(NP_BACKFILL_KEY)) return Promise.resolve(false); }catch(e){}
-    return Promise.all([stravaFetchActivities(Date.now() - 90 * DAY_MS), rideAllRaw()]).then(function(res){
+    // 86400000, not DAY_MS: this can run before 08d has set DAY_MS.
+    return Promise.all([stravaFetchActivities(Date.now() - 90 * 86400000), rideAllRaw()]).then(function(res){
       var byId = {}; res[0].forEach(function(a){ byId[a.id] = a; });
       var todo = res[1].filter(function(r){ return !r.deleted && r.type === 'ride' && r.stravaActivityId && r.devWatts === undefined && byId[r.stravaActivityId]; });
       return Promise.all(todo.map(function(r){
