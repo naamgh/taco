@@ -1204,8 +1204,8 @@
       var x = '<span class="pill-x" aria-hidden="true"></span>';
       host.innerHTML = '<button type="button" class="mc-go" data-quick>Quick Pick</button>' +
         '<button type="button" data-time aria-haspopup="dialog"><span>Time</span>' + x + '</button>' +
-        (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests' + x + '</button>' : '') +
-        zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + x + '</button>'; }).join('');
+        zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + x + '</button>'; }).join('') +
+        (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests' + x + '</button>' : '');   // least used, so last
       host.addEventListener('click', function(e){
         if(e.target.closest('[data-quick]')){ openFindModal(); return; }
         if(e.target.closest('[data-time]')){

@@ -62,7 +62,7 @@ records). Hosted on GitHub Pages at naamgh.github.io.
 - Phone: no Test your FTP button on You. The Fitness tests chip on Ride covers it.
 
 ## Filter row
-- Phone: logo and tools on top, then one sticky row: Quick Pick, Time, Fitness tests, zones. Time must
+- Phone: logo and tools on top, then one sticky row: Quick Pick, Time, zones, Fitness tests (least used, so last). Time must
   stay one tap away; it opens `#timeSheet`.
 - Any filter that is on carries a corner X (`.pill-x`) that clears just that filter, on phone and desktop.
 
