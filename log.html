@@ -2052,26 +2052,20 @@
   /* Stats and pies sit side by side, which roughly halves the height and uses
      the width the narrow card was leaving empty. Collapses back to one column
      when there isn't room for two. */
-  .summary-inner{max-width:940px;text-align:center;}
-  .summary-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;}
-  .summary-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:20px 0 16px;}
+
+
+
   /* No pies (a ride with no samples): don't leave half the row empty. */
-  .summary-cols:has(> .summary-pies:empty){grid-template-columns:minmax(0,560px);justify-content:center;}
+
   /* Held to a button-ish width and centred: stretched across the full 940px
      card the actions read as banners rather than buttons. */
-  .summary-inner .summary-actions{
-    flex:none;padding-top:12px;margin:4px auto 0;width:100%;max-width:520px;
-    border-top:1px solid var(--border-soft);
-  }
-  .summary-title{font-size:22px;font-weight:700;margin:0 0 4px;}
+
+
   /* The ride's numbers are the headline of this screen — big and bold. */
-  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;}
-  .summary-chip{
-    background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:14px;
-    padding:18px 12px;text-align:center;
-  }
-  .summary-chip span{display:block;font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
-  .summary-chip b{display:block;font-family:var(--mono);font-size:28px;font-weight:700;color:var(--text-strong);letter-spacing:-0.01em;line-height:1.05;}
+
+
+
+
   /* RPE 1-10. A row of small squares; the chosen one lights in the accent. */
   .rpe-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0 4px;}
   .rpe-label{font-size:13px;color:var(--text-dim);font-weight:600;}
@@ -2085,13 +2079,13 @@
   .rpe-btns button:hover{border-color:var(--accent);color:var(--text);}
   .rpe-btns button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 
-  .summary-actions{display:flex;flex-direction:column;gap:10px;}
-  .summary-row{display:flex;gap:8px;align-items:stretch;}
+
+
   /* margin:0 so the danger button's default top margin can't make it shorter
      than Save & close in the shared row (needs the extra class to beat the
      global .action-btn.danger{margin-top} rule later in the file). */
-  .summary-row .action-btn{flex:1 1 0;justify-content:center;margin:0;}
-  .summary-row .action-btn.danger{margin-top:0;}
+
+
   /* "Download share image": a quiet full-width button that exports the Bars PNG. */
   .open-share-btn{justify-content:flex-start;gap:9px;padding:12px 14px;}
   /* "Download .fit file": quiet secondary action under the share button. */
@@ -2557,9 +2551,9 @@
     background:#E02A4E;box-shadow:0 4px 12px -4px rgba(232,57,90,0.6);
   }
   /* time-in-zone pies */
-  .summary-pies{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;}
-  .summary-pies:empty{display:none;}
-  .summary-pies:has(> :only-child){grid-template-columns:minmax(0,320px);justify-content:center;}
+
+
+
   .pie-card{background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:12px;padding:12px 10px 10px;}
   .pie-card h4{margin:0 0 6px;font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;}
   /* Painted by drawPie3d � the same renderer as the exported image. */
@@ -2571,31 +2565,31 @@
 
   /* ---------- End-of-workout summary: typographic reskin (desktop) ---------- */
   @media(min-width:901px){
-    #summaryModal .summary-inner{font-family:var(--display);max-width:900px;text-align:left;}
-    #summaryModal .summary-title{font-family:var(--display);font-size:13px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .live-segment-index{font-family:var(--display);font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--text-strong);text-align:left;margin:5px 0 22px;}
+
+
+
     /* stats as a borderless ledger */
-    #summaryModal .summary-grid{grid-template-columns:1fr 1fr;gap:0 32px;}
-    #summaryModal .summary-chip{background:none;border:0;border-radius:0;padding:11px 0;border-bottom:1px solid var(--border-soft);display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-align:left;}
-    #summaryModal .summary-chip span{font-family:var(--display);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin:0;}
-    #summaryModal .summary-chip b{font-family:var(--display);font-size:18px;font-weight:500;color:var(--text-strong);}
+
+
+
+
     /* zone breakdowns: typographic bars (stacked), no card chrome */
-    #summaryModal .summary-pies{grid-template-columns:1fr;gap:20px;}
-    #summaryModal .pie-card{background:none;border:0;border-radius:0;padding:0;}
-    #summaryModal .pie-card h4{font-family:var(--display);font-size:11px;letter-spacing:.05em;color:var(--text-faint);margin:0 0 12px;}
-    #summaryModal .dv-hrz-rows{gap:8px;}
+
+
+
+
     /* RPE */
-    #summaryModal .rpe-label{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .rpe-label em{font-family:var(--display);}
-    #summaryModal .rpe-btns button{font-family:var(--display);border-radius:7px;font-weight:500;}
-    #summaryModal .rpe-btns button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+
+
+
+
     /* actions */
-    #summaryModal .action-btn{font-family:var(--display);border-radius:8px;font-weight:500;letter-spacing:.04em;}
-    #summaryModal .action-btn.primary{letter-spacing:.05em;text-transform:uppercase;font-size:13px;}
-    #summaryModal .action-btn.danger{background:none;border:1px solid var(--danger);color:var(--danger);}
-    #summaryModal .action-btn.danger:hover{background:var(--danger);color:#fff;}
-    #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{text-transform:none;letter-spacing:.02em;}
-    #summaryModal .open-share-btn{border-radius:8px;}
+
+
+
+
+
+
   }
 
   /* ---------- ACTIVITY DETAIL (read-only, in the side panel) ---------- */
@@ -2673,12 +2667,12 @@
   .ftp-estimate .action-btn[disabled]{opacity:0.6;cursor:default;}
 
   @media(max-width:480px){
-    .summary-grid{grid-template-columns:1fr 1fr;}
+
   }
 
   /* Not enough width for stats beside pies: stack them again. */
   @media (max-width:900px){
-    .summary-cols{grid-template-columns:1fr;gap:16px;}
+
   }
 
   @media (max-width:680px){
@@ -3152,21 +3146,21 @@
     #trendsModal .tr-subtitle,#trendsModal .tr-fs-head span{font-family:var(--display);}
 
     /* ---------- End-of-workout summary ---------- */
-    #summaryModal .summary-inner{font-family:var(--display);}
-    #summaryModal .summary-title{font-family:var(--display);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .live-segment-index{font-family:var(--display);font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--text-strong);}
-    #summaryModal .summary-chip{background:none;border:0;border-radius:0;padding:11px 0;border-bottom:1px solid var(--border-soft);display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-align:left;}
-    #summaryModal .summary-chip span{font-family:var(--display);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin:0;}
-    #summaryModal .summary-chip b{font-family:var(--display);font-size:18px;font-weight:500;color:var(--text-strong);}
-    #summaryModal .pie-card{background:none;border:0;border-radius:0;padding:0;}
-    #summaryModal .pie-card h4{font-family:var(--display);font-size:11px;letter-spacing:.05em;color:var(--text-faint);margin:0 0 12px;}
-    #summaryModal .rpe-label{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .rpe-label em{font-family:var(--display);}
-    #summaryModal .rpe-btns button{font-family:var(--display);border-radius:7px;font-weight:500;}
-    #summaryModal .action-btn{font-family:var(--display);border-radius:8px;font-weight:500;letter-spacing:.04em;}
-    #summaryModal .action-btn.primary,#summaryModal .open-share-btn .open-share-label{letter-spacing:.05em;text-transform:uppercase;font-size:13px;}
-    #summaryModal .action-btn.danger{background:none;border:1px solid var(--danger);color:var(--danger);}
-    #summaryModal .fit-link{font-family:var(--display);}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /* ---------- Bottom sheets (Filters / Menu / Training) ---------- */
     .sheet-panel{font-family:var(--display);}
@@ -3435,140 +3429,137 @@
      + RPE right, actions in one row. Phone stacks the same pieces in
      reading order. These rules come last so they win over the older
      summary styles above. */
-  #summaryModal .summary-inner{max-width:1040px;font-family:var(--display);text-align:left;}
-  #summaryModal .sm-head{text-align:center;}
-  #summaryModal .summary-title{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:var(--display);font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-  #summaryModal .summary-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent);}
-  #summaryModal .sm-name{margin:8px 0 4px;font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--text-strong);line-height:1.2;}
-  #summaryModal .sm-meta{margin:0;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);line-height:1.6;}
-  #summaryModal .sm-zc{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;}
-  #summaryModal small{font-size:.62em;color:var(--text-dim);margin-left:3px;letter-spacing:0;font-weight:400;}
+
+
+
+
+
+
+
+
 
   /* numbers */
-  #summaryModal .sm-tss b{display:block;font-size:56px;font-weight:400;color:var(--text-strong);line-height:.95;letter-spacing:-.03em;}
-  #summaryModal .sm-tss span,#summaryModal .sm-trio span,#summaryModal .sm-row > span,#summaryModal .sm-hd > span:first-child,#summaryModal .ftp-est-title{
-    display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:400;}
-  #summaryModal .sm-tss span{margin-top:8px;}
-  #summaryModal .sm-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);}
-  #summaryModal .sm-trio > div{padding:10px 0;}
-  #summaryModal .sm-trio > div + div{padding-left:12px;border-left:1px solid var(--border-soft);}
-  #summaryModal .sm-trio b{display:block;font-size:17px;font-weight:400;color:var(--text-strong);white-space:nowrap;}
-  #summaryModal .sm-trio span{margin-top:5px;font-size:9.5px;}
-  #summaryModal .sm-rows{display:grid;grid-template-columns:1fr;column-gap:22px;margin-top:4px;}
-  #summaryModal .sm-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-soft);}
-  #summaryModal .sm-row b{font-size:14px;font-weight:400;color:var(--text-strong);white-space:nowrap;}
-  #summaryModal .l-short{display:none;}
+
+
+
+
+
+
+
+
+
+
+
+
   /* A fitness test adds the FTP estimate, so its list packs into two columns. */
-  #summaryModal.is-test .sm-rows{grid-template-columns:1fr 1fr;margin-top:10px;}
-  #summaryModal.is-test .l-long{display:none;}
-  #summaryModal.is-test .l-short{display:inline;}
+
+
+
 
   /* FTP estimate: an inline block, value and button on one line */
-  #summaryModal .ftp-estimate{background:none;border:0;border-top:1px solid var(--border-soft);border-radius:0;margin:12px 0 0;padding:10px 0 0;text-align:left;}
-  #summaryModal .ftp-est-title{margin:0;font-weight:400;}
-  #summaryModal .ftp-est-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;}
-  #summaryModal .ftp-est-value{font-family:var(--display);font-size:30px;font-weight:400;line-height:1;margin:0;color:var(--text-strong);}
-  #summaryModal .ftp-est-value span{font-size:.5em;color:var(--text-dim);margin-left:3px;}
-  #summaryModal .ftp-est-why{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--text-dim);}
-  #summaryModal .ftp-est-why b{color:var(--ok);font-weight:500;}
-  #summaryModal .ftp-estimate .action-btn{height:36px;padding:0 14px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;margin:0;}
+
+
+
+
+
+
+
+
 
   /* section heads on the right */
-  #summaryModal .sm-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;}
-  #summaryModal .sm-meta2,#summaryModal .sm-lgd{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-  #summaryModal .sm-lgd{display:flex;gap:16px;}
-  #summaryModal .sm-lgd i{display:inline-block;width:14px;height:2px;vertical-align:3px;margin-right:6px;}
-  #summaryModal .sm-lgd i.p{background:var(--c-threshold);}
-  #summaryModal .sm-lgd i.h{background:var(--text-strong);}
+
+
+
+
+
+
 
   /* the ride trace */
-  #summaryModal .sm-trace:empty{display:none;}
-  #summaryModal .sm-trace-svg{display:block;width:100%;height:112px;}
-  #summaryModal .sm-ftp-line{stroke:var(--text-faint);stroke-width:1;stroke-dasharray:3 4;}
-  #summaryModal .sm-hr-line{fill:none;stroke:var(--text-strong);stroke-width:1.6;stroke-linejoin:round;}
-  #summaryModal .sm-ticks{position:relative;height:14px;margin-top:6px;}
-  #summaryModal .sm-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;letter-spacing:.06em;color:var(--text-faint);}
-  #summaryModal .sm-ticks span:first-child{transform:none;}
-  #summaryModal .sm-ticks span.end{transform:translateX(-100%);}
+
+
+
+
+
+
+
+
 
   /* zone rings */
-  #summaryModal .sm-rings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;}
-  #summaryModal .sm-rings:empty{display:none;}
-  #summaryModal .sm-trace + .sm-rings,#summaryModal .sm-rings + .sm-rpe,#summaryModal .sm-trace + .sm-rpe{margin-top:18px;}
-  #summaryModal .sm-ring-body{display:flex;align-items:center;gap:16px;}
-  #summaryModal .sm-ring-body svg{flex:none;width:92px;height:92px;}
-  #summaryModal .sm-ring-v{font-family:var(--display);font-size:20px;fill:var(--text-strong);}
-  #summaryModal .sm-ring-l{font-family:var(--display);font-size:8px;letter-spacing:.8px;fill:var(--text-faint);}
-  #summaryModal .sm-key{flex:1;min-width:0;display:grid;gap:2px;font-size:10.5px;line-height:1.35;color:var(--text-dim);}
-  #summaryModal .sm-key > span{display:flex;justify-content:space-between;gap:10px;white-space:nowrap;}
-  #summaryModal .sm-key > span > span{overflow:hidden;text-overflow:ellipsis;}
-  #summaryModal .sm-key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;}
-  #summaryModal .sm-key b{font-weight:400;color:var(--text-strong);}
-  #summaryModal .sm-key .f{color:var(--text-strong);}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   /* RPE ladder */
-  #summaryModal .sm-ladder{display:flex;gap:4px;}
-  #summaryModal .sm-ladder button{flex:1;min-width:0;display:grid;grid-template-rows:30px auto;gap:6px;background:none;border:0;padding:0;cursor:pointer;font:inherit;}
-  #summaryModal .sm-ladder i{align-self:end;display:block;border-radius:3px 3px 0 0;background:var(--border);transition:background .12s;}
-  #summaryModal .sm-ladder span{font-size:10px;color:var(--text-faint);text-align:center;}
-  #summaryModal .sm-ladder button:hover i{background:var(--text-faint);}
-  #summaryModal .sm-ladder button.lit i{background:var(--text-faint);}
-  #summaryModal .sm-ladder button.on i{background:var(--text-strong);}
-  #summaryModal .sm-ladder button.on span{color:var(--text-strong);font-weight:500;}
+
+
+
+
+
+
+
+
 
   /* actions */
-  #summaryModal .summary-actions{max-width:none;width:auto;border-top:1px solid var(--border);}
-  #summaryModal .summary-actions .action-btn{font-family:var(--display);margin:0;}
-  #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{height:40px;padding:0 18px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;}
-  #summaryModal .strava-status{margin:0;text-align:left;font-size:11.5px;}
-  #summaryModal .sm-links{display:flex;gap:22px;justify-content:center;}
-  #summaryModal .sm-link{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:6px 0;cursor:pointer;font-family:var(--display);font-size:11.5px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--text-dim);margin:0;min-height:0;}
-  #summaryModal .sm-link:hover{color:var(--text-strong);}
-  #summaryModal .sm-drop{color:var(--danger);}
-  #summaryModal .sm-drop:hover{color:var(--danger);text-decoration:underline;}
-  #summaryModal .summary-row{display:flex;align-items:center;gap:18px;}
-  #summaryModal #summaryCloseBtn{height:40px;padding:0 22px;justify-content:center;font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;}
+
+
+
+
+
+
+
+
+
+
+
 
   @media(min-width:901px){
-    #summaryModal .summary-inner{padding:18px 36px 0;}
-    #summaryModal .sm-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 44px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
-    #summaryModal .sm-left{padding-right:36px;border-right:1px solid var(--border-soft);}
-    #summaryModal .summary-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:16px -36px 0;padding:12px 36px 14px;}
-    #summaryModal .strava-status{flex:1 1 160px;min-width:0;}
-    #summaryModal .summary-row{margin-left:auto;}
+
+
+
+
+
+
   }
   @media(max-width:900px){
-    #summaryModal .summary-inner{padding:18px 18px 14px;}
-    #summaryModal .sm-grid{display:flex;flex-direction:column;}
-    #summaryModal .sm-left,#summaryModal .sm-right{display:contents;}
-    #summaryModal .sm-tss{order:1;text-align:center;margin-top:20px;}
-    #summaryModal .sm-tss b{font-size:56px;}
-    #summaryModal .sm-trio{order:2;text-align:center;margin-top:20px;}
-    #summaryModal .sm-trio > div + div{padding-left:0;}
-    #summaryModal .sm-trio b{font-size:16px;}
-    #summaryModal .ftp-estimate{order:3;margin-top:22px;}
-    #summaryModal .sm-trace{order:4;margin-top:26px;}
-    #summaryModal .sm-trace-svg{height:120px;}
-    #summaryModal .sm-rings{order:5;grid-template-columns:1fr;gap:22px;margin-top:26px;}
-    #summaryModal .sm-ring-body svg{width:110px;height:110px;}
-    #summaryModal .sm-key{font-size:11px;gap:5px;}
-    #summaryModal .sm-rows{order:6;margin-top:22px;}
-    #summaryModal .sm-rpe{order:7;margin-top:26px;}
-    #summaryModal .sm-ladder button{grid-template-rows:40px auto;}
-    #summaryModal .summary-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px -18px 0;padding:12px 18px 0;}
-    #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{height:44px;}
-    #summaryModal .strava-status{text-align:center;}
-    #summaryModal .summary-row{justify-content:space-between;}
-    #summaryModal #summaryCloseBtn{flex:1;height:44px;max-width:240px;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   }
 
   @media(max-width:640px){ .timeline{gap:2px;} .tl-seg{border-radius:min(5px,40%) / 5px;} .tl-lab{font-size:19px;bottom:9px;} }
 
   /* ---------- HEADLINE FACE ----------
      Names and the numbers you look for first. Everything else stays Inter. */
-  .wk-name,.wc-name,.detail-title h1,#liveWaiting .waiting-wk,#liveWaiting .waiting-countdown,#liveWaiting .waiting-chip .wc-val,
-  .fly-num,.kp-value b,.co-verdict,.co-ftp-big .to,.bt-big .v,.rc-tile .v,#logModal .log-month,#logModal .dv-name,
-  .wk-exp .plan-stats .v,.detail-body .plan-stats .v,#summaryModal .sm-name,#summaryModal .sm-tss b,#summaryModal .ftp-est-value,.trends-title{
+  .wk-name,.wc-name,.detail-title h1,#liveWaiting .waiting-wk,#liveWaiting .waiting-countdown,#liveWaiting .waiting-chip .wc-val,.fly-num,.kp-value b,.co-verdict,.co-ftp-big .to,.bt-big .v,.rc-tile .v,#logModal .log-month,#logModal .dv-name,.wk-exp .plan-stats .v,.detail-body .plan-stats .v,.trends-title{
     font-family:var(--head)!important;font-weight:400!important;letter-spacing:0!important;
   }
   .wk-exp .plan-stats .v i,.detail-body .plan-stats .v i,.co-ftp-big .to small,.kp-value i{font-family:var(--sans);font-weight:500;}
@@ -4078,6 +4069,120 @@
   #trendsModal :is(.co-lbl,.tr-card-head h3){font:400 24px/1.1 var(--head);letter-spacing:0;text-transform:none;color:var(--text-strong);}
   #trendsModal :is(.co-basis,.rc-ends,.co-nums span,.co-wk-t span,.co-go,.co-ev .w,.co-work summary,.co-work-h,.co-work-tbl th,.bt-tbl th,.tr-subtitle,.tr-legend .k,.tr-wk-stat .l,.trs-lbl){font-family:var(--sans);font-size:13px;letter-spacing:0;text-transform:none;}
   #trendsModal .co-btn{height:44px;padding:0 20px;border-radius:22px;border-width:1.5px;font:600 14px var(--sans);letter-spacing:0;text-transform:none;}
+
+  /* ---------- DONE: the finish moment ---------- */
+  .lv-done{--sky:calc(122px + env(safe-area-inset-bottom));position:fixed;inset:0;z-index:101;background:var(--z);color:var(--zi);overflow:hidden;
+    padding:calc(26px + env(safe-area-inset-top)) calc(40px + env(safe-area-inset-right)) calc(var(--sky) + 20px) calc(40px + env(safe-area-inset-left));display:flex;flex-direction:column;}
+  .lv-done[hidden]{display:none;}
+  .lv-done h2{margin:0;font:400 44px/1.02 var(--head);}
+  .lv-done p{margin:6px 0 0;font-size:16px;}
+  .dn-big{margin:auto 0;padding:10px 0;font:400 min(calc((100vw - 80px)/1.95),50vh)/.86 var(--head);letter-spacing:0;}
+  .dn-go{display:flex;align-items:center;gap:16px;font-size:16px;}
+  .dn-go .lv-pill{height:60px;padding:0 32px;border-radius:30px;font-size:18px;background:var(--zi);border-color:var(--zi);color:var(--z);}
+  .dn-sky{position:absolute;left:0;right:0;bottom:0;height:var(--sky);}
+  .dn-sky svg{display:block;width:100%;height:100%;}
+
+  /* ---------- SUMMARY ----------
+     A full page in the app's own paper or black. Colour only means something:
+     the ride in its zones, your rating, and the button to press. */
+  #summaryModal{padding:0;background:var(--bg);backdrop-filter:none;align-items:flex-start;justify-content:stretch;overflow-y:auto;overflow-x:hidden;color:var(--text-strong);}
+  .sum{--pl:calc(40px + env(safe-area-inset-left));--pr:calc(40px + env(safe-area-inset-right));flex:1;min-width:0;min-height:100vh;min-height:100dvh;display:grid;
+    grid-template-columns:minmax(0,38fr) minmax(0,62fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head acts" "hero main" "ride ride";column-gap:48px;}
+  .sum-head{grid-area:head;padding:calc(26px + env(safe-area-inset-top)) 0 0 var(--pl);min-width:0;}
+  .sum-head h2{margin:0;font:400 44px/1.02 var(--head);}
+  .sum-head p{margin:6px 0 0;font-size:16px;text-wrap:balance;}
+  .sum-acts{grid-area:acts;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:flex-end;gap:8px 10px;padding:calc(26px + env(safe-area-inset-top)) var(--pr) 0 0;}
+  .sum-links{display:flex;gap:4px;margin-right:4px;}
+  .sum-link{height:44px;padding:0 10px;border:0;background:none;color:inherit;font:500 15px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap;}
+  .sum-link:hover{text-decoration-thickness:2px;}
+  .sum-acts .lv-pill{height:48px;padding:0 22px;border-radius:24px;font-size:15px;gap:7px;text-decoration:none;}
+  .sum-acts .lv-pill:hover{background:color-mix(in srgb,var(--text-strong) 8%,transparent);}
+  .sum-acts .lv-pill[disabled]{opacity:.6;cursor:progress;}
+  .sum-acts .strava-wordmark{height:12px;width:auto;color:#FC4C02;}
+  .sum-acts .sum-save,.sum-acts .sum-save:hover{background:var(--z);border-color:var(--z);color:var(--zi);min-width:104px;}
+  .sum-acts .strava-status{flex:1 0 100%;margin:0;text-align:right;font-size:14px;color:var(--text-dim);}
+  .sum-acts .strava-status.err{color:var(--danger);}
+  .sum-hero{grid-area:hero;position:relative;margin:26px 0 20px;padding-left:var(--pl);min-height:240px;}
+  .sum-hero>span,.sum-l{font-size:15px;font-weight:500;}
+  .sum-hero>span{position:absolute;top:0;}
+  .sum-hero b{position:absolute;top:28px;margin-left:-.025em;font:400 300px/.86 var(--head);white-space:nowrap;}
+  .sum-main{grid-area:main;padding:26px var(--pr) 26px 0;display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-width:0;}
+  .sum-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;}
+  .sum-nums b{font-size:clamp(52px,5vw,84px);}
+  .sum-nums .lv-num small{display:inline;margin-left:5px;font:500 15px var(--sans);opacity:1;}
+  .lv-num span span,.sum-nums .lv-num b span{display:inline;font:inherit;}
+  .l-short{display:none!important;}
+  .sum-l{margin:0 0 8px;display:flex;justify-content:space-between;gap:12px;}
+  .sum-zones:empty{display:none;}
+  .tz-bar{display:flex;gap:3px;height:22px;}
+  .tz-bar i{border-radius:5px;min-width:5px;}
+  .tz-key{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:9px;font-size:14px;}
+  .tz-key i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;}
+  .tz-key b{font-weight:600;}
+  .sm-ladder{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;}
+  .sm-ladder button{height:54px;display:flex;align-items:flex-end;padding:0;border:0;background:none;cursor:pointer;}
+  .sm-ladder i{width:100%;border-radius:5px;background:currentColor;opacity:.18;transition:opacity .15s;}
+  .sm-ladder button:hover i{opacity:.4;}
+  .sm-ladder :is(.on,.lit) i,.sm-ladder :is(.on,.lit):hover i{background:var(--z);opacity:1;}
+  .sum-ride{grid-area:ride;height:calc(clamp(130px,25.5vh,240px) + env(safe-area-inset-bottom));overflow:hidden;}
+  .sum-ride svg{display:block;width:100%;height:100%;}
+  .sum-ride text{font-family:var(--head);}
+  /* a fitness test: the result takes the place of time in zone */
+  #summaryModal .ftp-estimate{margin:0;padding:0;border:0;background:none;text-align:left;}
+  .sum-main .ftp-est-title{margin:0;font:500 15px var(--sans);letter-spacing:0;text-transform:none;color:inherit;}
+  .ftp-est-line{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .sum-main .ftp-est-value{margin:0;font:400 72px/1 var(--head);color:inherit;}
+  .sum-main .ftp-est-value span{margin-left:5px;font:500 15px var(--sans);}
+  .ftp-est-line .lv-pill{background:var(--z);border-color:var(--z);color:var(--zi);}
+  .sum-main .ftp-est-why{margin:4px 0 0;font-size:14px;color:var(--text-dim);}
+
+  @media(max-width:1180px){
+    .sum{--pl:24px;--pr:24px;column-gap:32px;}
+    .sum-links{gap:0;margin:0;}
+    .sum-link{padding:0 7px;}
+    .sum-acts .lv-pill{padding:0 15px;}
+    .sum-acts .sum-save{min-width:88px;}
+  }
+  @media(max-height:720px) and (min-aspect-ratio:1/1){
+    .sum-main{padding-top:18px;padding-bottom:12px;gap:12px;}
+    .sum-nums{row-gap:10px;}
+    .sum-hero{margin:18px 0 10px;min-height:200px;}
+    .sm-ladder button{height:44px;}
+    .sum-ride{height:calc(max(110px,21vh) + env(safe-area-inset-bottom));}
+  }
+  @media(max-width:760px),(max-aspect-ratio:1/1){
+    .lv-done{--sky:calc(84px + env(safe-area-inset-bottom));padding:calc(18px + env(safe-area-inset-top)) 20px calc(var(--sky) + 40px);}
+    .lv-done h2,.sum-head h2{font-size:34px;}
+    .lv-done p,.sum-head p{font-size:15px;}
+    .dn-big{font-size:min(calc((100vw - 40px)/1.95),40vh);}
+    .dn-go{flex-direction:column;align-items:stretch;gap:12px;text-align:center;}
+    .sum{--pl:20px;--pr:20px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto auto auto;grid-template-areas:"head" "hero" "main" "acts" "ride";}
+    .sum-head{padding:calc(18px + env(safe-area-inset-top)) var(--pr) 0 var(--pl);}
+    .sum-hero{margin:14px 0 10px;padding-right:var(--pr);min-height:150px;}
+    .sum-hero>span{font-size:13px;}.sum-hero b{top:22px;}
+    .sum-main{padding:0 var(--pr) 0 var(--pl);gap:14px;}
+    .sum-nums{gap:9px 10px;}
+    .sum-nums b{font-size:46px;}
+    .sum-nums .lv-num small{font-size:12px;margin-left:3px;}
+    .l-long{display:none!important;}.l-short{display:inline!important;}
+    .tz-bar{height:18px;}
+    .tz-key{font-size:12.5px;gap:2px 12px;margin-top:6px;}
+    .tz-key .easy{display:none;}
+    .sum-l{margin-bottom:6px;}
+    .sm-ladder button{height:44px;}
+    .sum-acts{padding:12px var(--pr) 10px var(--pl);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 10px;}
+    .sum-acts .lv-pill{height:50px;padding:0 10px;font-size:14px;border-radius:25px;min-width:0;}
+    .sum-links{grid-column:1/3;order:5;margin:0;}
+    .sum-link{flex:1;height:40px;font-size:14px;}
+    .sum-acts .strava-status{grid-column:1/3;order:4;text-align:center;}
+    .sum-ride{height:calc(clamp(84px,13vh,150px) + env(safe-area-inset-bottom));}
+  }
+  /* a phone on its side */
+  @media(max-height:520px) and (min-aspect-ratio:1/1){
+    .lv-done{--sky:calc(54px + env(safe-area-inset-bottom));padding-top:12px;padding-bottom:calc(var(--sky) + 12px);}
+    .lv-done h2,.sum-head h2{font-size:28px;}.dn-big{font-size:46vh;}.dn-go .lv-pill{height:48px;}
+    .sum-nums b{font-size:40px;}.sum-main{padding-top:14px;gap:14px;}.sum-hero{margin-top:14px;}
+  }
 
 </style>
 <script>
@@ -4727,53 +4832,42 @@
 </div>
 
 <div id="summaryModal" class="live-player no-print" style="display:none;" role="dialog" aria-modal="true" aria-label="Workout summary">
-  <div class="live-inner summary-inner">
-    <div class="summary-scroll">
-      <!-- Header, then two columns on desktop: the numbers on the left, the
-           ride (trace, zone rings, RPE) on the right. Phone stacks it all. -->
-      <header class="sm-head">
-        <p class="summary-title" id="summaryTitle">Workout complete</p>
-        <p class="sm-name" id="summaryWorkoutName"></p>
-        <p class="sm-meta" id="summaryMeta"></p>
-      </header>
-      <div class="sm-grid">
-        <div class="sm-left">
-          <div class="sm-tss"><b id="summaryTss"></b><span>Training stress</span></div>
-          <div class="sm-trio" id="summaryTrio"></div>
-          <div class="ftp-estimate" id="ftpEstimate" style="display:none;"></div>
-          <div class="sm-rows" id="summaryGrid"></div>
-        </div>
-        <div class="sm-right">
-          <div class="sm-trace" id="summaryTrace"></div>
-          <div class="sm-rings" id="summaryPies"></div>
-          <!-- Rate of perceived exertion, 1-10; saved with the ride. -->
-          <div class="sm-rpe" id="rpeRow"></div>
-        </div>
+  <div class="sum">
+    <header class="sum-head">
+      <h2 id="summaryWorkoutName"></h2>
+      <p id="summaryMeta"></p>
+    </header>
+    <div class="sum-acts">
+      <div class="sum-links">
+        <button class="sum-link" id="summaryDeleteBtn" type="button">Delete</button>
+        <button class="sum-link" id="summaryFitBtn" type="button">.fit file</button>
+        <button class="sum-link" id="openShareBtn" type="button"><span class="open-share-label">Share image</span></button>
       </div>
-    </div>
-    <div class="summary-actions">
-      <button class="action-btn strava-sync" id="summaryStravaBtn">
-        <span id="summaryStravaText">Sync to</span>
-        <svg class="strava-wordmark wm-white" viewBox="135 15 87 17.5" role="img" aria-label="Strava"><path fill-rule="evenodd" clip-rule="evenodd" d="M180.749 31.8195L180.748 31.8188H185.357L188.188 26.1268L191.019 31.8188H196.618L188.187 15.5403L180.184 30.9945L177.111 26.5078C179.008 25.5928 180.191 24.0081 180.191 21.7318V21.687C180.191 20.0803 179.7 18.9197 178.763 17.9822C177.669 16.8887 175.906 16.1968 173.139 16.1968H165.506V31.8195H170.728V27.3558H171.844L174.79 31.8195H180.749ZM212.954 15.5403L204.524 31.8188H210.124L212.955 26.1268L215.786 31.8188H221.385L212.954 15.5403ZM200.576 32.4593L209.006 16.1808H203.406L200.575 21.8729L197.744 16.1808H192.144L200.576 32.4593ZM172.982 23.6287C174.232 23.6287 174.991 23.0708 174.991 22.1112V22.0663C174.991 21.0621 174.21 20.5711 173.005 20.5711H170.728V23.6287H172.982ZM154.337 20.6158H149.74V16.1968H164.157V20.6158H159.56V31.8195H154.337V20.6158ZM137.015 26.1507L134.225 29.4761C136.211 31.2172 139.068 32.1097 142.237 32.1097C146.433 32.1097 149.133 30.101 149.133 26.82V26.7756C149.133 23.6287 146.455 22.468 142.46 21.7318C140.808 21.419 140.384 21.1515 140.384 20.7273V20.6827C140.384 20.3033 140.742 20.0355 141.523 20.0355C142.973 20.0355 144.737 20.5042 146.209 21.5754L148.754 18.0493C146.946 16.6209 144.714 15.9065 141.701 15.9065C137.394 15.9065 135.073 18.2055 135.073 21.1737V21.2185C135.073 24.5214 138.153 25.526 141.656 26.2398C143.33 26.5747 143.821 26.82 143.821 27.2665V27.3113C143.821 27.7352 143.42 27.9805 142.482 27.9805C140.652 27.9805 138.711 27.4452 137.015 26.1507Z" fill="#FFFFFF"/></svg>
-      </button>
-      <a class="action-btn strava-link" id="summaryStravaLink" href="#" target="_blank" rel="noopener" style="display:none;">View on Strava &#8599;</a>
+      <button class="lv-pill" id="summaryStravaBtn" type="button"><span id="summaryStravaText">Sync to</span><svg class="strava-wordmark" viewBox="135 15 87 17.5" role="img" aria-label="Strava"><path fill-rule="evenodd" clip-rule="evenodd" d="M180.749 31.8195L180.748 31.8188H185.357L188.188 26.1268L191.019 31.8188H196.618L188.187 15.5403L180.184 30.9945L177.111 26.5078C179.008 25.5928 180.191 24.0081 180.191 21.7318V21.687C180.191 20.0803 179.7 18.9197 178.763 17.9822C177.669 16.8887 175.906 16.1968 173.139 16.1968H165.506V31.8195H170.728V27.3558H171.844L174.79 31.8195H180.749ZM212.954 15.5403L204.524 31.8188H210.124L212.955 26.1268L215.786 31.8188H221.385L212.954 15.5403ZM200.576 32.4593L209.006 16.1808H203.406L200.575 21.8729L197.744 16.1808H192.144L200.576 32.4593ZM172.982 23.6287C174.232 23.6287 174.991 23.0708 174.991 22.1112V22.0663C174.991 21.0621 174.21 20.5711 173.005 20.5711H170.728V23.6287H172.982ZM154.337 20.6158H149.74V16.1968H164.157V20.6158H159.56V31.8195H154.337V20.6158ZM137.015 26.1507L134.225 29.4761C136.211 31.2172 139.068 32.1097 142.237 32.1097C146.433 32.1097 149.133 30.101 149.133 26.82V26.7756C149.133 23.6287 146.455 22.468 142.46 21.7318C140.808 21.419 140.384 21.1515 140.384 20.7273V20.6827C140.384 20.3033 140.742 20.0355 141.523 20.0355C142.973 20.0355 144.737 20.5042 146.209 21.5754L148.754 18.0493C146.946 16.6209 144.714 15.9065 141.701 15.9065C137.394 15.9065 135.073 18.2055 135.073 21.1737V21.2185C135.073 24.5214 138.153 25.526 141.656 26.2398C143.33 26.5747 143.821 26.82 143.821 27.2665V27.3113C143.821 27.7352 143.42 27.9805 142.482 27.9805C140.652 27.9805 138.711 27.4452 137.015 26.1507Z" fill="currentColor"/></svg></button>
+      <a class="lv-pill" id="summaryStravaLink" href="#" target="_blank" rel="noopener" style="display:none;">View on Strava</a>
+      <button class="lv-pill sum-save" id="summaryCloseBtn" type="button">Close</button>
       <p class="strava-status" id="summaryStravaStatus" style="display:none;"></p>
-      <div class="sm-links">
-        <button class="sm-link open-share-btn" id="openShareBtn" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 16l4-4.5 3 3 2-2 2.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <span class="open-share-label">Share image</span>
-        </button>
-        <button class="sm-link fit-link" id="summaryFitBtn" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.5v11M12 14.5l-4.2-4.2M12 14.5l4.2-4.2M4.5 16.5v2.2a1.8 1.8 0 001.8 1.8h11.4a1.8 1.8 0 001.8-1.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>.fit file</span>
-        </button>
-      </div>
-      <div class="summary-row">
-        <button class="sm-link sm-drop" id="summaryDeleteBtn" style="display:none;">Delete ride</button>
-        <button class="action-btn primary" id="summaryCloseBtn">Close</button>
-      </div>
     </div>
+    <div class="sum-hero"><span id="summaryHeroLabel">Training stress</span><b id="summaryTss"></b></div>
+    <div class="sum-main">
+      <div class="sum-nums" id="summaryGrid"></div>
+      <div class="ftp-estimate" id="ftpEstimate" style="display:none;"></div>
+      <div class="sum-zones" id="summaryZones"></div>
+      <!-- Rate of perceived exertion, 1-10; saved with the ride. -->
+      <div class="sum-rpe" id="rpeRow"></div>
+    </div>
+    <!-- The ride as ridden, edge to edge. The efforts ripple (06b-finish.js). -->
+    <div class="sum-ride" id="summaryRide"></div>
   </div>
+</div>
+
+<!-- The clock hit zero: the liquid floods back up and waits. Drains to show the summary. -->
+<div class="lv-done no-print" id="liveDone" role="dialog" aria-modal="true" aria-labelledby="doneBig" hidden>
+  <h2 id="doneName"></h2>
+  <p>Spin easy for as long as you like.</p>
+  <div class="dn-big" id="doneBig">Done</div>
+  <div class="dn-go"><button class="lv-pill" id="doneBtn" type="button">See your ride</button><span id="doneHint">or just stop pedalling</span></div>
+  <div class="dn-sky" id="doneSky" aria-hidden="true"></div>
 </div>
 
 <!-- Training charts: fitness/fatigue/form, this week, and the power curve. -->
@@ -4976,7 +5070,6 @@
     kpCancel: document.getElementById('kpCancel'),
     menuWkg: document.getElementById('menuWkg'),
     hrZoneTable: document.getElementById('hrZoneTable'),
-    summaryPies: document.getElementById('summaryPies'),
     summaryStravaText: document.getElementById('summaryStravaText'),
     workoutCards: document.getElementById('workoutCards'),
     zoneTable: document.getElementById('zoneTable'),
@@ -5099,16 +5192,15 @@
     summaryModal: document.getElementById('summaryModal'),
     summaryWorkoutName: document.getElementById('summaryWorkoutName'),
     summaryGrid: document.getElementById('summaryGrid'),
+    summaryZones: document.getElementById('summaryZones'),
+    summaryRide: document.getElementById('summaryRide'),
     summaryMeta: document.getElementById('summaryMeta'),
     summaryTss: document.getElementById('summaryTss'),
-    summaryTrio: document.getElementById('summaryTrio'),
-    summaryTrace: document.getElementById('summaryTrace'),
     ftpEstimate: document.getElementById('ftpEstimate'),
     summaryFitBtn: document.getElementById('summaryFitBtn'),
     openShareBtn: document.getElementById('openShareBtn'),
     summaryCloseBtn: document.getElementById('summaryCloseBtn'),
     summaryDeleteBtn: document.getElementById('summaryDeleteBtn'),
-    summaryTitle: document.getElementById('summaryTitle'),
     rpeRow: document.getElementById('rpeRow'),
     logBtn: document.getElementById('logBtn'),
     logModal: document.getElementById('logModal'),
@@ -7951,7 +8043,7 @@
   }
   document.addEventListener('visibilitychange', function(){
     // A wake lock is dropped when the tab is hidden, so re-take it on return.
-    if(document.visibilityState === 'visible' && liveState.active && !wakeLock) acquireWakeLock();
+    if(document.visibilityState === 'visible' && (liveState.active || DONE.on) && !wakeLock) acquireWakeLock();
   });
 
   function mmss(sec){
@@ -8452,18 +8544,22 @@
   if(els.intMinus) els.intMinus.addEventListener('click', function(){ adjustOverall(-1); });
   if(els.intPlus) els.intPlus.addEventListener('click', function(){ adjustOverall(1); });
 
-  // Full-screen toggle for the ride screen (the player element itself, so the
-  // chart + readouts fill the display). Falls back silently if unsupported.
+  // Full-screen toggle for the ride screen. It takes the whole page rather than
+  // the player, so Done and the summary stay full screen too. Closing the
+  // summary leaves it. Falls back silently if unsupported.
   function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function syncFsBtn(){
     if(!els.liveFullscreenBtn) return;
-    var on = fsElement() === els.livePlayer;
+    var on = !!fsElement();
     els.liveFullscreenBtn.classList.toggle('is-fs', on);
     els.liveFullscreenBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
   }
+  function exitFullscreen(){
+    try{ if(fsElement()){ var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if(p && p.catch) p.catch(function(){}); } }catch(e){}
+  }
   if(els.liveFullscreenBtn){
     els.liveFullscreenBtn.addEventListener('click', function(){
-      var el = els.livePlayer;
+      var el = document.documentElement;
       try{
         var p;
         if(fsElement()){
@@ -8622,7 +8718,7 @@
     closeLap();
     liveState.idx++;
     if(liveState.idx >= liveState.flat.length){
-      endWorkout(true);
+      endWorkout(true);   // on to Done, then the summary (06b)
       return;
     }
     liveState.remaining = liveState.flat[liveState.idx].seconds;
@@ -8639,15 +8735,22 @@
     if(liveState.countdownId){ clearInterval(liveState.countdownId); liveState.countdownId = null; }
     liveState.phase = 'running';
     els.liveWaiting.style.display = 'none';
+    liveState.active = false;
+    // Ridden to the end: save it now, then the Done moment. It keeps the screen
+    // awake and the trainer lightly loaded until the rider moves on.
+    if(completed && liveState.samples.length > 0){
+      playFinishChime();
+      saveCurrentRide();
+      showDone();
+      return;
+    }
     releaseWakeLock();
     if(trainerState.connected && trainerState.controlChar){
       stopTrainer();
     }
-    liveState.active = false;
     els.livePlayer.style.display = 'none';
-    if(liveState.samples.length > 0){
-      showSummary();
-    }
+    if(liveState.samples.length > 0) showSummary();
+    else exitFullscreen();
   }
 
   // ---- ride screen ----
@@ -9089,241 +9192,12 @@
     return map[wo.zone] !== undefined ? map[wo.zone] : -1;
   }
 
-  // The summary pies are canvases painted by the same drawPie3d the exported
-  // image uses, so the two always agree and there's only one pie renderer.
-  // Specs are collected while the cards are built, then painted once the HTML
-  // is in the document.
-  var summaryPieSpecs = [];
-  var PIE_CV_W = 200, PIE_CV_H = 128;
-  function paintSummaryPies(){
-    var cvs = els.summaryPies.querySelectorAll('canvas.pie-cv');
-    var dpr = Math.min(3, window.devicePixelRatio || 1);
-    summaryPieSpecs.forEach(function(spec, i){
-      var cv = cvs[i];
-      if(!cv) return;
-      cv.width = Math.round(PIE_CV_W * dpr);
-      cv.height = Math.round(PIE_CV_H * dpr);
-      cv.style.width = PIE_CV_W + 'px';
-      cv.style.height = PIE_CV_H + 'px';
-      var ctx = cv.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawPie3d(ctx, PIE_CV_W / 2, 54, 82, 45, 16, spec.slices, spec.total, spec.focus);
-    });
-  }
-  function pieKey(slices, popIdx){
-    return '<div class="pie-key">' + slices.map(function(s, i){
-      if(!s.sec) return '';
-      var name = s.z + ' ' + s.label;
-      return '<span><i style="background:' + s.color + '"></i>' + (i === popIdx ? '<b>' + name + '</b>' : name) + '</span>';
-    }).join('') + '</div>';
-  }
-
-  // Time-in-zone as the typographic bar list (same style as the calendar's HR
-  // chart): swatch · code · name · ink bar sized to share · %, with the dominant
-  // (focus) zone picked out in its own colour.
-  function zoneBarsHtml(slices, total, popIdx){
-    if(total <= 0) return '';
-    var rows = slices.map(function(s, i){
-      var frac = s.sec / total, pct = Math.round(frac * 100);
-      var w = frac > 0 ? Math.max(2, frac * 100) : 0;
-      return '<div class="hz-row' + (i === popIdx ? ' is-avg' : '') + (frac > 0 ? '' : ' zero') + '">' +
-        '<span class="hz-lab"><i class="hz-sq" style="background:' + s.color + '"></i><b>' + s.z + '</b> <span class="hz-nm">' + s.label + '</span></span>' +
-        '<span class="hz-bar"><span class="hz-fill" style="width:' + w + '%;--zc:' + s.color + '"></span></span>' +
-        '<b class="hz-pct">' + pct + '%</b>' +
-      '</div>';
-    }).join('');
-    return '<div class="dv-hrz"><div class="dv-hrz-rows">' + rows + '</div></div>';
-  }
-
-  function renderZonePies(){
-    var samples = liveState.samples, wo = liveState.workout;
-    if(!samples.length) return '';
-    var pSecs = POWER_PIE_ZONES.map(function(){ return 0; }), hSecs = HR_ZONES.map(function(){ return 0; });
-    var pTotal = 0, hTotal = 0;
-    samples.forEach(function(s){
-      var pi = powerZoneIndex(s.power); if(pi >= 0){ pSecs[pi]++; pTotal++; }
-      var hi = hrZoneIndex(s.hr);       if(hi >= 0){ hSecs[hi]++; hTotal++; }
-    });
-    var cards = '';
-    summaryPieSpecs = [];   // no canvases on-screen now (the export still uses drawPie3d)
-    if(pTotal >= 60){
-      var pSlices = POWER_PIE_ZONES.map(function(z, i){ return {z:z.z, label:z.label, sec:pSecs[i], color:z.color || ZONES[z.key].hex}; });
-      var pPop = focusZoneIndex(wo, pSecs);
-      if(pPop < 0 || !pSecs[pPop]) pPop = pSecs.indexOf(Math.max.apply(null, pSecs));
-      var pTitle = 'Power zones' + (pPop >= 0 && wo && !wo.test ? ' \u00b7 focus ' + POWER_PIE_ZONES[pPop].label : '');
-      cards += '<div class="pie-card"><h4>' + pTitle + '</h4>' + zoneBarsHtml(pSlices, pTotal, pPop) + '</div>';
-    }
-    if(hTotal >= 60 && rideMaxHr()){
-      var hSlices = HR_ZONES.map(function(z, i){ return {z:z.z, label:z.label, sec:hSecs[i], color:z.color}; });
-      var hPop = hSecs.indexOf(Math.max.apply(null, hSecs));
-      cards += '<div class="pie-card"><h4>Heart rate zones \u00b7 max ' + rideMaxHr() + '</h4>' + zoneBarsHtml(hSlices, hTotal, hPop) + '</div>';
-    }
-    return cards;
-  }
   function fmtRideDate(ms){
     var d = new Date(ms);
     var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     var h = d.getHours(), mm = d.getMinutes();
     return days[d.getDay()] + ' ' + d.getDate() + ' ' + mons[d.getMonth()] + ' ' + d.getFullYear() + ', ' +
       ((h % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + (h < 12 ? ' am' : ' pm');
-  }
-
-  // ---- end-of-workout screen (see mockups/typographic-summary-charts.html, option 8) ----
-  // TSS is the headline; duration, NP and average HR sit under it; the rest
-  // is a quiet label/value list.
-  function renderSummaryNumbers(st){
-    var dash = '–';
-    function v(x, u){ return x !== null && x !== undefined ? x + (u ? '<small>' + u + '</small>' : '') : dash; }
-    els.summaryTss.textContent = st.tss !== null ? st.tss : dash;
-    els.summaryTrio.innerHTML = [
-      [mmss(st.duration), 'Duration'], [v(st.np, 'W'), 'NP'], [v(st.avgHr, 'bpm'), 'Avg HR']
-    ].map(function(t){ return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('');
-    els.summaryGrid.innerHTML = [
-      ['Avg power', 'Avg power', v(st.avgPower, 'W')], ['Max power', 'Max power', v(st.maxPower, 'W')],
-      ['Avg heart rate', 'Avg HR', v(st.avgHr, 'bpm')], ['Max heart rate', 'Max HR', v(st.maxHr, 'bpm')],
-      ['Avg cadence', 'Cadence', v(st.avgCadence, 'rpm')], ['Work', 'Work', v(st.kj, 'kJ')]
-    ].map(function(r){ return '<div class="sm-row"><span><span class="l-long">' + r[0] + '</span><span class="l-short">' + r[1] + '</span></span><b>' + r[2] + '</b></div>'; }).join('');
-  }
-
-  // Theme-aware zone colours for the trace and rings (the pie table above
-  // carries fixed hex values for the exported image).
-  var SM_PZ_VAR = ['var(--c-recovery)','var(--c-endurance)','var(--c-tempo)','var(--c-threshold)','var(--c-vo2)','var(--c-anaerobic)','#7450E0'];
-  var SM_HZ_VAR = ['var(--c-endurance)','var(--c-tempo)','var(--c-sweetspot)','var(--c-threshold)','var(--c-anaerobic)'];
-  function smFocus(wo, secs){
-    var f = focusZoneIndex(wo, secs);
-    return (f >= 0 && secs[f]) ? f : secs.indexOf(Math.max.apply(null, secs));
-  }
-
-  // The ride over time: power in columns coloured by zone (the workout's own
-  // zone at full strength, the rest softer), heart rate as a line, FTP dashed.
-  function summaryTraceHtml(){
-    var s = liveState.samples, n = s.length, f = rideFtp();
-    var hasP = s.some(function(x){ return x.power !== null && x.power !== undefined; });
-    if(n < 60 || !hasP || !f) return '';
-    var B = Math.max(1, Math.ceil(n / 240)), cols = Math.ceil(n / B), W = 600, H = 130;
-    var pAvg = [], hAvg = [], pSecs = POWER_PIE_ZONES.map(function(){ return 0; }), c, j;
-    s.forEach(function(x){ var zi = powerZoneIndex(x.power); if(zi >= 0) pSecs[zi]++; });
-    var focus = smFocus(liveState.workout, pSecs);
-    for(c = 0; c < cols; c++){
-      var pt = 0, pn = 0, ht = 0, hn = 0;
-      for(j = c * B; j < Math.min(n, (c + 1) * B); j++){
-        pt += s[j].power || 0; pn++;
-        if(s[j].hr){ ht += s[j].hr; hn++; }
-      }
-      pAvg.push(pt / pn); hAvg.push(hn ? ht / hn : null);
-    }
-    var top = Math.max(Math.max.apply(null, pAvg), f * 1.25), bw = W / cols, bars = '';
-    pAvg.forEach(function(w, i){
-      if(w <= 0) return;
-      var zi = powerZoneIndex(w), h = w / top * H;
-      bars += '<rect x="' + (i * bw).toFixed(2) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw + 0.4).toFixed(2) + '" height="' + h.toFixed(1) +
-        '" fill="' + SM_PZ_VAR[zi] + '" opacity="' + (zi === focus ? 1 : 0.6) + '"/>';
-    });
-    var line = '', hrs = hAvg.filter(function(h){ return h !== null; });
-    if(hrs.length > 10){
-      var mhr = rideMaxHr(), lo = Math.min.apply(null, hrs), hi = Math.max.apply(null, hrs);
-      lo = mhr ? Math.min(mhr * 0.5, lo - 4) : lo - 10;
-      hi = mhr ? Math.max(mhr, hi) + 4 : hi + 6;
-      var pen = 'M';
-      hAvg.forEach(function(h, i){
-        if(h === null){ pen = 'M'; return; }
-        line += pen + (i * bw + bw / 2).toFixed(1) + ' ' + (H - (h - lo) / (hi - lo) * H).toFixed(1);
-        pen = 'L';
-      });
-    }
-    var fy = (H - f / top * H).toFixed(1);
-    var mins = n / 60, step = mins <= 40 ? 5 : mins <= 90 ? 15 : mins <= 180 ? 30 : 60, ticks = '';
-    for(var m = 0; m <= mins + 0.01; m += step) ticks += '<span' + (m / mins > 0.94 ? ' class="end"' : '') + ' style="left:' + (m / mins * 100).toFixed(2) + '%">' + m + '′</span>';
-    return '<div class="sm-hd"><span>The ride</span><span class="sm-lgd"><span><i class="p"></i>Power</span>' + (line ? '<span><i class="h"></i>Heart rate</span>' : '') + '</span></div>' +
-      '<svg class="sm-trace-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" shape-rendering="crispEdges" aria-label="Power and heart rate over the ride">' + bars +
-        '<line x1="0" x2="' + W + '" y1="' + fy + '" y2="' + fy + '" class="sm-ftp-line" vector-effect="non-scaling-stroke"/>' +
-        (line ? '<path d="' + line + '" class="sm-hr-line" vector-effect="non-scaling-stroke" shape-rendering="geometricPrecision"/>' : '') +
-      '</svg><div class="sm-ticks">' + ticks + '</div>';
-  }
-
-  // One ring per signal: segments by zone (focus zone thicker and solid),
-  // the focus zone's share in the middle, and a key of only the zones that
-  // took at least 1% of the ride.
-  function smRing(title, meta, names, colours, secs, focus){
-    var tot = secs.reduce(function(a, b){ return a + b; }, 0);
-    if(!tot) return '';
-    var R = 46, C = 2 * Math.PI * R, off = 0, arcs = '';
-    secs.forEach(function(sec, i){
-      if(!sec) return;
-      var len = sec / tot * C, gap = Math.min(2.5, len * 0.3);
-      arcs += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + colours[i] + '" stroke-width="' + (i === focus ? 14 : 10) +
-        '" stroke-dasharray="' + (len - gap).toFixed(2) + ' ' + (C - len + gap).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) +
-        '" opacity="' + (i === focus ? 1 : 0.55) + '" transform="rotate(-90 60 60)"/>';
-      off += len;
-    });
-    var key = secs.map(function(sec, i){
-      if(sec / tot < 0.01) return '';
-      return '<span class="' + (i === focus ? 'f' : '') + '"><span><i style="background:' + colours[i] + '"></i>' + names[i] + '</span><b>' + Math.round(sec / tot * 100) + '%</b></span>';
-    }).join('');
-    return '<div class="sm-ring"><div class="sm-hd"><span>' + title + '</span><span class="sm-meta2">' + meta + '</span></div>' +
-      '<div class="sm-ring-body"><svg viewBox="0 0 120 120" aria-hidden="true">' + arcs +
-        '<text x="60" y="58" text-anchor="middle" class="sm-ring-v">' + Math.round(secs[focus] / tot * 100) + '%</text>' +
-        '<text x="60" y="76" text-anchor="middle" class="sm-ring-l">' + names[focus].replace(/^Z\d /, '').toUpperCase() + '</text>' +
-      '</svg><div class="sm-key">' + key + '</div></div></div>';
-  }
-  function summaryRingsHtml(){
-    var s = liveState.samples, wo = liveState.workout;
-    if(!s.length) return '';
-    var p = POWER_PIE_ZONES.map(function(){ return 0; }), h = HR_ZONES.map(function(){ return 0; }), pn = 0, hn = 0;
-    s.forEach(function(x){
-      var pi = powerZoneIndex(x.power); if(pi >= 0){ p[pi]++; pn++; }
-      var hi = hrZoneIndex(x.hr); if(hi >= 0){ h[hi]++; hn++; }
-    });
-    var out = '';
-    if(pn >= 60){
-      var pf = smFocus(wo, p);
-      out += smRing('Power zones', wo && !wo.test ? 'focus ' + POWER_PIE_ZONES[pf].label : '',
-        POWER_PIE_ZONES.map(function(z){ return z.z + ' ' + z.label; }), SM_PZ_VAR, p, pf);
-    }
-    if(hn >= 60 && rideMaxHr()){
-      out += smRing('Heart rate zones', 'max ' + rideMaxHr(),
-        HR_ZONES.map(function(z){ return z.z + ' ' + z.label; }), SM_HZ_VAR, h, h.indexOf(Math.max.apply(null, h)));
-    }
-    return out;
-  }
-
-  // The same screen serves a ride that just finished and one reopened from
-  // the log; `opts.fromLog` only changes the framing and which buttons show.
-  function showSummary(opts){
-    opts = opts || {};
-    var stats = computeSummary(liveState.samples);
-    els.summaryTitle.textContent = opts.fromLog ? 'Saved ride' : 'Workout complete';
-    var wo = liveState.workout;
-    els.summaryWorkoutName.textContent = wo ? wo.name : 'Live ride';
-    var zoneDef = wo ? (ZONES[wo.zone] || null) : null;
-    els.summaryMeta.innerHTML = (zoneDef ? '<i class="sm-zc" style="background:' + zoneDef.color + '"></i>' + zoneDef.label + ' \u00b7 ' : 'Free ride \u00b7 ') +
-      (liveState.startDateMs ? fmtRideDate(liveState.startDateMs) : '') + (rideFtp() ? ' \u00b7 FTP ' + rideFtp() + ' W' : '');
-    renderSummaryNumbers(stats);
-    els.summaryTrace.innerHTML = summaryTraceHtml();
-    els.summaryPies.innerHTML = summaryRingsHtml();
-    renderFtpEstimate();
-    els.summaryModal.classList.toggle('is-test', !!(wo && wo.test));
-    paintRpe();
-    // Strava state for this ride: already synced (from the log, or earlier in
-    // this session) shows the link; otherwise offer the sync. Not connected
-    // yet? Connect and sync in one go — the ride is parked first, since the
-    // consent round-trip reloads the page.
-    var synced = !!liveState.stravaActivityId;
-    els.summaryStravaBtn.style.display = synced ? 'none' : '';
-    els.summaryStravaBtn.disabled = false;
-    els.summaryStravaBtn.classList.remove('busy');
-    els.summaryStravaText.textContent = stravaConnected() ? 'Sync to' : 'Connect & sync to';
-    els.summaryStravaLink.style.display = synced ? '' : 'none';
-    if(synced) els.summaryStravaLink.href = 'https://www.strava.com/activities/' + liveState.stravaActivityId;
-    els.summaryStravaStatus.style.display = 'none';
-    // Both cases can drop the ride: from the log it's a Delete, fresh off a ride
-    // it's a Discard (the ride auto-saves on this screen, so discard removes it).
-    els.summaryDeleteBtn.style.display = '';
-    els.summaryDeleteBtn.textContent = opts.fromLog ? 'Delete ride' : 'Discard ride';
-    els.summaryCloseBtn.textContent = opts.fromLog ? 'Close' : 'Save & close';
-    liveState.summaryFromLog = !!opts.fromLog;
-    els.summaryModal.style.display = 'flex';
-    if(!opts.fromLog){ playFinishChime(); saveCurrentRide(); }   // celebrate a fresh finish, not a reopened ride
   }
 
   // ---- parked ride: survives the Strava consent round-trip ----
@@ -9433,7 +9307,7 @@
     els.ftpEstimate.innerHTML =
       '<div class="ftp-est-title">Estimated FTP</div>' +
       '<div class="ftp-est-line"><div class="ftp-est-value">' + est.ftp + '<span>W</span></div>' +
-      '<button class="action-btn primary" id="applyFtpBtn">Set FTP to ' + est.ftp + ' W</button></div>' +
+      '<button class="lv-pill" id="applyFtpBtn">Set FTP to ' + est.ftp + ' W</button></div>' +
       '<p class="ftp-est-why">' + est.basis + ' · <b>' + deltaStr + '</b></p>';
     document.getElementById('applyFtpBtn').addEventListener('click', function(){
       ftp = est.ftp;
@@ -9500,6 +9374,7 @@
   // Closing a ride opened from the log goes back to the log.
   function closeSummary(){
     els.summaryModal.style.display = 'none';
+    exitFullscreen();
     clearStashedRide();   // the rider is done with it
     if(liveState.summaryFromLog){ liveState.summaryFromLog = false; reopenLog(); }
   }
@@ -9942,6 +9817,313 @@
       if(label) label.textContent = 'Image export failed';
     }
   });
+  // ============================================================
+  // FINISHING A RIDE: the Done moment and the summary
+  // ============================================================
+  // At zero the liquid floods back up and the ride screen says Done. The ride is
+  // saved there and then. Tapping (or stopping pedalling) drains the colour one
+  // last time and leaves the ride standing as blocks along the bottom, with the
+  // numbers above. Ending early, or reopening a ride, goes straight to the summary.
+  var DONE = {on:false, raf:0, poll:0, el:document.getElementById('liveDone')};
+  var DONE_STOP = {minMs:2500, holdMs:3000, freshMs:3000};   // how "stopped pedalling" is judged
+  function calmMotion(){ return LV.calm.matches; }
+
+  // The water line used on the way up and on the way down.
+  function waterPath(W, y, H, t, amp){
+    var d = 'M0 ' + H, wide = W > 600;
+    for(var i = 0; i <= 24; i++){
+      var u = i / 24;
+      d += 'L' + (W * u).toFixed(1) + ' ' + (y + Math.sin(u * (wide ? 11 : 5) + t * 1.5) * amp + Math.sin(u * (wide ? 17 : 8) - t * 1.1) * amp * 0.5).toFixed(1);
+    }
+    return 'path("' + d + 'L' + W + ' ' + H + 'Z")';
+  }
+  function animateDone(ms, frame, end){
+    if(DONE.raf) cancelAnimationFrame(DONE.raf);
+    if(calmMotion()){ DONE.raf = 0; frame(1, 0); end(); return; }
+    var t0 = now();
+    (function step(){
+      var t = now() - t0, u = Math.min(1, t / ms);
+      frame(u, t / 1000);
+      if(u < 1) DONE.raf = requestAnimationFrame(step); else { DONE.raf = 0; end(); }
+    })();
+  }
+
+  function showDone(){
+    var wo = liveState.workout, zone = wo && ZONES[wo.zone] ? wo.zone : 'endurance', el = DONE.el;
+    DONE.on = true;
+    DONE.leaving = false;
+    DONE.sinceMs = now();
+    DONE.stoppedAt = 0;
+    el.style.setProperty('--z', 'var(--c-' + zone + ')');
+    el.style.setProperty('--zi', 'var(--on-' + zone + ')');
+    document.getElementById('doneName').textContent = wo ? wo.name : 'Your ride';
+    document.getElementById('doneHint').hidden = !trainerState.connected;
+    // The workout's skyline comes along, minus any watt labels.
+    var sky = document.getElementById('doneSky');
+    sky.innerHTML = LV.sky[0].ahead.innerHTML;
+    [].forEach.call(sky.querySelectorAll('text'), function(n){ n.parentNode.removeChild(n); });
+    [].forEach.call(sky.querySelectorAll('[data-i]'), function(n){ n.setAttribute('opacity', 0.24); });
+    el.hidden = false;
+    var W = el.clientWidth, H = el.clientHeight;
+    animateDone(1100, function(u, t){
+      var e = 1 - Math.pow(1 - u, 3);
+      el.style.clipPath = u < 1 ? waterPath(W, H + 20 - (H + 50) * e, H, t, 8) : '';
+    }, function(){ els.livePlayer.style.display = 'none'; });
+    document.getElementById('doneBtn').focus({preventScroll:true});
+    // Something light to spin against instead of the pedals falling away.
+    if(trainerState.connected && trainerState.controlChar && hasFtp()) setErgTarget(watts(45));
+    if(DONE.poll) clearInterval(DONE.poll);
+    DONE.poll = setInterval(pollDone, 250);
+  }
+  // Stopped pedalling = ready to look. Only readings that are arriving count, so
+  // a trainer that drops out never moves the screen on by itself.
+  function pollDone(){
+    if(!DONE.on || DONE.leaving) return;
+    var t = now(), pw = liveReadouts.power, cad = liveReadouts.cadence;
+    var fresh = trainerState.connected && t - liveReadouts.trainerAtMs <= DONE_STOP.freshMs;
+    var still = fresh && ((cad !== null && cad === 0) || (cad === null && pw !== null && pw <= AUTO_PAUSE.power));
+    if(!still){ DONE.stoppedAt = 0; return; }
+    if(!DONE.stoppedAt) DONE.stoppedAt = t;
+    if(t - DONE.stoppedAt >= DONE_STOP.holdMs && t - DONE.sinceMs >= DONE_STOP.minMs) leaveDone();
+  }
+  function leaveDone(){
+    if(!DONE.on || DONE.leaving) return;
+    DONE.leaving = true;
+    clearInterval(DONE.poll); DONE.poll = 0;
+    releaseWakeLock();
+    if(trainerState.connected && trainerState.controlChar) stopTrainer();
+    els.livePlayer.style.display = 'none';
+    showSummary({fromDone:true});
+    var el = DONE.el, W = el.clientWidth, H = el.clientHeight, landed = false;
+    animateDone(1700, function(u, t){
+      var e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      el.style.clipPath = waterPath(W, -20 + (H + 40) * e, H, t, 4 + 8 * (1 - u));
+      countSummary((u - 0.25) / 0.75);
+      if(u > 0.72 && !landed){ landed = true; SUM.kick = now(); }   // the colour reaches the blocks
+    }, function(){
+      el.hidden = true; el.style.clipPath = '';
+      DONE.on = DONE.leaving = false;
+      countSummary(1);
+      els.summaryCloseBtn.focus({preventScroll:true});
+    });
+  }
+  document.getElementById('doneBtn').addEventListener('click', leaveDone);
+  // Before the summary's own Escape handler, so one press doesn't do both.
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && DONE.on){ e.preventDefault(); e.stopImmediatePropagation(); leaveDone(); }
+  }, true);
+
+  // ---- the ride as blocks ----
+  // One block per planned leg, as it was actually ridden: height is real power,
+  // colour is the zone it landed in. `work` marks the efforts, which ripple.
+  var RIDE_BIN = 10;
+  function riddenBlocks(){
+    var s = liveState.samples, n = s.length, f = rideFtp(), wo = liveState.workout, main = wo ? wo.zone : null;
+    var hasP = s.some(function(x){ return x.power; });
+    function mean(a, b){ var t = 0, c = 0; for(var i = a; i < b; i++) if(s[i].power !== null && s[i].power !== undefined){ t += s[i].power; c++; } return c ? t / c : null; }
+    // A hair either side of a boundary still counts as the zone that was asked for.
+    function zoneOf(w, asked){
+      if(w === null || !f) return ZONES[asked] ? asked : 'recovery';
+      var p = w / f * 100;
+      if(ZONES[asked] && asked !== 'test' && (zoneForPct(p - 3) === asked || zoneForPct(p + 3) === asked)) return asked;
+      return zoneForPct(p);
+    }
+    var laps = (liveState.laps || []).filter(function(l){ return l.end > l.start && l.start < n; });
+    // A ride saved without intervals: line it up with the plan it followed.
+    if(!laps.length && wo){
+      var at = 0, i0 = 0;
+      expandBlocks(wo.blocks).forEach(function(b){
+        at += Math.round(b.min * 60);
+        var i1 = i0;
+        while(i1 < n && (s[i1].p || i1 + 1) <= at) i1++;
+        if(i1 > i0) laps.push({start:i0, end:i1, type:b.type, pct:b.pct, prep:!!b.prep, work:!!b.work});
+        i0 = i1;
+      });
+    }
+    if(!laps.length) laps = [{start:0, end:n, type:main, work:false}];
+    var secs = {}, list = laps.map(function(l){
+      var end = Math.min(n, l.end), pts = [], a;
+      for(a = l.start; a < end; a += RIDE_BIN){
+        var b = Math.min(end, a + RIDE_BIN), w = mean(a, b), z = zoneOf(w, l.type);
+        pts.push(w);
+        if(w !== null) secs[z] = (secs[z] || 0) + b - a;
+      }
+      var avg = mean(l.start, end);
+      return {start:l.start, end:end, pts:pts, avg:avg, pct:l.pct, zone:zoneOf(avg, l.type), work:!l.prep && !!(l.work || l.type === main || l.type === 'test')};
+    });
+    return {list:list, secs:secs, total:n, hasPower:hasP};
+  }
+
+  // Quick to draw every frame: only the efforts are redrawn once it has settled.
+  var SUM = {kick:-1e9, raf:0, blocks:null};
+  function drawRide(){
+    var box = els.summaryRide, W = box.clientWidth, H = box.clientHeight, R = SUM.ride;
+    SUM.blocks = null;
+    if(!R || !R.total || !W || !H){ box.innerHTML = ''; return; }
+    var small = W < 600, f = rideFtp(), gap = small ? 1.5 : 3, head = small ? 20 : 34, top = f ? f * 1.2 : 1;
+    R.list.forEach(function(l){ l.pts.forEach(function(w){ if(w) top = Math.max(top, w); }); });
+    // With no power recorded, the plan stands in for the shape.
+    function y(w, pct){ return Math.min(H - 3, H - (R.hasPower ? (w || 0) / top : blockFrac(pct)) * (H - head)); }
+    var B = R.list.map(function(l){
+      var x0 = l.start / R.total * W + (l.start ? gap / 2 : 0), x1 = Math.max(l.end / R.total * W - (l.end < R.total ? gap / 2 : 0), x0 + 0.8);
+      var n = Math.max(2, Math.ceil((x1 - x0) / (small ? 7 : 12))), ys = [], m = l.pts.length;
+      for(var i = 0; i <= n; i++){
+        // A light average hides the second-by-second flicker, not the shape.
+        var c = (m - 1) * i / n, a = Math.max(0, Math.round(c - 2)), b = Math.min(m - 1, Math.round(c + 2)), t = 0, k = 0;
+        for(var j = a; j <= b; j++) if(l.pts[j] !== null){ t += l.pts[j]; k++; }
+        ys.push(y(k ? t / k : 0, l.pct));
+      }
+      return {x0:x0, x1:x1, ys:ys, work:l.work, r:Math.min(small ? 3 : 6, (x1 - x0) / 2), zone:l.zone, avg:l.avg};
+    });
+    var px = small ? 0 : 32, out = B.map(function(b){ return '<path style="fill:var(--c-' + b.zone + ')"/>'; }).join('');
+    if(px && R.hasPower) B.forEach(function(b){
+      if(!b.work || b.avg === null) return;
+      var text = Math.round(b.avg) + ' W', low = Math.max.apply(null, b.ys);
+      if(b.x1 - b.x0 > text.length * px * 0.44 + 10 && H - low > px + 24) out += '<text x="' + ((b.x0 + b.x1) / 2).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="' + px + '" style="fill:var(--on-' + b.zone + ')">' + text + '</text>';
+    });
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your power and heart rate over the ride">' + out + ridePulse(W, H, small) + '</svg>';
+    [].forEach.call(box.querySelectorAll('path'), function(n, i){ if(B[i]) B[i].el = n; });
+    SUM.blocks = B; SUM.small = small; SUM.H = H;
+    B.forEach(function(b){ blockPath(b, 0, 0); });
+  }
+  // Heart rate over the top. It never moves.
+  function ridePulse(W, H, small){
+    var s = liveState.samples, n = s.length, step = Math.max(1, Math.round(n / (W / 3))), pts = [], lo = 1e9, hi = 0;
+    for(var i = 0; i < n; i += step){
+      var t = 0, c = 0;
+      for(var j = i; j < Math.min(n, i + step); j++) if(s[j].hr){ t += s[j].hr; c++; }
+      var v = c ? t / c : null;
+      pts.push(v);
+      if(v !== null){ lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    }
+    if(!hi) return '';
+    lo = Math.min(lo, 90); hi = Math.max(hi, lo + 60);
+    var d = '', pen = false;
+    pts.forEach(function(v, i){
+      if(v === null){ pen = false; return; }
+      d += (pen ? 'L' : 'M') + ((i + 0.5) / pts.length * W).toFixed(1) + ' ' + (H * 0.8 - (v - lo) / (hi - lo) * H * 0.64).toFixed(1);
+      pen = true;
+    });
+    return '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (small ? 2.5 : 4) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  function blockPath(b, amp, t){
+    var n = b.ys.length - 1, H = SUM.H, wl = SUM.small ? 74 : 150, r = b.r, p = b.ys.map(function(y, k){
+      var x = b.x0 + (b.x1 - b.x0) * k / n;
+      return [x, amp ? Math.min(H - 3, y - amp * (Math.sin((x / wl - t * 0.5) * 6.283) * 0.72 + Math.sin((x / wl * 1.7 + t * 0.36) * 6.283) * 0.28)) : y];
+    });
+    function f(v){ return v.toFixed(1); }
+    var a = p[0], z = p[n], d = 'M' + f(a[0]) + ' ' + (H + 2) + 'L' + f(a[0]) + ' ' + f(a[1] + r) + 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f(a[0] + r) + ' ' + f(a[1]);
+    for(var k = 1; k < n; k++){
+      var q = p[k], nx = p[k + 1];
+      if(q[0] > b.x0 + r && q[0] < b.x1 - r) d += 'Q' + f(q[0]) + ' ' + f(q[1]) + ' ' + f((q[0] + Math.min(nx[0], b.x1 - r)) / 2) + ' ' + f((q[1] + nx[1]) / 2);
+    }
+    b.el.setAttribute('d', d + 'L' + f(z[0] - r) + ' ' + f(z[1]) + 'Q' + f(z[0]) + ' ' + f(z[1]) + ' ' + f(z[0]) + ' ' + f(z[1] + r) + 'L' + f(z[0]) + ' ' + (H + 2) + 'Z');
+  }
+  // A small swell as the colour lands, then a slow, shallow ripple. Efforts only:
+  // warm-up, rests and cool-down are drawn once and left alone.
+  function rippleFrame(){
+    SUM.raf = 0;
+    if(els.summaryModal.style.display === 'none') return;
+    var t = now(), a = (t - SUM.kick) / 1000;
+    if(SUM.blocks && a >= 0 && !calmMotion()){
+      var amp = ((SUM.small ? 1.7 : 3) + (SUM.small ? 5 : 9) * Math.exp(-a / 1.6)) * Math.min(1, a / 0.5);
+      SUM.blocks.forEach(function(b){ if(b.work) blockPath(b, amp, t / 1000); });
+    }
+    SUM.raf = requestAnimationFrame(rippleFrame);
+  }
+
+  // ---- numbers ----
+  function countSummary(u){
+    var e = 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+    [].forEach.call(els.summaryModal.querySelectorAll('[data-n]'), function(n){ n.textContent = Math.round(+n.getAttribute('data-n') * e); });
+  }
+  // The big number fills the space beside the stats, whatever its length.
+  function sizeHero(){
+    var b = els.summaryTss, box = b.parentNode, w = box.clientWidth, h = box.clientHeight - b.offsetTop, text = b.textContent, em = 0;
+    if(!w || h < 40) return;
+    // Sized for the final number, so counting up doesn't make it jump.
+    if(b.firstElementChild && b.firstElementChild.hasAttribute('data-n')) text = b.firstElementChild.getAttribute('data-n');
+    for(var i = 0; i < text.length; i++) em += text[i] === ':' ? 0.27 : 0.51;
+    b.style.fontSize = Math.floor(Math.min(w / Math.max(0.9, em), h / 0.86, 640)) + 'px';
+  }
+  function renderSummaryNumbers(st){
+    var big = st.tss !== null;
+    document.getElementById('summaryHeroLabel').textContent = big ? 'Training stress' : 'Ridden';
+    els.summaryTss.innerHTML = big ? '<span data-n="' + st.tss + '">' + st.tss + '</span>' : clockText(st.duration);
+    els.summaryGrid.innerHTML = [
+      ['Normalised', st.np, 'W'], ['Average power', st.avgPower, 'W', 'Avg power'], ['Work', st.kj, 'kJ'],
+      ['Heart rate', st.avgHr, 'bpm'], ['Max heart rate', st.maxHr, 'bpm', 'Max HR'], ['Cadence', st.avgCadence, 'rpm']
+    ].map(function(r){
+      var none = r[1] === null || r[1] === undefined;
+      return '<div class="lv-num"><span>' + (r[3] ? '<span class="l-long">' + r[0] + '</span><span class="l-short">' + r[3] + '</span>' : r[0]) + '</span>' +
+        '<b' + (none ? ' class="dash">\u2014' : '><span data-n="' + r[1] + '">' + r[1] + '</span><small>' + r[2] + '</small>') + '</b></div>';
+    }).join('');
+  }
+  function zoneTimeHtml(R){
+    if(!R.hasPower || !rideFtp()) return '';
+    var zs = Object.keys(ZONES).filter(function(z){ return z !== 'test' && R.secs[z] >= 10; });
+    if(!zs.length) return '';
+    var top = zs.slice().sort(function(a, b){ return R.secs[b] - R.secs[a]; }).slice(0, 4);
+    return '<p class="sum-l">Time in zone</p><div class="tz-bar">' + zs.map(function(z){ return '<i style="flex:' + R.secs[z] + ' 1 0;background:var(--c-' + z + ')"></i>'; }).join('') + '</div>' +
+      '<div class="tz-key">' + zs.filter(function(z){ return top.indexOf(z) >= 0; }).map(function(z){
+        return '<span' + (z === 'recovery' ? ' class="easy"' : '') + '><i style="background:var(--c-' + z + ')"></i>' + plainLabel(ZONES[z].label) + ' <b>' + clockText(R.secs[z]) + '</b></span>';
+      }).join('') + '</div>';
+  }
+
+  // The same screen serves a ride that just finished and one reopened from
+  // the log; `opts.fromLog` only changes which buttons show.
+  function showSummary(opts){
+    opts = opts || {};
+    var stats = computeSummary(liveState.samples), wo = liveState.workout, m = els.summaryModal;
+    var zone = wo ? wo.zone : liveState.zone, zoneDef = ZONES[zone] || null;
+    m.style.setProperty('--z', zoneDef ? 'var(--c-' + zone + ')' : 'var(--text-strong)');
+    m.style.setProperty('--zi', zoneDef ? 'var(--on-' + zone + ')' : 'var(--bg)');
+    els.summaryWorkoutName.textContent = wo ? wo.name : 'Your ride';
+    els.summaryMeta.textContent = (zoneDef ? plainLabel(zoneDef.label) + ', ' : '') + Math.max(1, Math.round(stats.duration / 60)) + ' min. ' +
+      (liveState.startDateMs ? fmtRideDate(liveState.startDateMs) : '');
+    SUM.ride = riddenBlocks();
+    renderSummaryNumbers(stats);
+    var test = !!(wo && wo.test);
+    m.classList.toggle('is-test', test);
+    els.summaryZones.innerHTML = test ? '' : zoneTimeHtml(SUM.ride);
+    renderFtpEstimate();
+    paintRpe();
+    // Strava state for this ride: already synced (from the log, or earlier in
+    // this session) shows the link; otherwise offer the sync. Not connected
+    // yet? Connect and sync in one go — the ride is parked first, since the
+    // consent round-trip reloads the page.
+    var synced = !!liveState.stravaActivityId;
+    els.summaryStravaBtn.style.display = synced ? 'none' : '';
+    els.summaryStravaBtn.disabled = false;
+    els.summaryStravaBtn.classList.remove('busy');
+    els.summaryStravaText.textContent = stravaConnected() ? 'Sync to' : 'Connect & sync to';
+    els.summaryStravaLink.style.display = synced ? '' : 'none';
+    if(synced) els.summaryStravaLink.href = 'https://www.strava.com/activities/' + liveState.stravaActivityId;
+    els.summaryStravaStatus.style.display = 'none';
+    // From the log it's a Delete; fresh off a ride it's a Discard (the ride is
+    // already saved by the time you're here, so discard removes it).
+    els.summaryDeleteBtn.textContent = opts.fromLog ? 'Delete' : 'Discard';
+    els.summaryCloseBtn.textContent = opts.fromLog ? 'Close' : 'Save';
+    liveState.summaryFromLog = !!opts.fromLog;
+    m.style.display = 'flex';
+    m.scrollTop = 0;
+    layoutSummary();
+    SUM.kick = opts.fromDone ? 1e15 : now();   // from Done, the ripple waits for the colour to land
+    if(opts.fromDone) countSummary(0);
+    if(!SUM.raf) SUM.raf = requestAnimationFrame(rippleFrame);
+    if(!opts.fromLog && !opts.fromDone) playFinishChime();   // Done has already played it
+    if(!opts.fromLog) saveCurrentRide();                     // a no-op when Done has saved it
+  }
+  function layoutSummary(){
+    if(els.summaryModal.style.display === 'none') return;
+    sizeHero();
+    drawRide();
+  }
+  window.addEventListener('resize', layoutSummary);
+  if(window.ResizeObserver) new ResizeObserver(layoutSummary).observe(els.summaryRide);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(layoutSummary);
+
+
   // ============================================================
   // FILE DOWNLOAD
   // ============================================================
@@ -10437,8 +10619,8 @@
   }
 
   // ---- RPE on the summary ----
-  // A rising ladder of bars: taller = harder. The chosen one is solid ink,
-  // the ones below it a softer tone; the number sits under each bar.
+  // A rising ladder of blocks: taller = harder. They fill up to the one chosen.
+  var RPE_WORDS = ['', 'very easy', 'very easy', 'easy', 'easy', 'moderate', 'moderate', 'hard', 'hard', 'very hard', 'everything'];
   function paintRpe(){
     var r = liveState.rpe;
     [].forEach.call(els.rpeRow.querySelectorAll('button'), function(b){
@@ -10447,11 +10629,11 @@
       b.classList.toggle('lit', !!r && n < r);
     });
     var meta = els.rpeRow.querySelector('.sm-rpe-v');
-    if(meta) meta.textContent = 'RPE 1-10' + (r ? ' \u00b7 ' + r : '');
+    if(meta) meta.textContent = r ? r + ', ' + RPE_WORDS[r] : '';
   }
-  els.rpeRow.innerHTML = '<div class="sm-hd"><span>How hard was that?</span><span class="sm-meta2 sm-rpe-v">RPE 1-10</span></div>' +
+  els.rpeRow.innerHTML = '<p class="sum-l"><span>How hard was that?</span><span class="sm-rpe-v"></span></p>' +
     '<div class="sm-ladder">' + [1,2,3,4,5,6,7,8,9,10].map(function(n){
-      return '<button type="button" data-rpe="' + n + '" aria-label="RPE ' + n + '"><i style="height:' + (18 + n * 8.2) + '%"></i><span>' + n + '</span></button>';
+      return '<button type="button" data-rpe="' + n + '" aria-label="' + n + ' out of 10, ' + RPE_WORDS[n] + '"><i style="height:' + (18 + n * 8.2) + '%"></i></button>';
     }).join('') + '</div>';
   els.rpeRow.addEventListener('click', function(e){
     var b = e.target.closest('button[data-rpe]');
