@@ -186,11 +186,11 @@
   function updateStravaUI(){
     var on = stravaConnected();
     var first = on ? (((strava.athlete && strava.athlete.name) || '').trim().split(/\s+/)[0]) : '';
-    // The Strava row: athlete's first name + "Log Out" when connected, else
-    // "Strava" + "Log In".
-    els.stravaLabel.textContent = on ? (first || 'Strava') : 'Strava';
-    if(els.stravaAction) els.stravaAction.textContent = on ? 'Log Out' : 'Log In';
+    // The Strava strip: whose account it is, and the way in or out.
+    els.stravaLabel.textContent = on ? 'Strava' + (first ? ', ' + first : '') : 'Strava';
+    if(els.stravaAction) els.stravaAction.textContent = on ? 'Log out' : 'Log in';
     els.stravaBtn.classList.toggle('on', on);
+    paintGear();
     els.stravaBtn.title = on ? 'Logged in to Strava — tap to log out' : 'Log in with Strava';
     // The summary's Strava button stays visible whether or not we're connected —
     // when disconnected it reads "Connect & sync to" and runs the connect-then-post
@@ -200,8 +200,6 @@
       els.summaryStravaBtn.style.display = (typeof liveState !== 'undefined' && liveState.stravaActivityId) ? 'none' : '';
       els.summaryStravaText.textContent = on ? 'Sync to' : 'Connect & sync to';
     }
-    if(els.connStravaDot) els.connStravaDot.className = 'device-dot ' + (on ? 'on' : 'off');
-    if(els.connStravaName) els.connStravaName.textContent = first || 'Strava';
     // The readiness card is gated on a Strava connection — repaint it so the
     // connect prompt and the scores swap as the session comes and goes.
     if(typeof refreshReadiness === 'function') refreshReadiness();

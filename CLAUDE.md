@@ -54,6 +54,13 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   found that made the workout feel hard to back out of.
 - `foldSets` says repeated groups once (`3 sets of 5 x 30 s`). Pyramids stay line by line.
 
+## Your gear (04b-gear.js)
+- One top bar button (`#tbConns`) opens two tiles, trainer and heart rate, plus a Strava strip.
+  The phone's You page shows the same tiles. Connected tiles fill with colour and show live
+  numbers; the bolt pulses with cadence, the heart with heart rate (`--bolt`, `--beat`).
+- Disconnecting takes a second tap, so a stray tap can't drop the trainer.
+- Phone: no Test your FTP button on You. The Fitness tests chip on Ride covers it.
+
 ## Phone layout
 - Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No
   pop-ups or Close buttons for these; `#sideMenu` moves into the You page on phones.

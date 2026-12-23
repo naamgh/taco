@@ -1232,11 +1232,6 @@
   if(els.filterSheet) els.filterSheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(els.filterSheet); });
   if(els.filtersFab) els.filtersFab.addEventListener('click', function(){ openSheet(els.filterSheet); });
 
-  if(els.connStatus) els.connStatus.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(mqMobile.matches) setMobileTab('you');
-    else if(els.menuBtn) els.menuBtn.click();
-  });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     var open = document.querySelector('.sheet.open');

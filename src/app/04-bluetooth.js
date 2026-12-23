@@ -41,8 +41,6 @@
   function checkBleSupport(){
     if(bleAvailable()) return;
     els.bleWarning.style.display = 'block';
-    els.trainerBtn.disabled = true;
-    els.hrBtn.disabled = true;
     if(navigator.bluetooth && window.isSecureContext && !bluetoothPermitted()){
       els.bleWarning.textContent = 'This page is running inside an embedded frame, which blocks Bluetooth — open the app in its own Chrome or Edge tab to pair a trainer.';
     } else if(location.protocol === 'file:'){
@@ -377,71 +375,8 @@
       ' — check the device is awake, not paired to another app, and in range.';
   }
 
-  // One device row: `name` is the left identity (device name once paired, else
-  // the type), `action` is the right status/action, `dotClass` still feeds the
-  // desktop head indicator.
-  function deviceChipState(state, fallback){
-    var name = (state.device && state.device.name) || fallback;
-    if(state.connected)    return {name:name,     action:'Disconnect',    dotClass:'on', on:true};
-    if(state.busy)         return {name:fallback, action:'Connecting…',   dotClass:'retry', busy:true};
-    if(state.reconnecting) return {name:fallback, action:'Reconnecting…', dotClass:'retry', reconnecting:true};
-    if(state.looking)      return {name:fallback, action:'Looking…',      dotClass:'retry', looking:true};
-    return {name:fallback, action:'Connect', dotClass:'off', idle:true};
-  }
-
-  function paintDeviceButton(btn, nameEl, actionEl, s, longName){
-    btn.classList.toggle('on', !!s.on);
-    btn.classList.toggle('idle', !!s.idle);
-    btn.classList.toggle('busy', !!s.busy || !!s.reconnecting || !!s.looking);
-    btn.disabled = !!s.busy;
-    btn.title = s.on ? (longName + ' connected — tap to disconnect')
-              : s.looking ? ('Listening for your ' + (longName === 'Trainer' ? 'trainer' : longName) + ' — tap to pick a different one')
-              : ('Connect ' + (longName === 'Trainer' ? 'trainer' : longName));
-    btn.setAttribute('aria-label', btn.title);
-    nameEl.textContent = s.name;
-    actionEl.textContent = s.action;
-  }
-
-  // Keep the mobile connection bar's labels short: a device name past ~13
-  // chars is trimmed with an ellipsis so three fit across a phone.
-  function connShort(name){
-    name = (name || '').trim();
-    return name.length > 13 ? name.slice(0, 12).trim() + '…' : name;
-  }
-
   function updateDeviceUI(){
-    var t = deviceChipState(trainerState, 'Trainer');
-    var h = deviceChipState(hrState, 'Heart Rate');
-    paintDeviceButton(els.trainerBtn, els.trainerLabel, els.trainerAction, t, 'Trainer');
-    paintDeviceButton(els.hrBtn, els.hrLabel, els.hrAction, h, 'HR monitor');
-    // The desktop head connection indicator mirrors the trainer + HR dots
-    // (Strava's dot is painted by updateStravaUI).
-    if(els.connTrainerDot) els.connTrainerDot.className = 'device-dot ' + t.dotClass;
-    if(els.connHrDot) els.connHrDot.className = 'device-dot ' + h.dotClass;
-    if(els.connTrainerName) els.connTrainerName.textContent = connShort(t.name || 'Trainer');
-    if(els.connHrName) els.connHrName.textContent = connShort(h.name || 'Heart rate');
-    if(els.connStatus){
-      els.connStatus.title = 'Trainer ' + (trainerState.connected ? 'on' : 'off') +
-        ', heart rate ' + (hrState.connected ? 'on' : 'off') + ' - open menu';
-    }
-    // Mobile: the Menu tab wears a red dot when a ride device (trainer or HR)
-    // isn't paired, so "not connected" is loud without a status bar.
+    paintGear();   // 04b-gear
     refreshWaitingOverlay();
   }
 
-  els.trainerBtn.addEventListener('click', function(){
-    if(trainerState.connected && trainerState.device){
-      trainerState.userDisconnected = true;   // don't auto-retry a deliberate disconnect
-      trainerState.device.gatt.disconnect();
-    } else {
-      connectTrainer();
-    }
-  });
-  els.hrBtn.addEventListener('click', function(){
-    if(hrState.connected && hrState.device){
-      hrState.userDisconnected = true;
-      hrState.device.gatt.disconnect();
-    } else {
-      connectHr();
-    }
-  });

@@ -196,7 +196,7 @@
   .rail-logo{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none;}
   .rail-name{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media(min-width:901px){
-    .side-head .hamburger, .side-head .conn-status{display:none;}
+    .side-head .hamburger{display:none;}
     .rail-brand{display:flex;}
   }
   .rail-nav{display:flex;flex-direction:column;gap:2px;padding:8px 10px 6px;flex:none;}
@@ -224,28 +224,7 @@
   .tbn:hover{background:var(--bg-card-hover);}
   .tbn-l{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);font-weight:600;}
   .tbn b{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);}
-  .tb-conns{gap:14px;}
-  .tb-conn{display:flex;align-items:center;gap:6px;}
-  .tbc-l{font-size:12px;font-weight:600;color:var(--text-dim);}
-  .tb-conn .device-dot{width:7px;height:7px;}
-  .tb-conn .conn-strava{color:var(--text-faint);}
 
-  /* Connections chip: three "ghost" icons. A device reads as off by being faint
-     (no loud red ×); when it connects the icon goes full-ink with a small dot. */
-  .tb-conns-chip{display:flex;align-items:center;gap:15px;background:none;border:0;padding:6px 2px;cursor:pointer;color:var(--text-faint);}
-  .tb-ind{position:relative;display:flex;align-items:center;color:var(--text-faint);opacity:.38;transition:opacity .18s ease,color .18s ease;}
-  .tb-ind svg{width:15px;height:15px;display:block;}
-  .tb-ind .device-dot{display:none;}                      /* off: no mark at all */
-  .tb-ind:has(.device-dot.on),
-  .tb-ind:has(.device-dot.strava){opacity:1;color:var(--text-strong);}
-  .tb-ind:has(.device-dot.on) .device-dot,
-  .tb-ind:has(.device-dot.strava) .device-dot{display:block;position:absolute;right:-3px;top:-2px;width:5px;height:5px;background:var(--ok);box-shadow:none;}
-  .tb-ind:has(.device-dot.retry){opacity:.8;color:var(--text-dim);}
-  .tb-ind:has(.device-dot.retry) .device-dot{display:block;position:absolute;right:-3px;top:-2px;width:5px;height:5px;background:var(--warn);box-shadow:none;}
-  .tb-ind:has(.device-dot.strava) .device-dot{background:#FC4C02;}   /* Strava logged-in keeps its mark colour */
-  .tb-conns-chip:hover .tb-ind{opacity:.6;}
-  .tb-conns-chip:hover .tb-ind:has(.device-dot.on),
-  .tb-conns-chip:hover .tb-ind:has(.device-dot.strava){opacity:1;}
 
   /* FTP: its own chip — outlined, small text value; opens the numbers editor. */
   .tb-ftp-chip{display:inline-flex;align-items:baseline;gap:7px;background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--text-dim);}
@@ -272,26 +251,6 @@
     #sideMenu .menu-rider .ftp-chip .num-display{font-family:var(--display);font-size:20px;font-weight:500;color:var(--text-strong);}
     #sideMenu .menu-wkg{font-family:var(--display);color:var(--text-dim);}
     #sideMenu .menu-wkg b{font-family:var(--display);color:var(--text-strong);}
-    /* Connections: a flat hairline list with ghost icons (matching the top-bar
-       connections chip) — faint when off, full-ink when connected. No boxes, no
-       loud red; the action word sits quiet on the right and brightens on hover. */
-    #sideMenu .conn-list{gap:0;}
-    #sideMenu .conn-row{border:0;border-top:1px solid var(--border-soft);border-radius:0;background:none;padding:14px 2px;}
-    #sideMenu .conn-row:first-child{border-top:0;}
-    #sideMenu .conn-row:hover{background:none;}
-    #sideMenu .cr-left{gap:12px;}
-    #sideMenu .cr-icon{color:var(--text-faint);opacity:.4;transition:opacity .15s ease,color .15s ease;}
-    #sideMenu .conn-row.on .cr-icon{opacity:1;color:var(--text-strong);}
-    #sideMenu .conn-row.on .cr-strava-mark{color:#FC4C02;opacity:1;}
-    #sideMenu .cr-name{font-family:var(--display);font-size:13px;color:var(--text);}
-    #sideMenu .conn-row.idle .cr-name{color:var(--text-dim);}
-    #sideMenu .cr-action{font-family:var(--display);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:400;}
-    #sideMenu .conn-row.idle .cr-action{color:var(--text-faint);font-weight:400;}   /* was shouty red */
-    #sideMenu .conn-row.on .cr-action{color:var(--text-faint);}                      /* "Disconnect": quiet until hover */
-    #sideMenu .conn-row.busy .cr-action{color:var(--text-dim);}
-    #sideMenu .conn-strava:not(.on) .cr-action{color:#FC4C02;font-weight:500;}        /* "Log In": the Strava action */
-    #sideMenu .conn-row:hover .cr-action{color:var(--text-strong);}
-    #sideMenu .conn-strava:not(.on):hover .cr-action{color:#FC4C02;}
 
     #keypadOverlay .keypad-panel{font-family:var(--display);border-radius:12px;}
     #keypadOverlay .kp-label{font-family:var(--display);font-size:11px;letter-spacing:.05em;color:var(--text-faint);}
@@ -488,23 +447,9 @@
      trainer, heart rate and Strava. Reuses the .device-dot states (grey off,
      green on, orange Strava). Click opens the Menu. Relocates into the
      workouts header on mobile. */
-  .conn-status{
-    display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;flex:none;
-    background:var(--bg-card);border:1px solid var(--border);border-radius:8px;
-    color:var(--text-faint);cursor:pointer;
-  }
-  .conn-status:hover{background:var(--bg-card-hover);color:var(--text-dim);border-color:var(--accent);}
-  .conn-item{display:flex;align-items:center;gap:4px;}
-  .conn-item svg{display:block;}
-  .conn-status .device-dot{width:6px;height:6px;}
   /* In the sidebar head (desktop/tablet) the indicators sit bare — no chip -
      with slightly larger glyphs. The chip only survives where it relocates
      into the busy workouts header on mobile. */
-  .side-head .conn-status{background:none;border:0;padding:0;height:auto;gap:14px;}
-  .side-head .conn-status:hover{background:none;color:var(--text);}
-  .side-head .conn-item{gap:5px;}
-  .side-head .conn-item svg{width:17px;height:17px;}
-  .side-head .conn-status .device-dot{width:7px;height:7px;}
 
   /* Sidebar foot: the two views — Calendar and Charts. */
   .side-foot{flex:none;padding:10px 14px 12px;border-top:1px solid var(--border-soft);display:flex;gap:6px;}
@@ -655,7 +600,6 @@
      desktop grid keeps its 3 columns and the sidebar footer Cal/Charts. */
   .mtabs{display:none;}
   /* The sidebar-head connection indicator stays icon + dot (no names). */
-  .conn-name{display:none;}
   /* On desktop the filter host is empty (filters live in the sidebar). */
   .list-filters:empty{display:none;}
   .detail-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;}
@@ -1248,7 +1192,6 @@
   .list-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none;}
   .list-actions .icon-btn{width:30px;height:30px;border-radius:8px;}
   /* On mobile the connection indicator relocates here, into the header. */
-  .list-actions .conn-status{height:30px;}
 
   /* Collapsed to nothing until the magnifier is pressed. */
   .search-box{
@@ -1610,34 +1553,6 @@
 
 
   /* ---------- CONNECTIONS ---------- */
-  /* Three stacked rows: identity (icon + type, or the device / athlete name
-     once connected) on the left, status-or-action on the right. Scanning down
-     the column reads every connection at a glance. */
-  .conn-list{display:flex;flex-direction:column;gap:6px;}
-  .conn-row{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
-    background:var(--bg-card);border:1px solid var(--border);border-radius:10px;
-    padding:9px 12px;cursor:pointer;font-family:inherit;text-align:left;
-  }
-  .conn-row:hover{background:var(--bg-card-hover);border-color:var(--accent);}
-  .conn-row[disabled]{cursor:progress;}
-  .cr-left{display:flex;align-items:center;gap:9px;min-width:0;}
-  .cr-icon{width:18px;height:18px;flex:none;display:block;color:var(--text-dim);}
-  .conn-row.on .cr-icon{color:var(--text);}
-  .cr-strava-mark{color:#FC4C02;}
-  .cr-name{
-    font-size:12.5px;font-weight:600;color:var(--text);min-width:0;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .conn-row.idle .cr-name{color:var(--text-dim);}
-  .cr-action{
-    flex:none;font-size:12px;font-weight:600;color:var(--text-faint);
-    white-space:nowrap;letter-spacing:-0.01em;
-  }
-  /* Not connected shouts (red); connect / disconnect / log stay quiet. */
-  .conn-row.idle .cr-action{color:var(--text-dim);font-weight:600;}   /* quiet, not a red alarm */
-  .conn-row.busy .cr-action{color:var(--warn);}
-  .conn-strava:not(.on) .cr-action{color:#FC4C02;font-weight:650;}   /* "Log In" is the action, not an error */
 
   /* Status dots — used by the desktop sidebar-head indicator (#connStatus). */
   .device-dot{width:8px;height:8px;border-radius:50%;background:var(--text-faint);flex:none;}
@@ -3155,22 +3070,7 @@
     .sheet-done{background:none;border:1px solid var(--text-strong);color:var(--text-strong);font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-weight:500;}
     .sheet-done:hover{background:var(--text-strong);color:var(--bg);}
 
-    /* Connections (the relocated #sideMenu in the Menu sheet) — same flat
-       hairline rows + ghost icons as desktop. */
     #sideMenu .menu-sec-h{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:500;}
-    #sideMenu .conn-list{gap:0;}
-    #sideMenu .conn-row{border:0;border-top:1px solid var(--border-soft);border-radius:0;background:none;padding:15px 2px;}
-    #sideMenu .conn-row:first-child{border-top:0;}
-    #sideMenu .conn-row:active{background:none;}
-    #sideMenu .cr-left{gap:12px;}
-    #sideMenu .cr-icon{color:var(--text-faint);opacity:.4;}
-    #sideMenu .conn-row.on .cr-icon{opacity:1;color:var(--text-strong);}
-    #sideMenu .conn-row.on .cr-strava-mark{color:#FC4C02;opacity:1;}
-    #sideMenu .cr-name{font-family:var(--display);font-size:14px;color:var(--text);}
-    #sideMenu .conn-row.idle .cr-name{color:var(--text-dim);}
-    #sideMenu .cr-action{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:400;}
-    #sideMenu .conn-row.idle .cr-action,#sideMenu .conn-row.on .cr-action{color:var(--text-faint);}
-    #sideMenu .conn-strava:not(.on) .cr-action{color:#FC4C02;font-weight:500;}
 
     /* ---------- Find (landing) ---------- */
     .find-panel{font-family:var(--display);}
@@ -3400,7 +3300,7 @@
   .lm-switch{display:none;}
   html[data-mode="log"] #trendsCloseBtn,
   html[data-mode="log"] #logCloseBtn{display:none;}
-  html[data-mode="log"] #tbConns .tb-ind:not(.tb-ind-strava){display:none;}
+  html[data-mode="log"] .gear-tiles{display:none;}html[data-mode="log"] .gear-strava{margin-top:0;}
   html[data-mode="log"] .rn-item[data-view="workouts"]::after{content:" \2197";}
   @media(max-width:900px){
     html[data-mode="log"] .lm-switch{display:flex;align-items:flex-end;gap:22px;flex:none;margin:0 0 14px;border-bottom:1px solid var(--border);font-family:var(--display);}
@@ -3803,11 +3703,7 @@
     .you-pane .ftp-chip::after{width:34px;font:500 15px var(--sans);color:var(--text-faint);content:"W";}
     .you-pane .ftp-chip[data-num="maxhr"]::after{content:"bpm";}.you-pane .ftp-chip[data-num="weight"]::after{content:"kg";}
     .you-pane .menu-wkg{border:0;background:none;padding:12px 0 0;text-align:left;font-size:15px;}
-    .you-pane .menu-test{height:52px;border-radius:26px;font-size:16px;margin-top:18px;}
-    .you-pane #sideMenu .conn-row{padding:16px 0;border-top:0;border-bottom:1px solid var(--border);}
-    .you-pane #sideMenu .cr-name{font:500 16px var(--sans);color:var(--text-strong);}
-    .you-pane #sideMenu .cr-action{font:500 14px var(--sans);text-transform:none;letter-spacing:0;color:var(--text-dim);}
-    .you-pane #sideMenu .conn-row.on .cr-action{color:var(--text-dim);}
+    .you-pane .menu-test{display:none;}   /* the Ride tab's Fitness tests chip covers it */
     .you-pane .menu-about{flex-direction:column;}
     .you-pane .menu-about::before{content:"Settings";font:400 28px/1.1 var(--head);color:var(--text-strong);margin-bottom:6px;}
     .you-pane .menu-about .menu-item{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;font:500 16px var(--sans);color:var(--text-strong);}
@@ -3865,7 +3761,6 @@
     .tb-ftp-chip{height:40px;align-items:center;padding:0 18px;border:1.5px solid var(--border);border-radius:20px;}
     .tb-ftp-chip .tb-ftp-l{font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
     .tb-ftp-chip b{font:400 24px/1 var(--head);}
-    .tb-ind svg{width:19px;height:19px;}
     .tb-more-menu,.df-pop,.sort-menu{border-radius:16px;padding:8px;}
     .tb-more-menu .util-btn,.tb-more-menu .util-btn span,.dfo{font:500 15px var(--sans);}
     .dfo{padding:10px 12px;border-radius:10px;}
@@ -4013,10 +3908,6 @@
     #sideMenu .ftp-chip::after{width:32px;font:500 14px var(--sans);color:var(--text-faint);content:"W";}
     #sideMenu .ftp-chip[data-num="maxhr"]::after{content:"bpm";}#sideMenu .ftp-chip[data-num="weight"]::after{content:"kg";}
     #sideMenu .menu-test{height:50px;border-radius:25px;font-size:15px;margin-top:16px;}
-    #sideMenu .conn-row{padding:16px 0;border-top:0;border-bottom:1px solid var(--border);}
-    #sideMenu .cr-name{font:500 16px var(--sans);color:var(--text-strong);}
-    #sideMenu .cr-action{font:500 14px var(--sans)!important;letter-spacing:0;text-transform:none;}
-    #sideMenu .cr-icon{opacity:.8;}
 
     /* the start screen, laid out for a wide window */
     #liveWaiting{border-radius:0;padding:min(9vh,84px) max(40px,calc((100% - 1200px)/2)) 40px!important;
@@ -4172,4 +4063,57 @@
     .lv-done{--sky:calc(54px + env(safe-area-inset-bottom));padding-top:12px;padding-bottom:calc(var(--sky) + 12px);}
     .lv-done h2,.sum-head h2{font-size:28px;}.dn-big{font-size:46vh;}.dn-go .lv-pill{height:48px;}
     .sum-nums b{font-size:40px;}.sum-main{padding-top:14px;gap:14px;}.sum-hero{margin-top:14px;}
+  }
+
+  /* ---------- YOUR GEAR ----------
+     Trainer and heart rate as two tiles that fill with colour once connected.
+     The bolt pulses with each pedal stroke (--bolt) and the heart with each beat
+     (--beat); both are set on the root by 04b-gear.js. */
+  .gear button,.tb-gear{font-family:var(--sans);cursor:pointer;}
+  .gear-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .gear-tile{--tc:var(--c-tempo);--ti:var(--on-tempo);display:flex;flex-direction:column;align-items:flex-start;min-width:0;height:164px;padding:15px 17px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);text-align:left;font-size:15px;font-weight:500;transition:background-color .3s,color .3s,border-color .3s;}
+  .gear-tile.gear-hr{--tc:var(--c-vo2);--ti:var(--on-vo2);}
+  .gear-tile:not(:disabled):hover,.gear-strava:hover{border-color:var(--text-strong);}
+  .gear-tile.on,.gear-tile.on:hover{background:var(--tc);border-color:var(--tc);color:var(--ti);}
+  .gear-tile.none{color:var(--text-dim);cursor:default;}
+  .gear-top{display:flex;align-items:center;justify-content:space-between;width:100%;height:24px;}
+  .gear-bolt,.gear-heart{width:23px;height:23px;flex:none;display:none;fill:currentColor;transform-origin:50% 55%;}
+  .gear-tile.on :is(.gear-bolt,.gear-heart){display:block;}
+  .gear-big{margin-top:auto;font:400 38px/1 var(--head);max-width:100%;}
+  .gear-big small{margin-left:4px;font:500 15px var(--sans);}
+  .gear-tile:is(.wait,.none) .gear-big{font-size:30px;}
+  .gear-tile.on .gear-big{font-size:34px;}
+  .gear-tile.ask .gear-big{font-size:27px;}
+  .gear-tile.num .gear-big{font-size:68px;line-height:.88;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .gear-tile.wait .gear-big,.tb-gear.wait #tbGearText{animation:gearWait 1.4s ease-in-out infinite;}
+  .gear-name{max-width:100%;margin-top:8px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .gear-name:empty{display:none;}
+  .gear-strava{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;margin-top:10px;padding:0 17px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);font-size:15px;font-weight:500;text-align:left;}
+  .gear-strava svg{width:19px;height:19px;flex:none;color:#FC4C02;}
+  .gear-act{margin-left:auto;font-weight:400;color:var(--text-dim);}
+  .gear-strava:not(.on) .gear-act{font-weight:600;color:var(--text-strong);}
+  .gear button:focus-visible,.tb-gear:focus-visible{outline:2px solid var(--text-strong);outline-offset:3px;}
+  .tb-gear{display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:1.5px solid var(--text-strong);border-radius:20px;background:none;color:var(--text-strong);font-size:14px;font-weight:600;white-space:nowrap;}
+  .tb-gear:hover{background:var(--bg-card-hover);}
+  .tb-gear.on{background:var(--text-strong);color:var(--bg);}
+  .tb-gear.on:hover{opacity:.88;}
+  .tb-gear :is(.gear-bolt,.gear-heart){width:17px;height:17px;}
+  .tb-gear.has-t .gear-bolt,.tb-gear.has-h .gear-heart{display:block;}
+  .tb-gear b{min-width:1.25em;font:400 23px/1 var(--head);font-variant-numeric:tabular-nums;}
+  .tb-gear b:empty{display:none;}
+  .gear-bolt{animation:gearBolt var(--bolt,2s) ease-out infinite;}
+  .gear-heart{animation:gearBeat var(--beat,1s) cubic-bezier(.3,0,.3,1) infinite;}
+  @keyframes gearBolt{0%{transform:scale(1.26) rotate(-5deg);opacity:1;}14%{opacity:.5;}24%{transform:scale(1.08);opacity:1;}60%,92%{transform:none;opacity:.62;}100%{transform:scale(1.26) rotate(-5deg);opacity:1;}}
+  @keyframes gearBeat{0%,45%,100%{transform:none;}15%{transform:scale(1.24);}30%{transform:scale(.97);}}
+  @keyframes gearWait{50%{opacity:.42;}}
+  @media(prefers-reduced-motion:reduce){.gear-bolt,.gear-heart,.gear-tile.wait .gear-big,.tb-gear.wait #tbGearText{animation:none;}}
+  @media(min-width:901px){
+    #sideMenu.show-conns{width:392px;padding:16px;border-radius:26px;}
+    #sideMenu.show-conns .menu-sec-h{display:none;}
+    body[data-deskview] #sideMenu{z-index:125;}   /* over the full-page Calendar and Fitness, under the keypad */
+  }
+  @media(max-width:900px){
+    .you-pane .gear{margin-top:8px;}
+    .you-pane .gear-tile{height:158px;}
+    .you-pane .gear button{-webkit-tap-highlight-color:transparent;}
   }

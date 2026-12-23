@@ -21,26 +21,6 @@
         <span class="rail-logo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l4-7 4 3 4-8 4 5"/></svg></span>
         <span class="rail-name">Indoor Console</span>
       </span>
-      <!-- Connections at a glance: a status dot beside each of trainer, heart
-           rate and Strava. Click opens the Menu to connect / manage. Relocates
-           into the workouts header on mobile (the sidebar is hidden there). -->
-      <button class="conn-status" id="connStatus" type="button" title="Connections" aria-label="Connections - open menu">
-        <span class="conn-item">
-          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="6" cy="16.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="16.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 16.5l3.6-7h5.2l3.2 7M12.2 16.5l2.6-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="conn-name" id="connTrainerName">Trainer</span>
-          <span class="device-dot" id="connTrainerDot"></span>
-        </span>
-        <span class="conn-item">
-          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20S3.6 15 3.6 9.3A4.3 4.3 0 0112 7.1a4.3 4.3 0 018.4 2.2C20.4 15 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-          <span class="conn-name" id="connHrName">Heart rate</span>
-          <span class="device-dot" id="connHrDot"></span>
-        </span>
-        <span class="conn-item">
-          <svg class="conn-strava" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="currentColor"/></svg>
-          <span class="conn-name" id="connStravaName">Strava</span>
-          <span class="device-dot" id="connStravaDot"></span>
-        </span>
-      </button>
     </div>
 
     <!-- Desktop primary nav: swaps the content area between the workout browser,
@@ -89,37 +69,24 @@
 
       <section class="menu-sec menu-sec-conns">
         <h3 class="menu-sec-h">Connections</h3>
-        <!-- Three stacked rows: identity on the left (icon + type, or the device
-             name / athlete once connected), status-or-action on the right, so a
-             glance down the column reads every connection at once. -->
-        <div class="conn-list">
-          <button class="conn-row" id="trainerBtn" type="button">
-            <span class="cr-left">
-              <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="6" cy="16.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
-                <circle cx="18" cy="16.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
-                <path d="M6 16.5l3.6-7h5.2l3.2 7M9.6 9.5h-2M12.2 16.5l2.6-7M13.4 6.3l1.6-.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span class="cr-name" id="trainerLabel">Trainer</span>
-            </span>
-            <span class="cr-action" id="trainerAction">Not Connected</span>
-          </button>
-          <button class="conn-row" id="hrBtn" type="button">
-            <span class="cr-left">
-              <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 20.4S3.6 15.2 3.6 9.3A4.3 4.3 0 0112 7.1a4.3 4.3 0 018.4 2.2c0 5.9-8.4 11.1-8.4 11.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                <path d="M6.2 12.4h2.9l1.4-2.6 1.9 4.6 1.6-3.2 1 1.2h2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span class="cr-name" id="hrLabel">Heart Rate</span>
-            </span>
-            <span class="cr-action" id="hrAction">Not Connected</span>
-          </button>
-          <button class="conn-row conn-strava" id="stravaBtn" type="button">
-            <span class="cr-left">
-              <svg class="cr-icon cr-strava-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="#FC4C02"/></svg>
-              <span class="cr-name" id="stravaLabel">Strava</span>
-            </span>
-            <span class="cr-action" id="stravaAction">Log In</span>
+        <!-- Two tiles that fill with colour and show live numbers once connected
+             (04b-gear.js), and a quieter strip for Strava. -->
+        <div class="gear">
+          <div class="gear-tiles">
+            <button class="gear-tile gear-trainer" id="trainerBtn" type="button">
+              <span class="gear-top"><span>Trainer</span><svg class="gear-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 1.8 4.4 13.4a.8.8 0 0 0 .63 1.3h5.2l-1.5 7.1c-.14.68.72 1.12 1.17.6l9.7-11.9a.8.8 0 0 0-.62-1.3h-5.4l1.2-6.9c.11-.66-.74-1.04-1.18-.5z"/></svg></span>
+              <span class="gear-big"><span id="trainerAction">Connect</span><small id="trainerUnit"></small></span>
+              <span class="gear-name" id="trainerLabel"></span>
+            </button>
+            <button class="gear-tile gear-hr" id="hrBtn" type="button">
+              <span class="gear-top"><span>Heart rate</span><svg class="gear-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6.2a4.9 4.9 0 0 1 9 2.7C21 15.4 12 21 12 21z"/></svg></span>
+              <span class="gear-big"><span id="hrAction">Connect</span><small id="hrUnit"></small></span>
+              <span class="gear-name" id="hrLabel"></span>
+            </button>
+          </div>
+          <button class="gear-strava" id="stravaBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="currentColor"/></svg>
+            <span id="stravaLabel">Strava</span><span class="gear-act" id="stravaAction">Log in</span>
           </button>
         </div>
       </section>
@@ -208,12 +175,9 @@
   <div class="topbar" id="topBar">
     <span class="tb-page" id="tbPage">Workouts</span>
     <div class="tb-right">
-      <!-- Device connections at a glance: ghosted icons that light (ink + a small
-           dot) when connected. Opens the Connections panel. -->
-      <button class="tb-conns-chip" id="tbConns" type="button" aria-label="Device connections">
-        <span class="tb-ind" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="16.5" r="3.1"/><circle cx="18" cy="16.5" r="3.1"/><path d="M6 16.5l3.6-7h5.2l3.2 7M12.2 16.5l2.6-7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="device-dot" id="tbTrainerDot"></span></span>
-        <span class="tb-ind" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20S3.6 15 3.6 9.3A4.3 4.3 0 0112 7.1a4.3 4.3 0 018.4 2.2C20.4 15 12 20 12 20z" stroke-linejoin="round"/></svg><span class="device-dot" id="tbHrDot"></span></span>
-        <span class="tb-ind tb-ind-strava" aria-hidden="true"><svg class="conn-strava" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="currentColor"/></svg><span class="device-dot" id="tbStravaDot"></span></span>
+      <!-- One button for trainer and heart rate; opens the tiles (04b-gear.js). -->
+      <button class="tb-gear" id="tbConns" type="button">
+        <svg class="gear-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 1.8 4.4 13.4a.8.8 0 0 0 .63 1.3h5.2l-1.5 7.1c-.14.68.72 1.12 1.17.6l9.7-11.9a.8.8 0 0 0-.62-1.3h-5.4l1.2-6.9c.11-.66-.74-1.04-1.18-.5z"/></svg><span id="tbGearText">Connect your gear</span><svg class="gear-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6.2a4.9 4.9 0 0 1 9 2.7C21 15.4 12 21 12 21z"/></svg><b id="tbGearHr"></b>
       </button>
       <!-- FTP — its own chip; opens the numbers editor (FTP / Max HR / Weight). -->
       <button class="tb-ftp-chip" id="tbFtpChip" type="button" aria-label="FTP, tap to edit">
@@ -432,7 +396,7 @@
     <div>
       <h4>Before a ride</h4>
       <ol>
-        <li>Wake the trainer and strap, then click the <b>bike</b> and <b>heart</b> tiles and pick them from the list. Click a connected tile to disconnect.</li>
+        <li>Wake the trainer and strap, then open <b>Connect your gear</b> (the You tab on a phone), click the two tiles and pick them from the list. Click a connected tile twice to disconnect.</li>
         <li><b>Log in</b> to Strava once and rides can be uploaded straight from the summary.</li>
         <li>Set your <b>FTP</b> and <b>max HR</b> from the FTP button, or the You tab on a phone (Fitness tests can find your FTP for you) — every target scales from FTP.</li>
         <li>Filter by time, zone, spice or shape; ★ marks favourites.</li>
@@ -464,7 +428,7 @@
       <h4>Good to know</h4>
       <ul>
         <li>Use <b>Chrome or Edge</b> — Bluetooth pairing isn't available in Firefox or Safari.</li>
-        <li><b>Skip the picker next time:</b> enable <code>chrome://flags/#enable-web-bluetooth-new-permissions-backend</code>, relaunch, connect once — from then on the app finds your trainer and strap by itself when you open it (the tiles show <i>Looking…</i>).</li>
+        <li><b>Skip the picker next time:</b> enable <code>chrome://flags/#enable-web-bluetooth-new-permissions-backend</code>, relaunch, connect once — from then on the app finds your trainer and strap by itself when you open it (the tiles show <i>Looking</i>).</li>
         <li>Chilli rating is heat <i>within</i> a focus area, not across them: a 🌶🌶🌶🌶🌶 sweet spot ride is still easier than a 🌶 threshold ride.</li>
         <li><b>Sweet Spot</b> is a training focus, not a Strava zone — those rides show as Tempo/Threshold (Z3/Z4) time on Strava. See the <b>?</b> next to FTP.</li>
         <li>Est. avg power and Normalised on a workout are what the plan asks for at your FTP, not a prediction of your ride.</li>

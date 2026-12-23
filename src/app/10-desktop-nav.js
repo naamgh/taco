@@ -105,20 +105,13 @@
     if(tbConns && sideMenu) tbConns.addEventListener('click', function(e){ e.stopPropagation(); openDeskMenu('conns', tbConns); });
 
     // Keep the top bar in step without touching every update site: mirror the
-    // connection dots (class changes) and the number fields.
+    // number fields.
     function syncTopbar(){
-      function mirror(src, dst){ var s = document.getElementById(src), d = document.getElementById(dst); if(s && d) d.className = s.className; }
-      mirror('connTrainerDot', 'tbTrainerDot');
-      mirror('connHrDot', 'tbHrDot');
-      mirror('connStravaDot', 'tbStravaDot');
       function num(inp, out){ var i = document.getElementById(inp), o = document.getElementById(out); if(!i || !o) return; var v = (i.value || '').trim(); o.textContent = v ? v : '—'; }
       num('ftpInput', 'tbFtp');
       num('maxHrInput', 'tbHr');
       num('weightInput', 'tbWt');
     }
-    ['connTrainerDot','connHrDot','connStravaDot'].forEach(function(id){
-      var el2 = document.getElementById(id); if(el2) new MutationObserver(syncTopbar).observe(el2, {attributes:true, attributeFilter:['class']});
-    });
     ['ftpInput','maxHrInput','weightInput'].forEach(function(id){
       var el2 = document.getElementById(id); if(el2){ el2.addEventListener('input', syncTopbar); el2.addEventListener('change', syncTopbar); }
     });
