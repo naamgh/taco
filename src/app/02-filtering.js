@@ -471,17 +471,18 @@
     if(els.searchBox) els.searchBox.value = '';
     browseAll = true;                        // engaged — the zero-state stands down
     if(mqMobile.matches) setMobileTab('workouts');
-    renderFilters(); renderWorkoutCards();   // reveals the (filtered) list + Filters FAB
+    renderFilters(); renderWorkoutCards();   // reveals the (filtered) list
     if(typeof updateStarFilterUI === 'function') updateStarFilterUI();
     animateFindClose();
   }
-  // On mobile the modal flies into the Filters button, teaching where to refine;
-  // on desktop (no Filters button) it just fades closed. Falls back cleanly.
+  // On a phone the modal flies back into the Quick Pick button, so it's clear
+  // where to reopen it; on desktop it just fades closed. Falls back cleanly.
   function animateFindClose(){
     var panel = els.findModal && els.findModal.querySelector('.find-panel');
     var reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-    if(mqMobile.matches && els.filtersFab && panel && !reduce && panel.animate){
-      var fr = els.filtersFab.getBoundingClientRect();
+    var home = document.querySelector('#mChips [data-quick]');
+    if(mqMobile.matches && home && panel && !reduce && panel.animate){
+      var fr = home.getBoundingClientRect();
       if(fr.width){
         var pr = panel.getBoundingClientRect();
         var dx = (fr.left + fr.width / 2) - (pr.left + pr.width / 2);
@@ -494,7 +495,7 @@
         anim.onfinish = anim.oncancel = function(){
           els.findModal.classList.remove('open', 'to-filters');
           els.findModal.hidden = true;
-          if(els.filtersFab){ els.filtersFab.classList.add('fab-land'); setTimeout(function(){ els.filtersFab.classList.remove('fab-land'); }, 480); }
+          home.classList.add('fab-land'); setTimeout(function(){ home.classList.remove('fab-land'); }, 480);
         };
         return;
       }
@@ -1204,6 +1205,8 @@
       var x = '<span class="pill-x" aria-hidden="true"></span>';
       host.innerHTML = '<button type="button" class="mc-go" data-quick>Quick Pick</button>' +
         '<button type="button" data-time aria-haspopup="dialog"><span>Time</span>' + x + '</button>' +
+        // Quick Pick can set these two; they only show while they're on, and a tap clears them.
+        ['spice', 'shape'].map(function(k){ return '<button type="button" class="on" data-f="' + k + '" hidden><span></span>' + x + '</button>'; }).join('') +
         zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + x + '</button>'; }).join('') +
         (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests' + x + '</button>' : '');   // least used, so last
       host.addEventListener('click', function(e){
@@ -1212,6 +1215,8 @@
           if(filters.duration !== null && e.target.closest('.pill-x')) pickTime(null); else openTimeSheet();
           return;
         }
+        var f = e.target.closest('[data-f]');
+        if(f){ filters[f.getAttribute('data-f')] = null; renderFilters(); renderWorkoutCards(); return; }
         var b = e.target.closest('[data-z]'); if(!b) return;
         var stuck = els.listPane.scrollTop > host.offsetTop + 2 || document.getElementById('listTop').classList.contains('is-stuck');
         var z = b.getAttribute('data-z');
@@ -1224,6 +1229,14 @@
     var tb = host.querySelector('[data-time]'), timed = filters.duration !== null && filters.zone !== 'test';
     tb.firstChild.textContent = timed ? filters.duration + ' min' : 'Time';
     tb.classList.toggle('on', timed);
+    [].forEach.call(host.querySelectorAll('[data-f]'), function(b){
+      var k = b.getAttribute('data-f'), v = filters.zone !== 'test' && filters[k];
+      b.hidden = !v;
+      if(v){
+        b.firstChild.textContent = k === 'spice' ? SPICE_LABEL[v] : shapeLabel(v);
+        b.setAttribute('aria-label', 'Clear ' + k + ' filter: ' + b.firstChild.textContent);
+      }
+    });
     [].forEach.call(host.querySelectorAll('[data-z]'), function(b){
       var on = b.getAttribute('data-z') === filters.zone;
       b.classList.toggle('on', on);
@@ -1266,7 +1279,6 @@
     sheet.addEventListener('transitionend', done);
   }
   if(els.filterSheet) els.filterSheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(els.filterSheet); });
-  if(els.filtersFab) els.filtersFab.addEventListener('click', function(){ openSheet(els.filterSheet); });
 
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
@@ -1275,20 +1287,6 @@
     if(mqMobile.matches && !isShown(els.livePlayer)) closeDetailMobile();
   });
 
-  // The Filters button counts what's narrowed out of sight. Zone and time show
-  // in the row itself.
-  function activeFilterCount(){
-    var n = 0;
-    if(filters.shape !== null) n++;
-    if(filters.spice !== null) n++;
-    return n;
-  }
-  function updateFiltersFab(){
-    if(!els.filtersFabBadge) return;
-    var n = activeFilterCount();
-    els.filtersFabBadge.hidden = n === 0;
-    els.filtersFabBadge.textContent = n ? String(n) : '';
-  }
   setMobileTab('workouts');
 
   // The filter controls live in the sidebar on desktop; on mobile they relocate
@@ -1523,7 +1521,6 @@
 
   function renderWorkoutCards(){
     var list = filteredWorkouts();
-    updateFiltersFab();
     visibleKeys = list.map(function(w){ return w.key; });
     els.workoutCards.innerHTML = '';
     els.noResults.style.display = list.length ? 'none' : 'block';

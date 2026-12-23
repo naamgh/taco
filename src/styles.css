@@ -576,8 +576,8 @@
   .find-modal.to-filters .find-scrim{opacity:0;transition:opacity .18s ease;}
   .find-modal.to-filters .find-panel{transition:none;}
   @keyframes fabLand{0%{transform:scale(1);}42%{transform:scale(1.16);}100%{transform:scale(1);}}
-  .filters-fab.fab-land{animation:fabLand .45s ease;}
-  @media (prefers-reduced-motion:reduce){ .filters-fab.fab-land{animation:none;} }
+  .fab-land{animation:fabLand .45s ease;}
+  @media (prefers-reduced-motion:reduce){ .fab-land{animation:none;} }
   /* Wraps the header (+ mobile filter host) as one block; only sticky on mobile. */
   .list-top{flex:none;min-width:0;position:relative;z-index:3;transition:box-shadow .2s ease;}
   /* Separates the sticky filter row from the scrolling list — only once the list
@@ -3524,7 +3524,6 @@
     .co-sum .co-verdict{font-size:28px;}
     .co-nums b{font-size:34px;}
   }
-  .filters-fab{display:none;}
 
   /* ---------- TAPS ----------
      Quick repeated taps (Effort + + +) must never zoom the page. Pinch still
@@ -3628,9 +3627,6 @@
     .list-actions.searching>button:not(#searchBtn){display:none;}
     .list-actions.searching .search-box{flex:1;width:auto;min-width:0;height:40px;border-radius:20px;padding:0 18px;}
     .list-actions.searching .search-box:focus{outline-offset:-2px;box-shadow:none;}
-    .filters-fab{display:flex;position:relative;inset:auto;box-shadow:none;border-radius:8px;padding:0;align-items:center;justify-content:center;background:none!important;color:var(--text-faint)!important;}
-    .filters-fab .fab-badge{position:absolute;top:4px;right:2px;min-width:17px;height:17px;border-radius:9px;background:var(--text-strong);color:var(--bg);font:600 11px/17px var(--sans);text-align:center;padding:0 4px;}
-    .filters-fab .fab-badge[hidden]{display:none;}
     .m-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 12px;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none;}
     .m-chips::-webkit-scrollbar{display:none;}
     .m-chips button{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);font:500 14px var(--sans);cursor:pointer;touch-action:manipulation;}
@@ -4144,6 +4140,7 @@
     .m-chips .mc-go{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);font-weight:600;}
     .m-chips .mc-go::before{content:"\2726";font-size:.95em;line-height:1;}
     .m-chips button.on{font-weight:500;}
+    .m-chips button[hidden]{display:none;}
     .m-chips [data-time] span:first-child{white-space:nowrap;}
     #filterSheet #gTime{display:none;}   /* it has its own place in the row */
     .time-sheet .sheet-head h3{font:400 30px/1.1 var(--head)!important;letter-spacing:0;text-transform:none;}

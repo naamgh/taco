@@ -171,8 +171,6 @@
     mTabs: document.getElementById('mTabs'),
     filterSheet: document.getElementById('filterSheet'),
     filterSheetBody: document.getElementById('filterSheetBody'),
-    filtersFab: document.getElementById('filtersFab'),
-    filtersFabBadge: document.getElementById('filtersFabBadge'),
     sidebar: document.getElementById('sidebar'),
     menuBtn: document.getElementById('menuBtn'),
     sideMenu: document.getElementById('sideMenu'),
