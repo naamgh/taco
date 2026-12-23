@@ -26,6 +26,14 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   changed in `github/`) to the GitHub Pages repo.
 - Source files mix CRLF and LF; keep each file's existing line endings.
 
+## Desktop layout
+- Same look as the phone: sentence case, `--head` for names and numbers, pill buttons.
+- A workout opens inline as a full-width colour band (`desktopExpandInner`), built from the
+  same pieces as the phone page (`pageHead`, `pageFacts`, `rideOrder`, `pageSay`).
+- Calendar and Fitness are full pages, no Close button (Esc returns to Workouts). Calendar
+  entries are blocks: colour = zone (`entryColor`), height = load.
+- Page gutters come from the nav via `--gl` / `--gr` / `--gp` (10-desktop-nav.js).
+
 ## Phone layout
 - Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No
   pop-ups or Close buttons for these; `#sideMenu` moves into the You page on phones.

@@ -821,11 +821,9 @@
     row.id = 'workout-' + wo.key;
     row.setAttribute('data-card', wo.key);
     row.innerHTML =
-      '<span class="wk-name">' + wo.name + recPill(wo) + '</span>' +
-      '<span class="wk-thumbwrap">' +
-        '<span class="wk-thumb">' + thumbSvg(wo, 210, 38) + '</span>' +
-        '<span class="wk-struct">' + shortLabel(wo) + '</span>' +
-      '</span>' +
+      '<span class="wk-txt"><span class="wk-name">' + wo.name + (isFav(wo.key) ? '<span class="wc-fav" aria-label="Favourite">' + starSvg() + '</span>' : '') + recPill(wo) + '</span>' +
+        '<span class="wk-struct">' + shortLabel(wo).replace(' — ', ', ').replace(/(\d+)w\b/g, '$1 W') + '</span></span>' +
+      '<span class="wk-thumb">' + thumbSvg(wo, 210, 46) + '</span>' +
       '<span class="wk-meta"><span class="wk-zone"><i style="background:' + z.color + '"></i>' +
         (wo.test ? 'Test' : z.label) + '</span>' +
         '<span class="wk-big">' + wo.durationMin + ' min</span>' + (wo.test ? '' : ' · TSS ' + wo.tss) +
@@ -852,40 +850,17 @@
     anaerobic: 'All-out neuromuscular bursts with full recoveries.',
     test:      'A fitness test to measure your FTP. Pace it evenly and push.'
   };
+  // The opened workout on desktop: the phone's workout page laid out wide, with
+  // the colour band across the window and the sets beside the graph.
   function desktopExpandInner(wo){
-    var z = ZONES[wo.zone] || ZONES.endurance, pp = planPower(wo);
-    var stats = wo.test
-      ? '<div class="plan-stats">' + planStat('Duration', wo.durationMin, 'min') + '</div>' +
-        '<p class="plan-note">' + (wo.test === 'ramp' ? 'FTP = 75% of your best 1-minute power.' : 'FTP = 95% of your 20-minute average.') + '</p>'
-      : '<div class="plan-stats">' +
-          planStat('Duration', wo.durationMin, 'min') +
-          planStat('Time in zone', wo.workMin, 'min') +
-          planStat('TSS', wo.tss) +
-          planStat('Est. avg power', pp.avg !== null ? pp.avg : '—', pp.avg !== null ? 'W' : '') +
-          planStat('Normalised', pp.np !== null ? pp.np : '—', pp.np !== null ? 'W' : '') +
-        '</div>';
-    // Editorial voice: the curator's note if there is one, else a factual line
-    // about what this focus zone trains (the library carries no per-workout prose).
-    var cueText = wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
-    var cue = cueText ? '<p class="wk-exp-cue">' + cueText + '</p>' : '';
-    // Profile-forward: the chart is the hero (full width), with the spice on the
-    // Profile line and the stats as a bordered grid beneath — the same grid
-    // language as the live ride screen. The name + structure + zone·TSS already
-    // sit in the selected row above, so they're not repeated here.
-    var spice = wo.test ? '' : '<span class="wk-exp-spice">' + chillies(wo.spice) + '</span>';
-    return '<div class="wk-exp-in">' +
-      cue +
-      // Structure label above the chart (replaces the generic "Profile" eyebrow),
-      // with the spice rating below it.
-      '<div class="wk-exp-phrow"><span class="wk-exp-struct">' + shortLabel(wo) + '</span>' + spice + '</div>' +
-      '<div class="detail-graph">' + renderTimeline(wo, 200) + '</div>' +
-      '<p class="wk-exp-hint">Hover for each block’s target.</p>' +
-      stats +
-      '<div class="wk-exp-act">' +
-        '<button class="action-btn start-btn" data-live="' + wo.key + '">▶ Start Workout</button>' +
-        '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" aria-label="Toggle favourite">' + starSvg() + '</button>' +
-      '</div>' +
-    '</div>';
+    return '<div class="wp-band" title="Close">' + pageHead(wo) +
+        '<div class="wx-do">' +
+          '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" aria-label="Favourite">' + starSvg() + '</button>' +
+          '<button class="wx-x" type="button" aria-label="Close workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+          '<button class="wp-start" type="button" data-grow="' + wo.key + '">Start</button>' +
+        '</div></div>' +
+      '<div class="wx-body"><div><div class="wp-graph detail-graph">' + renderTimeline(wo, 200) + '</div>' + pageFacts(wo) + pageSay(wo) + '</div>' +
+        rideOrder(wo) + '</div>';
   }
 
   // Place (or clear) the inline expand under the selected row. Desktop only.
@@ -900,10 +875,23 @@
     var row = document.getElementById('workout-' + key); if(!row) return;
     var exp = document.createElement('div');
     exp.className = 'wk-exp';
+    exp.setAttribute('style', '--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')');
     exp.innerHTML = desktopExpandInner(wo);
     row.insertAdjacentElement('afterend', exp);
     wireWorkoutButtons(exp);
-    if(opts && opts.scrollIntoView && row.scrollIntoView) row.scrollIntoView({block:'nearest'});
+    exp.querySelector('.wp-band').addEventListener('click', function(e){
+      if(e.target.closest('.wx-do') && !e.target.closest('.wx-x')) return;
+      selectedKey = null; openDesktopExpand(null);
+    });
+    exp.querySelector('[data-grow]').addEventListener('click', function(e){
+      e.stopPropagation(); growStart(wo.key, exp.querySelector('.wp-band'));
+    });
+    // Show as much of it as fits, without the band sliding under the filter row.
+    var pane = els.listPane, bar = document.getElementById('listTop'), strip = pane.classList.contains('has-strip');
+    var sc = strip ? pane : document.querySelector('.list-body'), pr = sc.getBoundingClientRect(), er = exp.getBoundingClientRect();
+    var top = pr.top + (strip && bar ? bar.offsetHeight : 0);
+    var by = er.top < top ? er.top - top : Math.max(0, Math.min(er.bottom - pr.bottom, er.top - top));
+    if(by) sc.scrollBy({top:by, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
 
   function byKey(k){
@@ -1026,21 +1014,29 @@
         (s.rest ? '<em>' + (s.restPct >= 70 ? 'then ' + fmtMin(s.rest) + ' at ' + power({from:s.restPct, to:s.restPct}) : fmtMin(s.rest) + ' easy between') + '</em>' : s.steps ? '<em>Go until you can\u2019t hold it</em>' : '') + '</span><b>' + power(s) + '</b></li>';
     }).join('') + '</ul>';
   }
+  // The pieces of a workout page, shared by the phone page and the desktop band.
+  function pageHead(wo){
+    var h = headline(wo);
+    return '<div><h1>' + wo.name + '</h1><p>' + (h[0] ? '<b>' + h[0] + '</b>' : '') + (h[1] ? '<span>' + h[1] + '</span>' : '') + '</p></div>';
+  }
+  function pageFacts(wo){
+    var pp = planPower(wo);
+    function fact(label, v, unit){ return '<div><span>' + label + '</span><b>' + v + (unit ? '<small>' + unit + '</small>' : '') + '</b></div>'; }
+    return '<div class="wp-facts">' + fact('Duration', wo.durationMin, 'min') +
+      (wo.test ? '' : fact('Training stress', wo.tss) + fact('Average power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '')) + '</div>';
+  }
+  function pageSay(wo){
+    var say = wo.test ? (wo.test === 'ramp' ? 'Your FTP is 75% of your best minute.' : 'Your FTP is 95% of your 20-minute average.')
+      : wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
+    return (say ? '<p class="wp-say">' + say + '</p>' : '') + (wo.test ? '' : '<p class="wp-spice"><span>Spice</span>' + chillies(wo.spice) + '</p>');
+  }
   function workoutPage(key, cls){
     var wo = key ? byKey(key) : null;
     if(!wo) return '';
-    var h = headline(wo), pp = planPower(wo);
-    function fact(label, v, unit){ return '<div><span>' + label + '</span><b>' + v + (unit ? '<small>' + unit + '</small>' : '') + '</b></div>'; }
-    var say = wo.test ? (wo.test === 'ramp' ? 'Your FTP is 75% of your best minute.' : 'Your FTP is 95% of your 20-minute average.')
-      : wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
     return '<div class="wp ' + cls + '" style="--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')"' + (cls === 'cu' ? '' : ' aria-hidden="true" inert') + '>' +
-      '<div class="wp-band"><h1>' + wo.name + '</h1><p>' + (h[0] ? '<b>' + h[0] + '</b>' : '') + (h[1] ? '<span>' + h[1] + '</span>' : '') + '</p>' +
+      '<div class="wp-band">' + pageHead(wo) +
         '<button class="star-btn' + (isFav(key) ? ' on' : '') + '" data-star="' + key + '" aria-label="Favourite">' + starSvg() + '</button></div>' +
-      '<div class="wp-graph">' + renderTimeline(wo, 170) + '</div>' +
-      '<div class="wp-facts">' + fact('Duration', wo.durationMin, 'min') +
-        (wo.test ? '' : fact('Training stress', wo.tss) + fact('Average power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '')) + '</div>' +
-      rideOrder(wo) +
-      (say ? '<p class="wp-say">' + say + '</p>' : '') + (wo.test ? '' : '<p class="wp-spice"><span>Spice</span>' + chillies(wo.spice) + '</p>') +
+      '<div class="wp-graph">' + renderTimeline(wo, 170) + '</div>' + pageFacts(wo) + rideOrder(wo) + pageSay(wo) +
     '</div>';
   }
   function renderDetail(){
@@ -1119,15 +1115,16 @@
   })();
 
   // Start: the colour band grows until it is the start screen.
-  if(els.viewStart) els.viewStart.addEventListener('click', function(){
-    if(!selectedKey) return;
-    var band = els.detailBody.querySelector('.wp.cu .wp-band');
-    var from = band ? Math.max(0, band.getBoundingClientRect().bottom) : 0;
-    startWorkout(selectedKey);
+  function growStart(key, band){
+    var r = band ? band.getBoundingClientRect() : {top:0, bottom:0};
+    startWorkout(key);
     if(els.livePlayer.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      els.livePlayer.animate([{clipPath:'inset(0 0 ' + Math.max(0, window.innerHeight - from) + 'px 0)'}, {clipPath:'inset(0 0 0 0)'}],
+      els.livePlayer.animate([{clipPath:'inset(' + Math.max(0, r.top) + 'px 0 ' + Math.max(0, window.innerHeight - Math.max(0, r.bottom)) + 'px 0)'}, {clipPath:'inset(0 0 0 0)'}],
         {duration:420, easing:'cubic-bezier(.4,0,.1,1)'});
     }
+  }
+  if(els.viewStart) els.viewStart.addEventListener('click', function(){
+    if(selectedKey) growStart(selectedKey, els.detailBody.querySelector('.wp.cu .wp-band'));
   });
 
   // ---- fitness tests, one tap from anywhere ----

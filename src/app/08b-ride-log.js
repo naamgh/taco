@@ -405,10 +405,9 @@
     var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
     return h ? h + 'h ' + (m < 10 ? '0' : '') + m + 'm' : m + 'm';
   }
-  // Indoor (trainer) rides get their own identity colour so they read distinctly
-  // from outdoor rides (which stay accent blue, close to the endurance zone).
+  // Trainer rides take their zone's colour; everything else its activity's.
   function entryColor(r){
-    if(r.type === 'indoor') return 'var(--lav)';
+    if(r.type === 'indoor') return r.zone && ZONES[r.zone] ? ZONES[r.zone].color : 'var(--lav)';
     if(r.type === 'other') return 'var(--text-faint)';
     return typeSpec(r.type).color;
   }
@@ -465,7 +464,7 @@
     if(!list.length) return '';
     var items = list.slice(0, 3).map(function(r){
       var load = r.planned ? 45 : effLoad(r);
-      return {c:r.type === 'indoor' && r.zone && ZONES[r.zone] ? ZONES[r.zone].color : entryColor(r), h:9 + Math.min(1, load / 120) * 31, plan:r.planned};
+      return {c:entryColor(r), h:9 + Math.min(1, load / 120) * 31, plan:r.planned};
     });
     var room = 40 - (items.length - 1) * 2, total = items.reduce(function(s, x){ return s + x.h; }, 0), k = Math.min(1, room / total);
     return items.map(function(x){
@@ -510,7 +509,8 @@
               // that an RPE. With neither it's invisible to those charts — flag it.
               var needsRpe = !r.planned && !r.tss && !r.rpe;
               var tip = (r.planned ? 'Planned · ' : '') + entryName(r) + (det ? ' · ' + det : '') + (r.tss ? ' · TSS ' + r.tss : needsRpe ? ' · needs an RPE to count toward Fitness/Form' : '');
-              return '<button type="button" class="log-entry' + (r.planned ? ' planned' : '') + (needsRpe ? ' needs-rpe' : '') + (r.id === selectedId ? ' selected' : '') + '" data-id="' + r.id + '" style="--c:' + entryColor(r) + '" title="' + tip.replace(/"/g, '&quot;') + '">' +
+              return '<button type="button" class="log-entry' + (r.planned ? ' planned' : '') + (needsRpe ? ' needs-rpe' : '') + (r.id === selectedId ? ' selected' : '') + '" data-id="' + r.id + '" style="--c:' + entryColor(r) + ';--ci:' + (r.type === 'indoor' && r.zone && ZONES[r.zone] ? 'var(--on-' + r.zone + ')' : 'var(--bg)') +
+                ';--h:' + Math.round(26 + Math.min(1, (r.planned ? 0 : effLoad(r) || 0) / 120) * 34) + 'px" title="' + tip.replace(/"/g, '&quot;') + '">' +
                 '<i></i><span>' + entryName(r) + '</span>' + (r.tss ? '<b>' + r.tss + '</b>' : needsRpe ? '<em class="rpe-flag">RPE</em>' : '') +
                 (r.planned ? '<span class="plan-del" data-del="' + r.id + '" title="Delete plan" aria-label="Delete plan">×</span>' : '') + '</button>';
             }).join('') +

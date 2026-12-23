@@ -215,6 +215,8 @@
         var idx = document.getElementById('workoutCards');   // line the index up too
         if(idx){ idx.style.paddingLeft = left; idx.style.paddingRight = trimmed; }
         pane.style.setProperty('--gl', left); pane.style.setProperty('--gr', trimmed);
+        // Calendar and Fitness line up with the same edges.
+        document.body.style.setProperty('--gl', left); document.body.style.setProperty('--gp', padR + 'px');
       }
       alignListChrome = alignFilterRow;
       function reflowChrome(){ moveUnderline(); alignFilterRow(); }
