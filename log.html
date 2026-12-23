@@ -2965,10 +2965,7 @@
 
   /* 2 · Performance: the Fitness/Fatigue chart with the Form chart beneath it,
      each now with room to breathe (its own tab). */
-  .tr-perf #fitCanvas{height:230px;}
-  .tr-form-strip{margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);}
   .tr-fs-head{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;}
-  .tr-form-canvas{height:170px;}
 
   /* 3 · This week (Summary tab) + Power (own tab). */
   .tr-wk-stats{display:flex;gap:9px;margin-bottom:14px;}
@@ -3689,6 +3686,70 @@
      also stretch the hyphens in ordinary words. */
   .lv-strip,.lv-num,.lv-g,.lv-trim b,.log-entry b,.log-week b,.watt-cell,.pct-cell,.wc-val,.tl-scrub-t,.dv-row b,.card-dur,.wk-meta{font-variant-numeric:tabular-nums;}
 
+  /* ---------- TODAY STRIP ----------
+     A band in the colour of today's recommended effort. It scrolls away with
+     the list; the filter row sticks. */
+  .strip[hidden]{display:none;}
+  .strip{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:0 56px;align-items:center;flex:none;
+    padding:26px var(--gr,22px) 24px var(--gl,40px);background:var(--bg-card-hover);color:var(--text-strong);
+  }
+  .strip.lit{background:var(--z);color:var(--zi);}
+  .st-say h2{margin:0;font:400 52px/1 var(--head);text-wrap:balance;}
+  .st-say p{margin:12px 0 0;font-size:16px;line-height:1.45;max-width:46ch;}
+  .st-say b{font-weight:600;}
+  .st-go{justify-self:end;}
+  .st-side{min-width:0;}
+  .st-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+  .st-form:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:6px;}
+  .st-line{position:relative;display:block;height:70px;}
+  .st-line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  .st-line i{position:absolute;right:-7px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:currentColor;}
+  .st-num{min-width:78px;}
+  .st-num span{display:block;font-size:14px;font-weight:500;}
+  .st-num b{display:block;font:400 56px/1 var(--head);}
+  /* Recommended intensity: five blocks, taller is harder. */
+  .rx-t{margin:0 0 6px;font-size:14px;font-weight:500;}
+  .strip .rx{margin-top:14px;}
+  .rx-b{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end;}
+  .rx-b span{display:block;font-size:12px;white-space:nowrap;opacity:.72;}
+  .rx-b span.on{font-weight:600;opacity:1;}
+  .rx-b i{display:block;border-radius:5px;margin-bottom:6px;background:currentColor;opacity:.28;height:10px;}
+  .rx-b span:nth-child(2) i{height:16px;}.rx-b span:nth-child(3) i{height:23px;}.rx-b span:nth-child(4) i{height:31px;}.rx-b span:nth-child(5) i{height:40px;}
+  .rx-b span.on i{opacity:1;}
+  .co-blk .rx-b span.on i{background:var(--z);}
+  .co-blk .rx-b i{opacity:.14;}
+  .list-pane.has-strip{overflow-y:auto;overflow-x:hidden;display:block;}
+  .has-strip .list-body{overflow:visible;}
+  .has-strip .list-top{position:sticky;top:0;z-index:4;}
+
+  /* ---------- FITNESS: the chart leads ---------- */
+  .fit-top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 44px;align-items:center;margin:26px 0 34px;padding-bottom:30px;border-bottom:1px solid var(--border-soft);}
+  .fit-nums{display:flex;flex-direction:column;gap:14px;color:var(--text-strong);}
+  .fit-nums .lv-num b{font-size:56px;}
+  .fit-nums .help-dot{vertical-align:middle;margin-left:4px;}
+  .fit-chart .tr-legend{justify-content:flex-start;margin-top:10px;padding-left:34px;}
+  .fit-chart .tr-canvas{display:block;width:100%;}
+  .co-sum .co-verdict{font-size:32px;line-height:1.05;}
+  .co-sum .co-verdict .co-pip{margin-top:.36em;}
+  .co-sum .co-why{font-size:14px;line-height:1.6;}
+  .co-nums b{font:400 40px/1 var(--head);}
+
+  @media(max-width:900px){
+    .strip{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px 16px 18px;}
+    .st-say h2{font-size:38px;}
+    .st-say p{margin-top:8px;font-size:15px;}
+    .st-go{justify-self:start;}
+    .st-line{height:52px;}
+    .st-num b{font-size:46px;}
+    #appShell[data-tab="workouts"] .list-pane.has-strip{display:block;overflow-y:auto;overflow-x:hidden;}
+    .fit-top{grid-template-columns:minmax(0,1fr);gap:18px;margin:18px 0 26px;padding-bottom:24px;}
+    .fit-nums{flex-direction:row;justify-content:space-between;}
+    .fit-nums .lv-num b{font-size:46px;}
+    .co-sum .co-verdict{font-size:28px;}
+    .co-nums b{font-size:34px;}
+  }
+
 </style>
 <script>
   // Apply the saved theme before anything paints, so there's no flash of the
@@ -3926,6 +3987,8 @@
   </div>
 
   <main class="list-pane" id="listPane">
+    <!-- Today, in the colour of the recommended effort (08f paints it). -->
+    <section class="strip" id="todayStrip" aria-label="Today" hidden></section>
     <!-- These act on the list, so they live above it rather than tucked into
          the bottom of the sidebar. On mobile the filter sliders relocate into
          #listFilters below, so this whole block stays sticky over the list for
@@ -4516,6 +4579,7 @@
   // <html> with data-mode="log" and data-app-url (where the full app lives).
   var LOG_MODE = document.documentElement.getAttribute('data-mode') === 'log';
   var APP_URL = document.documentElement.getAttribute('data-app-url') || './';
+  var alignListChrome = null;   // set by the desktop nav (10): lines the strip, filters and list up
   var logDeskView = null;   // set by the desktop nav (10) so log mode (11) can open a view
 
   // Populated from library.json at startup.
@@ -5334,30 +5398,18 @@
     document.addEventListener('keydown', function(e){ if(!els.findModal.hidden && e.key === 'Escape') closeFindAndBrowse(); });
   }
 
-  // ---- list zero-state ----
-  // Until the rider searches or filters, the whole list sits blurred behind a
-  // single "Find a workout" call, so the library isn't a wall on open. Engaging
-  // (a pick, or "browse all") clears it for the session; Reset brings it back.
-  var browseAll = false, findLandingDone = LOG_MODE;   // the log page never lands on Quick Pick
+  // ---- opening screen ----
+  // The app opens on the list, under the Today strip. Quick Pick is a button,
+  // never something to dismiss first.
+  var browseAll = true;
   function isZeroQuery(){
     return filters.duration === null && filters.zone === null && filters.spice === null &&
            filters.shape === null && !filters.starredOnly && !(filters.search && filters.search.trim());
   }
-  // The opening screen is now Quick Pick itself: on a fresh zero-state the Find
-  // modal opens over the list (its own scrim dims it), instead of a blurred veil
-  // with a prompt card. Dismissing it (any way) reveals the full list.
   function updateListZero(){
     if(!els.listZero || !els.listPane) return;
-    var show = isZeroQuery() && !browseAll && WORKOUTS.length > 0;
-    els.listPane.classList.remove('zero-on');   // no blurred veil any more
+    els.listPane.classList.remove('zero-on');
     els.listZero.hidden = true;
-    if(show && !findLandingDone && els.findModal){
-      var intro = document.getElementById('introModal');
-      if(!(intro && intro.style.display !== 'none')){   // let the first-run FTP intro go first
-        findLandingDone = true;
-        openFindModal();
-      }
-    }
   }
   if(els.listZeroGo) els.listZeroGo.addEventListener('click', openFindModal);
   // The Quick Pick button in the filter row (the old result-count slot). Opens
@@ -5371,8 +5423,15 @@
     var body = document.querySelector('.list-body');
     var top = document.getElementById('listTop');
     if(!body || !top) return;
-    var sync = function(){ top.classList.toggle('is-stuck', body.scrollTop > 2); };
+    // With the Today strip up, the whole pane scrolls and the row sticks once
+    // the strip has gone by.
+    var pane = els.listPane;
+    var sync = function(){
+      var strip = document.getElementById('todayStrip');
+      top.classList.toggle('is-stuck', pane.classList.contains('has-strip') ? pane.scrollTop > strip.offsetHeight + 2 : body.scrollTop > 2);
+    };
     body.addEventListener('scroll', sync, {passive:true});
+    pane.addEventListener('scroll', sync, {passive:true});
     sync();
   })();
   if(els.listZeroBrowse) els.listZeroBrowse.addEventListener('click', function(){
@@ -6227,7 +6286,6 @@
     filters.search = ''; filters.starredOnly = false;   // sort is a preference; it survives a reset
     els.searchBox.value = '';
     els.sortMenu.style.display = 'none';
-    browseAll = false;   // Reset returns to the guided zero-state
     renderSortMenu();
     updateStarFilterUI();
     render();   // recommendations on/off is a preference, not a filter — it stays
@@ -9883,7 +9941,11 @@
   // calendar shows the whole week, not just what happened on the trainer.
   var RIDE_DB = 'ftpPlanRides', RIDE_STORE = 'rides';
   var rideDbPromise = null;
+  // Modules run top to bottom, and a few earlier ones refresh the coach as they
+  // start. Before the names above are set this would open a stray, empty database
+  // and report "no rides", so refuse until they are.
   function rideDb(){
+    if(!RIDE_DB) return Promise.reject(new Error('ride log not ready yet'));
     if(rideDbPromise) return rideDbPromise;
     rideDbPromise = new Promise(function(resolve, reject){
       if(!window.indexedDB){ reject(new Error('IndexedDB unavailable')); return; }
@@ -11430,8 +11492,8 @@
   // on rather than snapped in. Honours prefers-reduced-motion.
   var fitAnim = null;
   function drawFitness(cv, series, rangeDays, noAnim){
-    var W = cv.clientWidth || 720, H = 210, ctx = setupCanvas(cv, W, H);
-    var padL = 38, padR = 14, padT = 12, padB = 24;
+    var W = cv.clientWidth || 720, H = W < 600 ? 200 : 260, ctx = setupCanvas(cv, W, H);
+    var padL = 34, padR = 12, padT = 12, padB = 26, thick = W < 600 ? 3.5 : 4.5;
     var accent = cssVar('--accent') || '#6E8BFF';
     var faint = cssVar('--text-faint') || '#7E869E', grid = gridColor();
     var freshFill = tint('--ok', 0.34), fatigFill = tint('--danger', 0.30);
@@ -11445,16 +11507,16 @@
     function line(key, colour, width){
       ctx.beginPath();
       view.forEach(function(d, i){ var px = x(d.t), py = y(d[key]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
     }
     // Draw one frame at reveal fraction p (0..1): axes full, data clipped in.
     function frame(p){
       ctx.clearRect(0, 0, W, H);
-      ctx.font = '10px ' + IMG_MONO; ctx.textBaseline = 'middle';
-      for(var g = 0; g <= 4; g++){
-        var lv = vMax * g / 4, gy = y(lv);
+      ctx.font = '500 12px ' + IMG_MONO; ctx.textBaseline = 'middle';
+      for(var g = 0; g <= 2; g++){
+        var lv = vMax * g / 2, gy = y(lv);
         ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
-        ctx.fillStyle = faint; ctx.textAlign = 'right'; ctx.fillText(Math.round(lv), padL - 6, gy);
+        ctx.fillStyle = faint; ctx.textAlign = 'left'; ctx.fillText(Math.round(lv), 0, gy);
       }
       ctx.save();
       ctx.beginPath(); ctx.rect(padL, 0, Math.max(0, (W - padL - padR) * p), H); ctx.clip();
@@ -11468,9 +11530,13 @@
         ctx.fill();
       }
       // no Fatigue line: the band's outer edge is Fatigue, its colour says which leads
-      line('ctl', accent, 2.6);                                               // fitness, solid ink
+      line('ctl', accent, thick);                                             // fitness, solid ink
       monthTicks(ctx, view, x, H, faint);
       ctx.restore();
+      if(p >= 1){   // today
+        var e = view[view.length - 1];
+        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x(e.t), y(e.ctl), thick * 1.6, 0, Math.PI * 2); ctx.fill();
+      }
     }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce || noAnim){ frame(1); return; }   // static when drawn on a tab switch (the reveal can stall if the pane isn't painting)
@@ -11482,56 +11548,6 @@
       fitAnim = (p < 1) ? requestAnimationFrame(stepFrame) : null;
     }
     fitAnim = requestAnimationFrame(stepFrame);
-  }
-
-  // Form (TSB = Fitness − Fatigue) on its own zero-centred axis, coloured by
-  // sign: green above the line (fresh), red below (fatigued).
-  function drawForm(cv, series, rangeDays){
-    var W = cv.clientWidth || 720, H = cv.clientHeight || 168, ctx = setupCanvas(cv, W, H);
-    var padL = 34, padR = 62, padT = 12, padB = 24;
-    var accent = cssVar('--accent') || '#444';
-    var faint = cssVar('--text-faint') || '#7E869E', grid = gridColor();
-    ctx.clearRect(0, 0, W, H);
-    if(series.length < 2){ ctx.fillStyle = faint; ctx.font = '13px ' + IMG_SANS; ctx.textAlign = 'center'; ctx.fillText('Not enough history yet', W/2, H/2); return; }
-    var view = rangeView(series, rangeDays);
-    var t0 = view[0].t, t1 = view[view.length - 1].t, span = Math.max(1, t1 - t0);
-    // Floor at 35 so the productive (−10 to −30) and overreach bands stay on chart.
-    var tsbAbs = Math.max(35, Math.max.apply(null, view.map(function(d){ return Math.abs(d.tsb); })) || 35);
-    function x(t){ return padL + (t - t0) / span * (W - padL - padR); }
-    function y(v){ return padT + (tsbAbs - v) / (2 * tsbAbs) * (H - padT - padB); }
-    // target-zone bands (clamped to the visible range)
-    function band(lo, hi, fill){
-      var yt = y(Math.min(hi, tsbAbs)), yb = y(Math.max(lo, -tsbAbs));
-      ctx.fillStyle = fill; ctx.fillRect(padL, yt, W - padL - padR, yb - yt);
-    }
-    // Monotone: no loud zone bands — the right-margin labels and the zero line
-    // carry the meaning, in keeping with the typographic style.
-    ctx.font = '9px ' + IMG_MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = faint;
-    ctx.fillText('Fresh', W - padR + 6, y(15));
-    ctx.fillText('Maintain', W - padR + 6, y(-2.5));
-    ctx.fillText('Productive', W - padR + 6, y(-20));
-    ctx.fillText('Overreach', W - padR + 6, y(Math.min(-38, (-30 - tsbAbs) / 2)));
-    ctx.font = '10px ' + IMG_MONO; ctx.textBaseline = 'middle';
-    var zeroLine = 'rgba(' + (cssVar('--ink-rgb') || '128,128,128') + ',0.22)';
-    [tsbAbs, 0, -tsbAbs].forEach(function(lv){
-      var gy = y(lv);
-      ctx.strokeStyle = (lv === 0) ? zeroLine : grid; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
-      ctx.fillStyle = faint; ctx.textAlign = 'right'; ctx.fillText((lv > 0 ? '+' : '') + Math.round(lv), padL - 6, gy);
-    });
-    // fill each segment down to the zero line, coloured by sign
-    for(var i = 1; i < view.length; i++){
-      var a = view[i-1], b = view[i], pos = b.tsb >= 0;
-      ctx.beginPath();
-      ctx.moveTo(x(a.t), y(a.tsb)); ctx.lineTo(x(b.t), y(b.tsb));
-      ctx.lineTo(x(b.t), y(0)); ctx.lineTo(x(a.t), y(0)); ctx.closePath();
-      ctx.fillStyle = tint('--accent', 0.07);
-      ctx.fill();
-      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.tsb)); ctx.lineTo(x(b.t), y(b.tsb));
-      ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
-    }
-    monthTicks(ctx, view, x, H, faint);
   }
 
   // Tall, narrow bar chart: one horizontal bar per duration, shortest (15s) at
@@ -11581,7 +11597,7 @@
   try{ var _wm = localStorage.getItem(WEEKMETRIC_KEY); if(_wm === 'hours' || _wm === 'tss') weekMetric = _wm; }catch(e){}
   var lastActs = null;    // kept so the trend toggle can redraw without recomputing
   var lastPmc = null;     // kept so a sub-tab switch can redraw its charts
-  var trendsTab = 'summary';   // Fitness sub-tab: 'summary' | 'performance' | 'power'
+  var trendsTab = 'summary';   // Fitness sub-tab: 'summary' | 'power' | 'beta'
   function fmtHrs(sec){ var h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h ? h + 'h ' + (m<10?'0':'') + m + 'm' : m + 'm'; }
 
   // ---- 12-week trend (weekly TSS or hours) — a line chart ----
@@ -11628,7 +11644,7 @@
       var h = v > 0 ? Math.max(2, y(0) - y(v)) : 0; if(!h) return;
       ctx.globalAlpha = (hoverIdx != null && hoverIdx !== i) ? 0.5 : 1;
       ctx.fillStyle = i === n - 1 ? nowC : info.light[i] ? lightC : buildC;
-      roundRect(ctx, bx(i), y(0) - h, bw, h, 2); ctx.fill();
+      roundRect(ctx, bx(i), y(0) - h, bw, h, 5); ctx.fill();
     });
     ctx.globalAlpha = 1;
     if(cap){   // this week's ceiling, dashed
@@ -11806,10 +11822,10 @@
       lastActs = acts;
 
       // Split into sub-tabs so each view breathes (Form was getting squished and
-      // the page scrolled too far): Summary (today + this week), Performance
-      // (fitness/fatigue + form), Power (records), Beta (charts on trial, 08g).
+      // the page scrolled too far): Summary (fitness and fatigue, today, the
+      // weeks), Power (records), Beta (charts on trial, 08g).
       var subNav = '<div class="tr-subtabs"><div class="tr-subtab-list">' +
-        [['summary','Summary'],['performance','Performance'],['power','Power'],['beta','Beta']].map(function(t){
+        [['summary','Summary'],['power','Power'],['beta','Beta']].map(function(t){
           return '<button type="button" class="tr-subtab' + (trendsTab===t[0]?' on':'') + '" data-pane="' + t[0] + '">' + t[1] + '</button>';
         }).join('') + '<span class="tr-subunderline"></span></div></div>';
 
@@ -11817,21 +11833,19 @@
       // to ride) and the weeks (block verdict, this week, 12-week bars). The
       // week is shown plain — no "vs last week": beating last week every week
       // isn't the goal; in a recovery week it's measured against a ceiling.
-      var summaryPane = '<section class="tr-tab' + (trendsTab==='summary'?' on':'') + '" data-pane="summary">' +
-        (today ? coachSummaryHTML(all, acts, pmc, chk) : '<div class="tr-status tr-status-empty"><p>Log a ride to see your fitness.</p></div>') +
-      '</section>';
-
-      var perfPane = '<section class="tr-tab' + (trendsTab==='performance'?' on':'') + '" data-pane="performance">' +
-        '<div class="tr-card tr-perf">' +
-          '<div class="tr-card-head"><h3>Fitness &amp; Fatigue' +
-            '<span class="tr-help"><button class="help-dot" type="button" aria-label="About Fitness and Fatigue">?</button>' +
-              '<span class="tr-help-tip">Fitness (the line) is a 42-day load average, Fatigue a 7-day. The shaded band runs from Fitness to Fatigue: green when you&#39;re fresh, red when fatigue leads.</span></span></h3>' +
+      // The chart leads: it's the most useful thing on the page.
+      var fitTop = today ? '<div class="fit-top">' +
+          '<div class="fit-nums">' +
+            '<div class="lv-num"><span>Fitness</span><b>' + today.ctl + '</b><small>42-day load</small></div>' +
+            '<div class="lv-num"><span>Form <button class="help-dot" id="formHelp" type="button" aria-label="What the Form zones mean">?</button></span><b>' + signed(today.tsb) + '</b><small>' + formWord(today.tsb) + '</small></div>' +
+            '<div class="lv-num"><span>Fatigue</span><b>' + today.atl + '</b><small>7-day load</small></div>' +
+          '</div>' +
+          '<div class="fit-chart"><canvas class="tr-canvas" id="fitCanvas"></canvas>' +
             '<div class="tr-legend"><span class="k ctl">Fitness</span><span class="k fresh fill">Fresh</span><span class="k fatig fill">Fatigued</span></div></div>' +
-          '<canvas class="tr-canvas" id="fitCanvas"></canvas>' +
-          '<div class="tr-form-strip"><div class="tr-card-head"><h3>Form</h3>' +
-            '<button class="help-dot" id="formHelp" type="button" aria-label="What the Form zones mean">?</button></div>' +
-            '<canvas class="tr-canvas tr-form-canvas" id="formCanvas"></canvas></div>' +
-        '</div>' +
+        '</div>' : '';
+
+      var summaryPane = '<section class="tr-tab' + (trendsTab==='summary'?' on':'') + '" data-pane="summary">' +
+        fitTop + (today ? coachSummaryHTML(all, acts, pmc, chk) : '<div class="tr-status tr-status-empty"><p>Log a ride to see your fitness.</p></div>') +
       '</section>';
 
       var powerPane = '<section class="tr-tab' + (trendsTab==='power'?' on':'') + '" data-pane="power">' +
@@ -11845,7 +11859,7 @@
         '</div>' +
       '</section>';
 
-      els.trendsBody.innerHTML = subNav + summaryPane + perfPane + powerPane + betaPaneHTML(acts, trendsTab === 'beta');
+      els.trendsBody.innerHTML = subNav + summaryPane + powerPane + betaPaneHTML(acts, trendsTab === 'beta');
       // Range selector moves inline with the sub-tabs (right side).
       var subtabsRow = els.trendsBody.querySelector('.tr-subtabs');
       if(subtabsRow && els.trendsRange) subtabsRow.appendChild(els.trendsRange);
@@ -11861,8 +11875,11 @@
   // Draw only the charts in the active sub-tab — hidden canvases size to 0, so
   // each is (re)drawn when its tab becomes visible.
   function drawTab(t){
-    if(t === 'summary'){ if(lastActs) drawWeeklyTrend(lastActs); }
-    else if(t === 'performance'){ if(lastPmc){ drawFitness(document.getElementById('fitCanvas'), lastPmc.series, trendsRange, true); drawForm(document.getElementById('formCanvas'), lastPmc.series, trendsRange); } }
+    if(t === 'summary'){
+      var fc = document.getElementById('fitCanvas');
+      if(fc && lastPmc) drawFitness(fc, lastPmc.series, trendsRange, true);
+      if(lastActs) drawWeeklyTrend(lastActs);
+    }
     else if(t === 'power'){
       if(lastCurve) drawPowerCurve(document.getElementById('pcCanvas'), lastCurve, pcUnit);
       if(lastHistActs) drawFtpHistory(document.getElementById('ftpHistCanvas'), lastHistActs);
@@ -11898,10 +11915,9 @@
   function paintRangeButtons(){
     els.trendsRange.innerHTML = RANGES.map(function(r){ return '<button type="button" class="tr-range-btn' + (r[0] === trendsRange ? ' on' : '') + '" data-days="' + r[0] + '">' + r[1] + '</button>'; }).join('');
   }
-  // The range only scales the Fitness/Fatigue + Form charts, so it lives with
-  // the Performance tab and hides on Summary and Power.
+  // The range only scales the Fitness and Fatigue chart, so it hides elsewhere.
   function updateRangeVisibility(){
-    if(els.trendsRange) els.trendsRange.style.display = (trendsTab === 'performance') ? '' : 'none';
+    if(els.trendsRange) els.trendsRange.style.display = (trendsTab === 'summary') ? '' : 'none';
   }
   els.trendsRange.addEventListener('click', function(e){
     var b = e.target.closest('[data-days]'); if(!b) return;
@@ -12266,58 +12282,55 @@
   // ============================================================
   // TODAY
   // ============================================================
-  function coachToday(all, acts, pmc){
-    if(!pmc.today) return '';
-    var tk = cKey(Date.now()), yk = daysAgoKey(1);
-    var tsb = pmc.today.tsb;
+  // The call for today, as data. The front page strip and the Fitness page both
+  // draw from this, so they always agree.
+  //   level 1–5 = Rest, Easy, Steady, Hard, Very hard (0 = nothing to recommend)
+  //   zone      = the colour of the day
+  var LEVELS = ['Rest', 'Easy', 'Steady', 'Hard', 'Very hard'];
+  var ZONE_LEVEL = {recovery:2, endurance:2, tempo:3, sweetspot:3, threshold:4, vo2:5, anaerobic:5};
+  function escTxt(t){ return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]; }); }
+  function todayCall(all, acts, pmc){
+    if(!pmc.today) return null;
+    var tk = cKey(Date.now()), yk = daysAgoKey(1), tsb = pmc.today.tsb;
     var yLoad = acts.filter(function(a){ return a.day === yk; }).reduce(function(s, a){ return s + effLoad(a); }, 0);
     var hardY = yLoad >= 80;
     var recent = acts.filter(function(a){ return a.key && a.day >= daysAgoKey(14); }).map(function(a){ return a.key; });
     var basis = 'Form ' + signed(tsb);
-    // Verdict, then the readiness gauge as its evidence, then what to ride.
-    function out(colour, verdict, why, picks, note){
-      var noteHTML = note ? '<p class="co-note">' + note + '</p>' : '';
-      return '<div class="co-head"><span class="co-lbl">Today</span><span class="co-basis">' + basis + '</span></div>' +
-        verdictHTML(colour, verdict) + '<p class="co-why">' + why + '</p>' +
-        readinessHTML(pmc.today) +
-        (picks && picks.length
-          ? '<div class="co-blk"><div class="co-head"><span class="co-lbl">Ride today</span></div><div class="co-list">' + picks.map(workoutRow).join('') + '</div>' + noteHTML + '</div>'
-          : noteHTML);
-    }
+    function call(o){ o.basis = basis; o.tsb = tsb; o.picks = o.picks || []; return o; }
 
     // Already ridden today: nothing to suggest.
     var done = acts.filter(function(a){ return a.day === tk; });
     if(done.length){
       var d0 = done[done.length - 1], load = done.reduce(function(s, a){ return s + effLoad(a); }, 0);
-      return out('var(--ok)', 'Done for today',
-        '<b>' + (d0.name || 'Ride') + '</b>' + (load ? ' · TSS ' + Math.round(load) : '') + '. Recover well — tomorrow’s suggestion is here in the morning.');
+      return call({level:0, zone:null, done:true, v:'Done for today',
+        why:'<b>' + escTxt(d0.name || 'Ride') + '</b>' + (load ? ', TSS ' + Math.round(load) : '') + '. Recover well, and check back in the morning for tomorrow’s call.'});
     }
 
-    var fTxt = '<b>' + signed(tsb) + '</b>', yTxt = hardY ? ' and yesterday was hard (<b>TSS ' + Math.round(yLoad) + '</b>)' : '';
     var band;
+    var yTxt = 'Yesterday was hard (<b>TSS ' + Math.round(yLoad) + '</b>). ';
     if(tsb < -30){
-      band = {c:'var(--danger)', v:'Rest or spin easy', zones:['recovery'], max:0,
-        why:'Form is ' + fTxt + '. Another hard day now digs a hole rather than building fitness.', rest:'Or take the day off — it counts as training too.'};
+      band = {level:1, zone:'recovery', v:'Rest, or spin easy', zones:['recovery'], max:0,
+        why:'You’re carrying a lot of fatigue. Another hard day now digs a hole rather than building fitness.', rest:'Or take the day off. It counts as training too.'};
     } else if(tsb < -10){
       band = hardY
-        ? {c:zHex('endurance'), v:'Steady day — endurance or tempo', zones:['endurance', 'tempo'], max:2, why:'Form is ' + fTxt + yTxt + '. Keep it aerobic today.'}
-        : {c:zHex('sweetspot'), v:'Steady day — sweet spot or tempo', zones:['sweetspot', 'tempo'], max:3, why:'Form is ' + fTxt + ': normal mid-build tiredness. You can work — save VO₂ for fresher legs.'};
+        ? {level:2, zone:'endurance', v:'Keep it easy today', zones:['endurance', 'tempo'], max:2, why:yTxt + 'Keep it aerobic and let your legs catch up.'}
+        : {level:3, zone:'sweetspot', v:'Steady work today', zones:['sweetspot', 'tempo'], max:3, why:'This is normal mid-build tiredness. Sweet spot or tempo suits. Save VO2 for fresher legs.'};
     } else if(tsb <= 5){
       band = hardY
-        ? {c:zHex('endurance'), v:'Go steady after yesterday', zones:['endurance', 'tempo'], max:2, why:'Form is ' + fTxt + yTxt + '. An aerobic day sets up the next hard one.'}
-        : {c:zHex('threshold'), v:'Ready for quality work', zones:['threshold', 'sweetspot'], max:4, why:'Form is ' + fTxt + ' — balanced. A good day for threshold or sweet spot.'};
+        ? {level:2, zone:'endurance', v:'Keep it easy today', zones:['endurance', 'tempo'], max:2, why:yTxt + 'An easy day sets up the next hard one.'}
+        : {level:4, zone:'threshold', v:'Ready for quality work', zones:['threshold', 'sweetspot'], max:4, why:'Freshness and fatigue are balanced. A good day for threshold or sweet spot.'};
     } else {
-      band = {c:zHex('vo2'), v:'Go hard today', zones:['vo2', 'threshold'], max:5, why:'Form is ' + fTxt + ' — your legs are fresh. Make the most of it with real intensity.'};
+      band = {level:5, zone:'vo2', v:'Go hard today', zones:['vo2', 'threshold'], max:5, why:'Your legs are fresh. Make the most of it with real intensity.'};
     }
     // Recovery week (from the block card): Today works inside the same TSS
     // cap, whatever Form says. Very low Form already gets the rest band.
     var bs = blockState(acts, pmc);
     if(bs && bs.easy && tsb >= -30){
       var left = Math.max(0, bs.easyTss - bs.weekTss);
-      var wkTxt = 'Recovery week: <b>' + bs.weekTss + ' of ~' + bs.easyTss + ' TSS</b> so far';
+      var wkTxt = '<b>' + bs.weekTss + ' of about ' + bs.easyTss + ' TSS</b>';
       band = left < 20
-        ? {c:zHex('recovery'), v:'Easy week — cap reached', zones:['recovery'], max:0, cap:left, why:wkTxt + '. That’s the week’s riding done — rest, or spin very easy.', rest:'Or take the day off — it counts as training too.'}
-        : {c:zHex('endurance'), v:'Easy week — keep it aerobic', zones:['endurance'], max:2, cap:left, why:wkTxt + ', about <b>' + left + '</b> left. Easy endurance; a few short openers are fine.'};
+        ? {level:1, zone:'recovery', v:'Easy week, all done', zones:['recovery'], max:0, cap:left, why:'You’ve ridden ' + wkTxt + ' for this recovery week. Rest, or spin very easy.', rest:'Or take the day off. It counts as training too.'}
+        : {level:2, zone:'endurance', v:'Easy week, ride easy', zones:['endurance'], max:2, cap:left, why:'It’s a recovery week: ' + wkTxt + ' so far. Easy endurance, with a few short openers if you like.'};
       basis = 'Recovery week';
     }
     var seed = tk, cap = band.cap;
@@ -12328,43 +12341,111 @@
       basis = 'From your calendar';
       var tgt = plan.plan && plan.plan.target;
       if(tgt === 'rest'){
-        return out('var(--ok)', 'Rest day planned', 'Enjoy it — recovery is when the fitness actually lands. Form is ' + fTxt + '.');
+        return call({level:1, zone:'recovery', v:'Rest day planned', why:'Enjoy it. Recovery is when the fitness actually lands.'});
       }
       if(plan.type === 'indoor' && plan.zone && ZONE_RANK[plan.zone] !== undefined){
         var pz = plan.zone;
         if(ZONE_RANK[pz] <= band.max){
-          return out(zHex(pz), 'On the plan: ' + zLabel(pz), band.why + ' Your planned <b>' + zLabel(pz) + '</b> fits.',
-            pickWorkouts(pz, 2, recent, seed, cap));
+          return call({level:ZONE_LEVEL[pz], zone:pz, v:'On the plan: ' + zLabel(pz), why:'Your calendar and your legs agree. ' + (band.level > ZONE_LEVEL[pz] ? 'You have a bit in hand, so enjoy it.' : 'Go for it.'),
+            picks:pickWorkouts(pz, 2, recent, seed, cap)});
         }
         var alt = band.zones[0];
-        return out('var(--warn)', 'Planned ' + zLabel(pz) + ' — consider easing off',
-          'You planned <b>' + zLabel(pz) + '</b>, but ' + (cap != null
-            ? 'this is your recovery week (<b>' + bs.weekTss + ' of ~' + bs.easyTss + ' TSS</b> so far). Swap to <b>' + zLabel(alt) + '</b> and save the ' + zLabel(pz) + ' for next week.'
-            : 'form is ' + fTxt + yTxt + '. <b>' + zLabel(alt) + '</b> would build more today.'),
-          pickWorkouts(alt, 1, recent, seed, cap).concat(pickWorkouts(pz, 1, recent, seed)));
+        return call({level:band.level, zone:band.zone, v:'Ease off today',
+          why:'You planned <b>' + zLabel(pz) + '</b>, but ' + (cap != null
+            ? 'this is your recovery week (' + wkTxt + ' so far). Ride <b>' + zLabel(alt) + '</b> and save it for next week.'
+            : 'your form is <b>' + signed(tsb) + '</b>' + (hardY ? ' and yesterday was hard' : '') + '. ' + (band.level === 1 ? 'Rest will do more for you today.' : '<b>' + zLabel(alt) + '</b> would build more today.')),
+          picks:pickWorkouts(alt, 1, recent, seed, cap).concat(pickWorkouts(pz, 1, recent, seed))});
       }
       // A run, gym session or outdoor ride: say so, and steer any extra riding.
-      return out(band.c, 'On the plan: ' + (plan.name || 'Session'), band.why + (band.max <= 2 ? ' If you ride as well, keep it easy.' : ''));
+      return call({level:band.level, zone:band.zone, v:'On the plan: ' + escTxt(plan.name || 'Session'), why:band.why + (band.max <= 2 ? ' If you ride as well, keep it easy.' : '')});
     }
 
     var picks = [];
     var per = band.zones.length === 1 ? 2 : 1;   // one zone → two choices from it
     band.zones.forEach(function(z){ picks = picks.concat(pickWorkouts(z, per, recent, seed, cap)); });
-    return out(band.c, band.v, band.why, picks, band.rest);
+    return call({level:band.level, zone:band.zone, v:band.v, why:band.why, picks:picks, note:band.rest});
+  }
+  // Five blocks, taller is harder, like every other block in the app.
+  function intensityHTML(level){
+    if(!level) return '';
+    return '<div class="rx"><p class="rx-t">Recommended intensity</p><div class="rx-b" role="img" aria-label="Recommended intensity: ' + LEVELS[level - 1] + '">' +
+      LEVELS.map(function(l, i){ return '<span' + (i + 1 === level ? ' class="on"' : '') + '><i></i>' + l + '</span>'; }).join('') + '</div></div>';
+  }
+  function zoneStyle(zone){ return zone ? '--z:var(--c-' + zone + ');--zi:var(--on-' + zone + ')' : ''; }
+
+  function coachToday(all, acts, pmc){
+    var t = todayCall(all, acts, pmc);
+    if(!t) return '';
+    if(pmc.series.length < STRIP_MIN_DAYS){   // same rule as the strip: too early to call
+      return '<div class="co-head"><span class="co-lbl">Today</span></div>' + verdictHTML('var(--text-faint)', 'Getting to know you') +
+        '<p class="co-why">After about two weeks of rides, this will show how hard to go each day.</p>';
+    }
+    var noteHTML = t.note ? '<p class="co-note">' + t.note + '</p>' : '';
+    return '<div class="co-head"><span class="co-lbl">Today</span><span class="co-basis">' + t.basis + '</span></div>' +
+      verdictHTML(t.zone ? zHex(t.zone) : 'var(--ok)', t.v) + '<p class="co-why">' + t.why + '</p>' +
+      (t.level ? '<div class="co-blk" style="' + zoneStyle(t.zone) + '">' + intensityHTML(t.level) + '</div>' : '') +
+      (t.picks.length
+        ? '<div class="co-blk"><div class="co-head"><span class="co-lbl">Ride today</span></div><div class="co-list">' + t.picks.map(workoutRow).join('') + '</div>' + noteHTML + '</div>'
+        : noteHTML);
   }
 
-  // Readiness: Form on the Overloaded → Fresh gauge, plus the three numbers.
-  function readinessHTML(t){
-    var pos = (Math.max(0, Math.min(1, (t.tsb + 45) / 75)) * 100).toFixed(1);
-    return '<div class="co-blk co-ready"><div class="co-head"><span class="co-lbl">Readiness</span><span class="co-rword">' + formWord(t.tsb) + '</span></div>' +
-      '<div class="rc-grad"><span class="rc-thumb" style="left:' + pos + '%"></span></div>' +
-      '<div class="rc-ends"><span>Overloaded</span><span>Fresh</span></div>' +
-      '<div class="co-nums">' +
-        '<div><b>' + t.ctl + '</b><span>Fitness</span></div>' +
-        '<div><b>' + signed(t.tsb) + '</b><span>Form</span></div>' +
-        '<div><b>' + t.atl + '</b><span>Fatigue</span></div>' +
-      '</div></div>';
+  // ============================================================
+  // FRONT PAGE STRIP
+  // ============================================================
+  // Sits above the workout list in the colour of today's recommended effort:
+  // the call, six weeks of Form (tap it for Fitness) and the intensity blocks.
+  // Under two weeks of history Form is mostly noise, so it says so instead.
+  var STRIP_DAYS = 42, STRIP_MIN_DAYS = 14;
+  function formLineHTML(series, tsb){
+    var v = series.slice(-STRIP_DAYS).map(function(d){ return d.tsb; }), n = v.length;
+    var hi = Math.max.apply(null, v.concat([8])), lo = Math.min.apply(null, v.concat([-8])), r = hi - lo;
+    function x(i){ return +(i / (n - 1) * 100).toFixed(2); }
+    function y(q){ return +(6 + (hi - q) / r * 88).toFixed(2); }
+    var d = 'M0 ' + y(v[0]);
+    for(var i = 1; i < n - 1; i++) d += 'Q' + x(i) + ' ' + y(v[i]) + ' ' + ((x(i) + x(i + 1)) / 2).toFixed(2) + ' ' + ((y(v[i]) + y(v[i + 1])) / 2).toFixed(2);
+    d += 'L100 ' + y(v[n - 1]);
+    return '<button type="button" class="st-form" data-strip-fitness aria-label="Form ' + signed(tsb) + '. Open Fitness">' +
+      '<span class="st-line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path d="M0 ' + y(0) + 'H100" stroke="currentColor" stroke-width="1" opacity=".3" vector-effect="non-scaling-stroke"/>' +
+        '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' +
+        '<i style="top:' + y(v[n - 1]) + '%"></i></span>' +
+      '<span class="st-num"><span>Form</span><b>' + signed(tsb) + '</b></span></button>';
   }
+  function paintStrip(all){
+    var el = document.getElementById('todayStrip');
+    if(!el || LOG_MODE) return;
+    var acts = all.filter(function(a){ return !a.planned; }), pmc = computePMC(acts), t = null, html, cls = 'strip';
+    function plain(v, why, more){ return '<div class="st-say"><h2>' + v + '</h2><p>' + why + '</p></div>' + (more || ''); }
+    if(!acts.length){
+      html = stravaOn()
+        ? plain('How hard should you ride today?', 'Once your rides are in, this shows how fresh you are and how hard to go.')
+        : plain('How hard should you ride today?', 'Connect Strava and Taco will read your recent training, show how fresh you are, and suggest how hard to go.',
+            '<button type="button" class="lv-pill st-go" data-strip-strava>Connect Strava</button>');
+    } else if(pmc.series.length < STRIP_MIN_DAYS){
+      html = plain('Getting to know you', 'After about two weeks of rides, this will show how fresh you are and how hard to go.');
+    } else {
+      t = todayCall(all, acts, pmc);
+      if(t.zone) cls += ' lit';
+      html = plain(t.v, t.why, '<div class="st-side">' + formLineHTML(pmc.series, t.tsb) + intensityHTML(t.level) + '</div>');
+    }
+    el.className = cls;
+    el.setAttribute('style', t ? zoneStyle(t.zone) : '');
+    el.innerHTML = html;
+    el.hidden = false;
+    els.listPane.classList.add('has-strip');
+    if(typeof alignListChrome === 'function') alignListChrome();
+  }
+  function refreshStrip(){ return rideAll().then(paintStrip).catch(function(e){ console.log('strip skipped:', e && e.message); }); }
+  // A tab left open overnight should wake up to the new day's call.
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && !liveState.active) refreshStrip(); });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    if(e.target.closest('[data-strip-strava]')){ stravaConnect(); return; }
+    if(e.target.closest('[data-strip-fitness]')){
+      trendsTab = 'summary';
+      if(!mqMobile.matches && logDeskView) logDeskView('fitness'); else openTrends();
+    }
+  });
 
   // ============================================================
   // NEXT 4 WEEKS
@@ -12409,7 +12490,7 @@
     var head = '<div class="co-head"><span class="co-lbl">Next 4 weeks</span><span class="co-basis">' + (bs ? 'Ramp ' + signed(bs.ramp) + ' / wk' : '') + '</span></div>';
     if(!bs){
       return head + verdictHTML('var(--text-faint)', 'Building your picture') +
-        '<p class="co-why">The block view needs about three weeks of rides. Keep logging — it fills in on its own.</p>' +
+        '<p class="co-why">The block view needs about three weeks of rides. Keep logging and it fills in on its own.</p>' +
         weekBlocksHTML(acts, null);
     }
     var last = s[s.length - 1], back = bs.back;
@@ -12430,7 +12511,7 @@
     var buildTss = bs.buildTss, easyTss = bs.easyTss;
     var c, v, why, plan;
     if(ramp > 7){
-      c = 'var(--danger)'; v = 'Building too fast — back off';
+      c = 'var(--danger)'; v = 'Building too fast, back off';
       why = 'Fitness has jumped <b>+' + ramp + '/week</b>, past the ~7/week most riders can absorb. The risk now is illness or burnout, not under-training.';
       plan = '<b>Take a recovery week now:</b> about <b>' + easyTss + ' TSS</b>, nothing above tempo. You’ll come out of it fitter.';
     } else if(streak >= 3){
@@ -12440,20 +12521,20 @@
     } else if(ramp < -1){
       var drop = back.ctl > 0 ? Math.round((back.ctl - last.ctl) / back.ctl * 100) : 0;
       c = 'var(--warn)'; v = 'Fitness is slipping';
-      why = 'Fitness is down <b>' + drop + '%</b> over 4 weeks (<b>' + Math.round(back.ctl) + ' → ' + Math.round(last.ctl) + '</b>) — <b>' + rides28 + '</b> ride' + (rides28 === 1 ? '' : 's') + ' in that time vs ' + rides56 + ' the 4 weeks before.';
+      why = 'Fitness is down <b>' + drop + '%</b> over 4 weeks (<b>' + Math.round(back.ctl) + ' → ' + Math.round(last.ctl) + '</b>), with <b>' + rides28 + '</b> ride' + (rides28 === 1 ? '' : 's') + ' in that time vs ' + rides56 + ' the 4 weeks before.';
       plan = '<b>Rebuild gently:</b> 3 rides a week, mostly endurance, for 2 weeks before adding hard intervals back in.';
     } else if(ramp < 2){
-      c = 'var(--text-dim)'; v = pmc.today.tsb > 5 ? 'Fresh — time to build' : 'Holding steady';
+      c = 'var(--text-dim)'; v = pmc.today.tsb > 5 ? 'Fresh, time to build' : 'Holding steady';
       why = 'Fitness is flat (<b>' + signed(ramp) + '/week</b>). Fine for maintaining; to improve, the weekly load has to rise.';
-      plan = '<b>To build:</b> about <b>' + buildTss + ' TSS a week</b> — add a session or extend your longest ride.';
+      plan = '<b>To build:</b> about <b>' + buildTss + ' TSS a week</b>. Add a session or extend your longest ride.';
     } else {
-      c = 'var(--ok)'; v = 'Productive build — keep going';
-      why = 'Fitness is climbing <b>+' + ramp + '/week</b> — a healthy rate you’re absorbing.';
+      c = 'var(--ok)'; v = 'Productive build, keep going';
+      why = 'Fitness is climbing <b>+' + ramp + '/week</b>, a healthy rate you’re absorbing.';
       plan = streak === 2
         ? '<b>One more build week</b> at about <b>' + buildTss + ' TSS</b>, then a recovery week.'
         : '<b>Keep about ' + buildTss + ' TSS a week.</b> Plan a lighter week after your third build week.';
     }
-    if(mixPct && mixPct[0] < 50 && ramp <= 7) plan += ' Most of your time is moderate-to-hard — make one ride a week easy endurance.';
+    if(mixPct && mixPct[0] < 50 && ramp <= 7) plan += ' Most of your time is moderate-to-hard, so make one ride a week easy endurance.';
 
     // The plan reads straight on from the verdict; the ramp and intensity mix
     // sit under the 12-week bars (which show the build streak themselves).
@@ -12848,10 +12929,13 @@
   }
   // Background refresh (boot, Strava sync, saves): recompute the check for the chip.
   function refreshCoach(){
-    if(typeof rideAll !== 'function') return;
+    if(typeof rideAll !== 'function' || !WORKOUTS.length) return;   // boot calls this once the library is in
     effortBackfill();   // no-op once done (or until the library has loaded)
     outdoorBackfill();  // once per open, when Strava can be read
-    rideAll().then(function(all){ paintFtpHint(ftpCheck(all.filter(function(a){ return !a.planned; }))); }).catch(function(){});
+    rideAll().then(function(all){
+      paintStrip(all);
+      paintFtpHint(ftpCheck(all.filter(function(a){ return !a.planned; })));
+    }).catch(function(e){ console.log('coach refresh skipped:', e && e.message); });
   }
 
   // "View" on a suggestion: open it in the Workouts list so the rider sees the
@@ -13497,19 +13581,17 @@
         // (meta under FTP), instead of running to the viewport edge on wide screens.
         var topbar = document.querySelector('.topbar');
         var padR = topbar ? parseFloat(getComputedStyle(topbar).paddingRight) || 22 : 22;
+        // Whatever scrolls loses its scrollbar's width, which the top bar doesn't.
+        // Trim the right gutter by it so everything still ends under FTP.
+        var pane = els.listPane, strip = pane.classList.contains('has-strip'), scroller = strip ? pane : document.querySelector('.list-body');
+        var trimmed = Math.max(0, padR - Math.max(0, scroller.offsetWidth - scroller.clientWidth)) + 'px';
         var ph = document.querySelector('.list-pane .list-top .pane-head');
-        if(ph){ ph.style.paddingLeft = left; ph.style.paddingRight = padR + 'px'; }
+        if(ph){ ph.style.paddingLeft = left; ph.style.paddingRight = strip ? trimmed : padR + 'px'; }
         var idx = document.getElementById('workoutCards');   // line the index up too
-        if(idx){
-          idx.style.paddingLeft = left;
-          // The list scrolls, so its scrollbar steals width the (non-scrolling)
-          // top bar + filter row don't lose. Trim the index's right gutter by the
-          // scrollbar width so the meta's right edge still meets FTP / sort.
-          var listBody = document.querySelector('.list-body');
-          var sb = listBody ? Math.max(0, listBody.offsetWidth - listBody.clientWidth) : 0;
-          idx.style.paddingRight = Math.max(0, padR - sb) + 'px';
-        }
+        if(idx){ idx.style.paddingLeft = left; idx.style.paddingRight = trimmed; }
+        pane.style.setProperty('--gl', left); pane.style.setProperty('--gr', trimmed);
       }
+      alignListChrome = alignFilterRow;
       function reflowChrome(){ moveUnderline(); alignFilterRow(); }
       requestAnimationFrame(function(){ requestAnimationFrame(reflowChrome); });
       window.addEventListener('load', reflowChrome);
