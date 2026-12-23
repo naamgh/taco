@@ -566,7 +566,6 @@
     background:color-mix(in srgb, var(--bg-list) 55%, transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   }
   .list-zero[hidden]{display:none;}
-  .list-pane.zero-on .filters-fab{display:none;}
   .lz-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:13px;max-width:300px;}
   .lz-icon{color:var(--text-dim);display:flex;}
   .lz-sub{font-size:13px;color:var(--text-dim);line-height:1.5;margin-bottom:2px;}
@@ -665,27 +664,11 @@
      button. Hidden on desktop; the max-width:900px block reveals them. */
   .filters-toggle{display:none;}
   .detail-back{display:none;}
-  /* Wrapper for the mobile back-arrow + Start Workout row; invisible on desktop
-     so #detailHead stays the plain action bar. */
-  .detail-topbar{display:contents;}
   /* The bottom tab bar, Filters button, and bottom sheets are mobile-only; the
      desktop grid keeps its 3 columns and the sidebar footer Cal/Charts. */
   .mtabs{display:none;}
-  .filters-fab{display:none;}
   /* The sidebar-head connection indicator stays icon + dot (no names). */
   .conn-name{display:none;}
-  .training-hub{display:flex;flex-direction:column;gap:12px;padding:16px 14px;}
-  .hub-btn{
-    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
-    padding:16px;border-radius:14px;border:1px solid var(--border);
-    background:var(--bg-card);color:var(--text);cursor:pointer;font:inherit;
-  }
-  .hub-btn:hover{background:var(--bg-card-hover);}
-  .hub-btn > svg:first-child{flex:none;color:var(--text-dim);}
-  .hub-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
-  .hub-title{font-size:16px;font-weight:700;color:var(--text-strong);}
-  .hub-sub{font-size:12.5px;color:var(--text-dim);}
-  .hub-go{flex:none;margin-left:auto;color:var(--text-faint);}
   /* On desktop the filter host is empty (filters live in the sidebar). */
   .list-filters:empty{display:none;}
   .detail-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;}
@@ -903,7 +886,6 @@
       background:var(--bg);border:none;min-width:0;
     }
     #appShell[data-tab="workouts"] .list-pane{display:flex;}
-    #appShell[data-tab="view"] .detail-pane{display:flex;}
     /* These two scroll via their inner body, not the pane, so the sticky
        header / back-arrow stay pinned. */
     .list-pane,.detail-pane{overflow:hidden;}
@@ -926,19 +908,6 @@
     .filters-toggle{display:none;}
     .list-filters{display:none;}
 
-    /* Filters button, pinned bottom-right of the Workouts tab above the bar. */
-    .filters-fab{
-      display:flex;align-items:center;gap:7px;position:fixed;right:14px;
-      bottom:calc(var(--mtab-h) + 12px);z-index:46;padding:11px 16px;border-radius:999px;
-      background:var(--accent);color:var(--on-accent);border:0;cursor:pointer;
-      font:inherit;font-size:13.5px;font-weight:650;box-shadow:0 6px 20px rgba(0,0,0,.22);
-    }
-    .filters-fab .fab-badge{
-      min-width:18px;height:18px;padding:0 5px;border-radius:9px;
-      background:var(--on-accent);color:var(--accent);font-size:11px;font-weight:700;
-      display:flex;align-items:center;justify-content:center;
-    }
-    .filters-fab .fab-badge[hidden]{display:none;}
 
     /* Bottom sheets: a scrim + a panel that slides up, seated ABOVE the tab bar
        (inset bottom = --mtab-h) so the tabs stay visible and tappable while a
@@ -964,26 +933,12 @@
     #filterSheetBody{display:flex;flex-direction:column;gap:16px;}
     #filterSheetBody .side-group-first{border-top:none;padding-top:0;}
 
-    /* The View-tab top row is now just the back-to-list arrow; Start moved to
-       the floating pills at the bottom (thumb zone). */
-    .detail-topbar{
-      display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;
-      background:var(--bg);border-bottom:1px solid var(--border-soft);padding:8px 14px;
-    }
     .detail-back{
       display:flex;align-items:center;gap:6px;flex:none;padding:8px 6px 8px 2px;
       background:none;border:0;color:var(--text-dim);font:inherit;font-size:14px;font-weight:600;cursor:pointer;
     }
     .detail-back:hover{color:var(--text);}
-    .detail-topbar #detailHead{margin-left:auto;padding:0;flex:none;}
-    .detail-topbar .start-btn{display:none;}
 
-    /* Floating action pills: Prev / Start / Next, only on the View tab, riding
-       just above the tab bar so Start is always in the thumb zone. */
-    #appShell[data-tab="view"] .view-nav{
-      display:flex;gap:8px;position:fixed;left:0;right:0;z-index:44;padding:0 14px;
-      bottom:calc(var(--mtab-h) + 14px);
-    }
     /* Tighter body gutters on a phone; the stats pill stays on ONE line and
        scrolls sideways if it must. Extra bottom room clears the pills. */
     .detail-body{padding:16px 15px 94px;}
@@ -1008,20 +963,6 @@
     }
     .mtab svg{width:23px;height:23px;}
     .mtab.on{color:var(--text-strong);font-weight:700;}
-    .mtab:active .mtab-ic{transform:scale(.92);}
-    /* Active tab: a soft ink capsule behind the icon (plus the ink icon + bold
-       label) so "you are here" is obvious at a glance. */
-    .mtab-ic{
-      position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;
-      width:48px;height:28px;border-radius:15px;transition:background .16s ease,transform .1s ease;
-    }
-    .mtab.on .mtab-ic{background:rgba(var(--ink-rgb),0.16);}
-    /* Menu tab carries a loud red dot when a ride device isn't paired. */
-    .mtab-badge{
-      position:absolute;top:0;right:7px;width:9px;height:9px;border-radius:50%;
-      background:var(--danger);border:2px solid var(--bg);box-sizing:content-box;
-    }
-    .mtab-badge[hidden]{display:none;}
 
     /* Keypad becomes a bottom sheet: full width, seated at the bottom, sliding
        up. Bigger keys for thumbs. */
@@ -1308,28 +1249,6 @@
   }
   .find-browse-all:hover{color:var(--text);background:var(--bg-card-hover);}
 
-  /* Mobile View-tab action pills (shown only on that tab via the mobile block
-     below). Floating row: Prev / Start / Next. */
-  .view-nav{display:none;}
-  .vn-btn{
-    height:46px;border-radius:23px;border:1px solid var(--border);background:var(--bg-card);
-    color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:4px;
-    box-shadow:0 8px 24px -8px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.16);
-  }
-  .vn-side{flex:0 0 auto;padding:0 15px;}
-  .vn-side svg{opacity:.8;}
-  .vn-side:hover{border-color:var(--accent);color:var(--text-strong);}
-  .vn-start{flex:1 1 auto;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-size:15px;font-weight:650;}
-  .vn-start:hover{background:var(--accent-hover);}
-  .vn-btn:active{transform:scale(.97);}
-  /* Disabled reads as flat and receded, not just faded, so an enabled Prev is
-     never mistaken for a dead one. */
-  .vn-btn:disabled{
-    color:var(--text-faint);border-color:var(--border-soft);background:var(--bg-list);
-    box-shadow:none;pointer-events:none;
-  }
-  .vn-btn:disabled svg{opacity:.5;}
 
   .icon-btn{
     background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim);
@@ -2622,10 +2541,6 @@
     .log-day{min-height:50px;padding:6px 3px;border-radius:9px;gap:5px;align-items:center;}
     .log-date{font-size:11px;padding:0;}
     .log-day.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--bg-card);}
-    .log-dots{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;min-height:9px;}
-    .log-dot{width:8px;height:8px;border-radius:50%;background:var(--c);}
-    .log-dot.ring{background:transparent;border:2px solid var(--c);box-sizing:border-box;}
-    .log-dot-more{font-family:var(--mono);font-size:8.5px;color:var(--text-faint);line-height:8px;}
 
     /* Detail / form / import panel: a full overlay over the calendar, sliding up. */
     .log-body{flex-direction:column;min-height:0;}
@@ -3118,22 +3033,13 @@
     .tss-tag{font-family:var(--display);font-size:11px;color:var(--text-faint);}
     .card-dur{font-family:var(--display);font-size:12.5px;font-weight:500;color:var(--text);letter-spacing:.02em;}
 
-    /* Filters FAB -> ink pill, small text. */
-    .filters-fab{
-      background:var(--text-strong);color:var(--bg);font-family:var(--display);
-      font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;
-      border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.22);
-    }
-    .filters-fab .fab-badge{background:var(--bg);color:var(--text-strong);}
 
     /* Bottom tabs -> small text labels, quiet ink capsule. */
     .mtab{font-family:var(--display);font-size:9px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;}
     .mtab.on{font-weight:500;color:var(--text-strong);}
-    .mtab.on .mtab-ic{background:rgba(var(--ink-rgb),0.13);}
 
     /* ---------- Workout detail (View tab) ---------- */
     .detail-pane,.detail-body{font-family:var(--display);}
-    .detail-topbar{background:var(--bg);border-bottom:1px solid var(--border-soft);}
     .detail-back{font-family:var(--display);color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;font-size:12px;font-weight:400;}
     .detail-back:hover{color:var(--text);}
     .detail-title h1{font-family:var(--display);font-weight:500;letter-spacing:-.01em;font-size:27px;color:var(--text-strong);}
@@ -3162,11 +3068,6 @@
     .detail-body table.interval-table th{font-family:var(--display);font-weight:400;letter-spacing:.05em;color:var(--text-faint);border-bottom:1px solid var(--border);}
     .detail-body table.interval-table td{border-bottom:1px solid var(--border-soft);}
 
-    /* Prev / Start / Next pills -> small text; Start is ink. */
-    .vn-btn{font-family:var(--display);font-size:13px;font-weight:500;letter-spacing:.04em;background:var(--bg-card);border-color:var(--border);}
-    .vn-start{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);text-transform:uppercase;letter-spacing:.05em;font-size:12.5px;}
-    .vn-start:hover{background:var(--text-strong);}
-    .vn-side:hover{border-color:var(--text-strong);color:var(--text-strong);}
 
     /* ---------- Calendar (ride log) ---------- */
     #logModal{font-family:var(--display);}
@@ -3275,10 +3176,6 @@
     .sheet-head h3{font-family:var(--display);font-size:14px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-strong);}
     .sheet-done{background:none;border:1px solid var(--text-strong);color:var(--text-strong);font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-weight:500;}
     .sheet-done:hover{background:var(--text-strong);color:var(--bg);}
-    .hub-btn{font-family:var(--display);}
-    .hub-btn > svg:first-child{color:var(--text-dim);}
-    .hub-title{font-family:var(--display);font-weight:500;letter-spacing:.01em;}
-    .hub-sub{font-family:var(--display);}
 
     /* Connections (the relocated #sideMenu in the Menu sheet) — same flat
        hairline rows + ghost icons as desktop. */
@@ -3749,6 +3646,233 @@
     .co-sum .co-verdict{font-size:28px;}
     .co-nums b{font-size:34px;}
   }
+  .filters-fab{display:none;}
+
+  /* ---------- TAPS ----------
+     Quick repeated taps (Effort + + +) must never zoom the page. Pinch still
+     works. Fields are 16px on a phone because iOS zooms into anything smaller. */
+  html,body,button,a,label,input,select,[role="button"],#livePlayer,#livePlayer *{touch-action:manipulation;}
+  #livePlayer{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+
+  /* ---------- FITNESS TESTS ---------- */
+  .tests-btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;margin-left:8px;border:1px solid var(--border);border-radius:8px;background:none;color:var(--text);font:500 12.5px var(--sans);cursor:pointer;white-space:nowrap;}
+  .tests-btn:hover{border-color:var(--text-strong);}
+  .tests-btn.on{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);}
+  .menu-test{align-self:stretch;height:44px;border-radius:22px;border:1.5px solid var(--text-strong);background:none;color:var(--text-strong);font:600 14px var(--sans);cursor:pointer;margin-top:6px;}
+  .menu-test:hover{background:var(--text-strong);color:var(--bg);}
+  .find-tests{display:block;width:100%;padding:12px 18px 4px;background:none;border:0;color:var(--text);font:500 14px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .fit-test{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;margin:26px 0 24px;padding:0 0 22px;border:0;border-bottom:1px solid var(--border-soft);background:none;color:var(--text-strong);font:inherit;text-align:left;cursor:pointer;}
+  .fit-test b{display:block;font:400 28px/1.1 var(--head);}
+  .fit-test small{display:block;margin-top:4px;font-size:14px;color:var(--text-dim);line-height:1.45;}
+  .fit-test em{flex:none;font:600 14px var(--sans);height:44px;display:flex;align-items:center;padding:0 18px;border:1.5px solid currentColor;border-radius:22px;}
+  .m-chips,.you-pane{display:none;}
+  .wc-fav svg{width:15px;height:15px;margin-left:7px;color:var(--star);fill:currentColor;vertical-align:1px;}
+  .wc-fav svg path{fill:currentColor;}
+
+  /* ---------- PHONE ---------- */
+  @media(max-width:900px){
+    body{--mtab-h:calc(64px + env(safe-area-inset-bottom));}
+    #searchBox,.lf-unit input,.log-form input,.intro-field input,#wdFtpInput{font-size:16px!important;}
+    .tests-btn{display:none;}
+
+    /* tab bar */
+    .mtabs{display:grid;grid-template-columns:repeat(4,1fr);z-index:45;padding:7px 6px env(safe-area-inset-bottom);}
+    .mtab{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:3px 0 0;font:500 12px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-faint);}
+    .mtab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+    .mtab.on{color:var(--text-strong);font-weight:600;}
+    .mtab.on .fl{fill:currentColor;}
+    html[data-mode="log"] .mtabs{display:none;}
+
+    /* Ride: Quick Pick and tools scroll away, the zone chips stick */
+    .has-strip .list-top,.list-top{display:contents;}
+    .list-pane .pane-head{padding:14px 14px 4px 20px;border-bottom:0!important;background:var(--bg)!important;min-height:0;}
+    .list-pane{background:var(--bg);}
+    .list-pane .pane-head #resultCount{height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--text-strong);color:var(--bg);font:600 15px var(--sans);letter-spacing:0;}
+    .list-pane .pane-head #resultCount::before{color:var(--bg);}
+    .list-actions .icon-btn{width:44px;height:44px;}
+    .list-actions .icon-btn svg{width:21px;height:21px;}
+    .pane-head:has(.list-actions.searching) #resultCount{display:none;}
+    .list-actions.searching{flex:1;}
+    .list-actions.searching>button:not(#searchBtn){display:none;}
+    .list-actions.searching .search-box{flex:1;width:auto;min-width:0;height:40px;border-radius:20px;padding:0 18px;}
+    .list-actions.searching .search-box:focus{outline-offset:-2px;box-shadow:none;}
+    .filters-fab{display:flex;position:relative;inset:auto;box-shadow:none;border-radius:8px;padding:0;align-items:center;justify-content:center;background:none!important;color:var(--text-faint)!important;}
+    .filters-fab .fab-badge{position:absolute;top:4px;right:2px;min-width:17px;height:17px;border-radius:9px;background:var(--text-strong);color:var(--bg);font:600 11px/17px var(--sans);text-align:center;padding:0 4px;}
+    .filters-fab .fab-badge[hidden]{display:none;}
+    .m-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 12px;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none;}
+    .m-chips::-webkit-scrollbar{display:none;}
+    .m-chips button{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);font:500 14px var(--sans);cursor:pointer;touch-action:manipulation;}
+    .m-chips button.on{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);font-weight:600;}
+    .m-chips i{width:10px;height:10px;border-radius:3px;}
+    .list-body{padding:0 0 24px;}
+    .workout-card{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:4px 16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);cursor:pointer;}
+    .workout-card:active{background:var(--bg-card-hover);}
+    .workout-card.selected .wc-name{text-decoration:none;}
+    .wc-body,.wc-side{display:contents;}
+    .wc-name{grid-area:1/1;font-size:27px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;}
+    .wc-struct{grid-area:2/1;font-size:14px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .card-thumb{grid-area:1/2;width:116px;height:40px;}
+    .card-dur{grid-area:2/2;text-align:right;font-size:13px;font-weight:400;color:var(--text-faint);}
+
+    /* the workout page */
+    .app-shell>.detail-pane{
+      display:block;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:hidden;visibility:hidden;
+      transform:translateX(102%);transition:transform .32s cubic-bezier(.3,.8,.3,1),visibility 0s .32s;
+    }
+    .app-shell>.detail-pane.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.3,.8,.3,1);}
+    .app-shell>.detail-pane.drag,.app-shell>.detail-pane.snap{transition:none;}
+    .wp-track{position:absolute;inset:0 0 calc(86px + env(safe-area-inset-bottom));padding:0;overflow:hidden;touch-action:pan-y;}
+    .wp-track *{touch-action:pan-y;}
+    .wp-track button{touch-action:manipulation;}
+    .wp{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);scrollbar-width:none;will-change:transform;}
+    .wp::-webkit-scrollbar{display:none;}
+    .wp-band{position:relative;background:var(--z);color:var(--zi);padding:calc(env(safe-area-inset-top) + 66px) 20px 22px;}
+    .wp-band h1{margin:0;font:400 48px/1 var(--head);text-wrap:balance;padding-right:48px;}
+    .wp-band p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 0;font-size:18px;font-weight:500;}
+    .wp-band p b{font:400 34px/1.05 var(--head);}
+    .wp-band .star-btn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 66px);width:46px;height:46px;color:inherit!important;display:flex;align-items:center;justify-content:center;background:none;border:0;}
+    .wp-band .star-btn svg{width:26px;height:26px;}
+    .wp-band .star-btn.on svg path{fill:currentColor;}
+    .wp-graph{padding:14px 20px 0;}
+    .wp-graph .timeline-graph{overflow:visible;}
+    .wp-facts{display:flex;justify-content:space-between;gap:14px;padding:18px 20px 0;color:var(--text-strong);}
+    .wp-facts span{display:block;font-size:13px;color:var(--text-faint);}
+    .wp-facts b{font:400 34px/1.1 var(--head);}
+    .wp-facts small{font:500 14px var(--sans);margin-left:4px;}
+    .wp-list{list-style:none;margin:20px 20px 0;padding:0;border-top:1px solid var(--border);color:var(--text-strong);}
+    .wp-list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);font-size:15px;color:var(--text-dim);}
+    .wp-list i{width:14px;height:14px;border-radius:4px;background:var(--z);}
+    .wp-list b{font:400 28px/1.1 var(--head);color:var(--text-strong);}
+    .wp-list em{display:block;font-style:normal;font-size:14px;}
+    .wp-say{margin:18px 20px 0;font-size:15px;line-height:1.55;color:var(--text-dim);}
+    .wp-spice{display:flex;align-items:center;gap:10px;margin:12px 20px 26px;font-size:14px;color:var(--text-faint);}
+    .wp-nav{position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:3;display:flex;justify-content:space-between;padding:10px 12px 0;color:var(--zi);pointer-events:none;}
+    .wp-nav>span{display:flex;}
+    .wp-nav button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;height:46px;min-width:46px;background:none;border:0;color:inherit;font:600 16px var(--sans);cursor:pointer;}
+    .wp-nav button:disabled{opacity:.3;}
+    .wp-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+    .wp-go{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border);}
+    .wp-start{width:100%;height:58px;border:0;border-radius:29px;background:var(--text-strong);color:var(--bg);font:600 18px var(--sans);cursor:pointer;}
+    .wp-start:active{transform:scale(.98);}
+
+    /* the start screen, in the workout's colour */
+    #liveWaiting{
+      --bg-card:var(--wz);--bg-elev:transparent;--text-strong:var(--wi);--text:var(--wi);--text-dim:var(--wi);--text-faint:var(--wi);--danger:var(--wi);--ok:var(--wi);--ok-soft:transparent;--ok-line:var(--wi);
+      --border:color-mix(in srgb,var(--wi) 34%,transparent);--border-soft:color-mix(in srgb,var(--wi) 34%,transparent);
+      background:var(--wz)!important;color:var(--wi);align-items:stretch!important;text-align:left;justify-content:flex-start!important;overflow-y:auto;
+      padding:calc(env(safe-area-inset-top) + 66px) 20px calc(20px + env(safe-area-inset-bottom))!important;
+    }
+    #liveWaiting .waiting-head{align-items:flex-start;gap:8px;margin:0;}
+    #liveWaiting .waiting-wk{font-size:48px!important;line-height:1!important;}
+    #liveWaiting .waiting-meta{text-transform:none;letter-spacing:0;font-size:16px;font-weight:500;}
+    #liveWaiting .waiting-sw{display:none;}
+    #liveWaiting .waiting-title{order:2;margin-top:26px;text-transform:none;letter-spacing:0;font:400 30px/1.05 var(--head);text-align:left;}
+    #liveWaiting .waiting-sub{order:3;margin:6px 0 0;font-size:16px;text-align:left;}
+    #liveWaiting .waiting-readouts{order:4;margin:auto 0 18px;max-width:none;flex-direction:row;gap:12px;}
+    #liveWaiting .waiting-chip{max-width:none;align-items:flex-start;padding:14px 16px;border-width:1.5px;}
+    #liveWaiting .waiting-chip .wc-label,#liveWaiting .wc-stat{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;}
+    #liveWaiting .waiting-chip.met{background:var(--wi);box-shadow:none;}
+    #liveWaiting .waiting-chip.met *{color:var(--wz);}
+    #liveWaiting .waiting-chip.met .wc-stat .sdot{background:var(--wz);}
+    #liveWaiting .waiting-devices{order:5;margin:auto 0 0;max-width:none;}
+    #liveWaiting .waiting-readouts[style*="flex"] ~ .waiting-devices{margin-top:0;}
+    #liveWaiting .wd-warn{display:none;}
+    #liveWaiting .wd-tile,#liveWaiting .wd-ftp{font-size:16px;font-weight:500;padding:14px 0;}
+    #liveWaiting .wd-tile::after{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;content:"Connect";padding:9px 16px;border:1.5px solid currentColor;border-radius:19px;}
+    #liveWaiting .wd-ftp{order:6;max-width:none;margin:0;}
+    #liveWaiting .wd-ftp .device-dot{display:none;}
+    #liveWaiting .wd-ftp-input{background:none;border:1.5px solid var(--border);color:var(--wi);width:96px;text-align:right;}
+    #liveWaiting .waiting-actions{order:8;display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:20px;}
+    #liveWaiting .waiting-btn{order:2;height:58px;border-radius:29px;padding:0 22px;border:1.5px solid var(--wi);text-transform:none;letter-spacing:0;font:600 17px var(--sans);background:var(--wi)!important;color:var(--wz)!important;}
+    #liveWaiting .waiting-btn.ghost{order:1;background:none!important;color:var(--wi)!important;border-color:var(--wi);}
+    #liveWaiting.counting{justify-content:center!important;align-items:center!important;}
+    #liveWaiting.counting>*:not(.waiting-countdown){display:none!important;}
+    #liveWaiting.counting .waiting-countdown{margin:0;font-size:min(96vw,56vh)!important;line-height:.86!important;}
+
+    /* ride: one trim, bigger targets */
+    .lv-trims .lv-pill{width:52px;height:52px;border-radius:26px;font-size:22px;}
+    .lv-trim>span{display:flex;flex-direction:column;min-width:62px;line-height:1.25;}
+
+    /* Calendar and Fitness, docked as tabs */
+    html:not([data-mode="log"]) #logModal,html:not([data-mode="log"]) #trendsModal{inset:0 0 var(--mtab-h) 0;z-index:40;padding:0;background:var(--bg);backdrop-filter:none;align-items:stretch;}
+    html:not([data-mode="log"]) :is(#logModal,#trendsModal) .live-inner{max-width:none;width:100%;height:100%;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:calc(env(safe-area-inset-top) + 18px) 20px 0;}
+    html:not([data-mode="log"]) :is(#logCloseBtn,#trendsCloseBtn){display:none!important;}
+    #logModal .log-month,#trendsModal .trends-title,.you-pane h1{font:400 40px/1.05 var(--head)!important;text-transform:none!important;letter-spacing:0!important;color:var(--text-strong);margin:0!important;}
+    #logModal .log-head{display:flex;flex-wrap:wrap;gap:6px 4px;border:0;padding:0 0 12px;}
+    #logModal .log-month{order:1;flex:1 1 60%;min-width:0;text-align:left;}
+    #logModal #logPrev{order:2;}#logModal #logNext{order:3;}
+    #logModal .log-head .icon-btn{width:44px;height:44px;font-size:28px;line-height:1;color:var(--text-strong);}
+    #logModal .log-import-btn{order:4;margin:0;}
+    #logModal .cloud-status{order:5;}
+    #logModal .log-spacer{display:none;}
+    #trendsModal .trends-head{border:0;padding:0;}
+    #trendsModal .tr-subtabs{background:var(--bg);padding-top:8px;}
+    #trendsModal .tr-subtab{font-size:15px;font-weight:500;text-transform:none;letter-spacing:0;padding:12px 0;}
+    #trendsModal .trends-scroll{padding-bottom:28px;}
+    #trendsModal .tr-card{background:none;border:0;border-radius:0;padding:0;}
+
+    /* You */
+    .you-pane{position:fixed;inset:0 0 var(--mtab-h) 0;z-index:5;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px 30px;}
+    #appShell[data-tab="you"] .you-pane{display:block;}
+    .you-pane #sideMenu,.you-pane #sideMenu[hidden]{position:static;display:flex;flex-direction:column;gap:30px;width:auto;max-width:none;padding:0;margin:8px 0 0;border:0;background:none;box-shadow:none;}
+    .you-pane .menu-sec{gap:0;}
+    .you-pane #sideMenu .menu-sec-h{font:400 28px/1.1 var(--head);text-transform:none;letter-spacing:0;color:var(--text-strong);margin:0 0 6px;padding:0;}
+    .you-pane .menu-sec-numbers .menu-sec-h{display:none;}
+    .you-pane #sideMenu .menu-rider{flex-direction:column;gap:0;}
+    .you-pane #sideMenu .menu-rider .ftp-chip{display:flex;flex-direction:row;align-items:baseline;gap:6px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;}
+    .you-pane #sideMenu .menu-rider .ftp-chip label{flex:1;font:500 17px var(--sans);text-transform:none;letter-spacing:0;color:var(--text-strong);text-align:left;}
+    .you-pane #sideMenu .menu-rider .ftp-chip .num-display{width:auto;min-width:0;flex:0 0 118px;text-align:right;font:400 52px/1 var(--head);color:var(--text-strong);background:none;border:0;padding:0;height:auto;pointer-events:none;}
+    .you-pane .ftp-chip::after{width:34px;font:500 15px var(--sans);color:var(--text-faint);content:"W";}
+    .you-pane .ftp-chip[data-num="maxhr"]::after{content:"bpm";}.you-pane .ftp-chip[data-num="weight"]::after{content:"kg";}
+    .you-pane .menu-wkg{border:0;background:none;padding:12px 0 0;text-align:left;font-size:15px;}
+    .you-pane .menu-test{height:52px;border-radius:26px;font-size:16px;margin-top:18px;}
+    .you-pane #sideMenu .conn-row{padding:16px 0;border-top:0;border-bottom:1px solid var(--border);}
+    .you-pane #sideMenu .cr-name{font:500 16px var(--sans);color:var(--text-strong);}
+    .you-pane #sideMenu .cr-action{font:500 14px var(--sans);text-transform:none;letter-spacing:0;color:var(--text-dim);}
+    .you-pane #sideMenu .conn-row.on .cr-action{color:var(--text-dim);}
+    .you-pane .menu-about{flex-direction:column;}
+    .you-pane .menu-about::before{content:"Settings";font:400 28px/1.1 var(--head);color:var(--text-strong);margin-bottom:6px;}
+    .you-pane .menu-about .menu-item{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;font:500 16px var(--sans);color:var(--text-strong);}
+    .you-pane .menu-about .menu-item span{font:inherit;}
+  }
+  /* The block calendar and its day dock (the calendar's own phone width). */
+  @media(max-width:720px){
+    #logModal .log-dow{border:0;}
+    #logModal .log-dow span{font-size:12px;text-transform:none;letter-spacing:0;}
+    #logModal .log-row{gap:0;margin:0;}
+    #logModal .log-day,#logModal .log-day.today{min-height:76px;padding:7px 0 5px;gap:0;justify-content:space-between;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;cursor:pointer;}
+    #logModal .log-day.sel{border-color:var(--text-strong);background:none;box-shadow:none;}
+    #logModal .log-date{font:500 14px/1.3 var(--sans);color:var(--text-dim);}
+    #logModal .log-day.out{opacity:.35;}
+    #logModal .log-day.today .log-date{padding:0 8px;border-radius:11px;background:var(--text-strong);color:var(--bg);font-weight:600;}
+    .log-blocks{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:30px;height:42px;}
+    .log-blocks i{display:block;border-radius:5px;background:var(--c);flex:none;}
+    .log-blocks i.plan{background:none;border:2.5px solid var(--c);}
+    #logModal .log-dock{border-top:1px solid var(--border);margin-top:12px;padding:18px 0 28px;gap:6px;background:none;}
+    #logModal .dock-date{padding:0 0 4px;justify-content:space-between;}
+    #logModal .dock-date b{font:400 28px/1.1 var(--head);}
+    #logModal .dock-date span{font-size:14px;text-transform:none;letter-spacing:0;}
+    #logModal .dock-card,#logModal .dock-card.planned{background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:14px 0;gap:14px;}
+    #logModal .dock-thumb{order:2;width:116px;height:42px;}
+    #logModal .dock-cname,#logModal .dock-card.planned .dock-cname{font:400 26px/1.15 var(--head);font-style:normal;color:var(--text-strong);}
+    #logModal :is(.dock-stat,.dock-cstruct,.dock-sub,.dock-ztag){font-size:14px;text-transform:none;letter-spacing:0;color:var(--text-dim);}
+    #logModal .dock-ztag{background:none;padding:0;}
+    #logModal .dock-chev{display:none;}
+    #logModal .dock-plan{background:none;border:0;padding:4px 0 0;text-align:left;}
+    #logModal .dock-plan-lead{font-size:15px;}
+    #logModal .dock-chips{justify-content:flex-start;}
+    #logModal :is(.dock-chip,.dock-target,.dock-addmore){min-height:44px;font-size:14px;border:1.5px solid var(--border);border-radius:22px;background:none;color:var(--text-strong);padding:0 16px;}
+    #logModal .dock-rest{align-items:flex-start;padding:4px 0;text-align:left;}
+    #logModal .dock-rest b{display:none;}
+    #logModal .dock-rest span{font-size:15px;color:var(--text-dim);}
+  }
+  @media(max-width:900px) and (prefers-reduced-motion:reduce){.app-shell>.detail-pane,.app-shell>.detail-pane.open{transition:none;}}
+  /* Upright but not tall (most phones with the browser bars showing): the averages
+     would run into the label below, so the plots keep just the live numbers. */
+  @media(max-height:740px) and (max-aspect-ratio:1/1){
+    .lv-plots .lv-num small{display:none;}
+    .lv-plots .lv-num b{font-size:40px;}
+  }
 
 </style>
 <script>
@@ -3845,6 +3969,7 @@
         </div>
       </div>
       <div class="menu-wkg" id="menuWkg" hidden></div>
+      <button class="menu-test" type="button" data-show-tests>Test your FTP</button>
       </section>
 
       <section class="menu-sec menu-sec-conns">
@@ -3999,6 +4124,7 @@
            modal, which pre-fills itself from any filters already set. Keeps the
            id="resultCount" so boot's loading text still has a home. -->
       <button class="qp-btn" id="resultCount" type="button" aria-label="Quick Pick — choose duration, effort and feel">Quick Pick</button>
+      <button class="tests-btn" type="button" data-show-tests>Fitness tests</button>
       <div class="list-actions">
         <input type="search" id="searchBox" class="search-box" placeholder="Search…" aria-label="Search workouts">
         <button class="icon-btn" id="searchBtn" title="Search" aria-label="Search workouts">
@@ -4013,6 +4139,10 @@
                   fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
           </svg>
         </button>
+        <button class="icon-btn filters-fab" id="filtersFab" type="button" aria-haspopup="dialog" aria-label="More filters">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          <span class="fab-badge" id="filtersFabBadge" hidden></span>
+        </button>
         <div class="sort-wrap">
           <button class="icon-btn" id="sortBtn" title="Sort" aria-label="Sort workouts" aria-haspopup="true">
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
@@ -4024,6 +4154,8 @@
         </div>
       </div>
     </div>
+    <!-- Phone: zones as chips. Sticks to the top while the list scrolls. -->
+    <div class="m-chips" id="mChips" role="group" aria-label="Zone"></div>
     <!-- Mobile host for the relocated filter sliders (stays empty on desktop). -->
     <div class="list-filters" id="listFilters"></div>
     </div>
@@ -4031,12 +4163,6 @@
       <div id="workoutCards"></div>
       <p class="no-results" id="noResults" style="display:none;">Nothing matches those filters. Try widening one.</p>
     </div>
-    <!-- Mobile only: opens the filter sheet from the bottom. -->
-    <button class="filters-fab" id="filtersFab" type="button" aria-haspopup="dialog" aria-label="Filters">
-      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-      <span>Filters</span>
-      <span class="fab-badge" id="filtersFabBadge" hidden></span>
-    </button>
     <!-- Zero-state: until the rider searches or filters, the full list sits
          blurred behind a single call, so the library isn't a wall on open.
          "Browse all" waves it off; Reset brings it back. -->
@@ -4048,94 +4174,40 @@
     </div>
   </main>
 
-  <section class="detail-pane" id="detailPane" aria-live="polite">
-    <!-- On mobile the back-arrow and the Start Workout action share one sticky
-         row (topbar is display:contents on desktop, so nothing changes there). -->
-    <div class="detail-topbar">
-      <button class="detail-back" id="detailBack" type="button">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Workouts</span>
-      </button>
-      <div class="pane-head" id="detailHead"></div>
+  <!-- Phone: the workout page. It slides over the list; the track holds the
+       previous, current and next workouts so it can be swiped. -->
+  <section class="detail-pane" id="detailPane" aria-label="Workout">
+    <div class="wp-nav">
+      <button id="detailBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+      <span>
+        <button id="viewPrev" type="button" aria-label="Previous workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button id="viewNext" type="button" aria-label="Next workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </span>
     </div>
-    <div class="detail-body" id="detailBody"></div>
-    <!-- Mobile-only: floating action pills above the connection bar, so Start
-         is always in the thumb zone and you can flick prev/next through the
-         list without going back to it. Hidden on desktop. -->
-    <div class="view-nav" id="viewNav">
-      <button class="vn-btn vn-side" id="viewPrev" type="button" aria-label="Previous workout">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Prev</span>
-      </button>
-      <button class="vn-btn vn-start" id="viewStart" type="button">&#9654; Start Workout</button>
-      <button class="vn-btn vn-side" id="viewNext" type="button" aria-label="Next workout">
-        <span>Next</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
+    <div class="wp-track" id="detailBody"></div>
+    <div class="wp-go"><button class="wp-start" id="viewStart" type="button">Start</button></div>
   </section>
 
-  <!-- Mobile-only bottom tab bar. Desktop keeps the 3-column layout.
-       (Connection status lives in the Menu's Connections section on mobile,
-       with a red dot on the Menu tab when a ride device isn't paired.) -->
+  <!-- Phone: the You tab. The menu block moves in here (02-filtering). -->
+  <section class="you-pane" id="youPane" aria-label="You"><h1>You</h1><div id="youBody"></div></section>
+
+  <!-- Phone: the tab bar. -->
   <nav class="mtabs" id="mTabs" aria-label="Sections">
-    <button class="mtab" type="button" data-tab="workouts" aria-selected="true">
-      <span class="mtab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
-      <span>Workouts</span>
-    </button>
-    <button class="mtab" type="button" data-tab="view">
-      <span class="mtab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5L8 8h2v5h4V8h2l5 10.5Z" fill="currentColor"/></svg></span>
-      <span>View</span>
-    </button>
-    <button class="mtab" type="button" data-tab="training">
-      <span class="mtab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11M9.3 19V6M14.7 19v-5M20 19V9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
-      <span>Training</span>
-    </button>
-    <button class="mtab" type="button" data-tab="menu">
-      <span class="mtab-ic">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span class="mtab-badge" id="menuTabBadge" title="A device isn't connected" hidden></span>
-      </span>
-      <span>Menu</span>
-    </button>
+    <button class="mtab" type="button" data-tab="workouts"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M4 20v-6h4v6M10 20V8h4v12M16 20v-9h4v9"/></svg><span>Ride</span></button>
+    <button class="mtab" type="button" data-tab="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/></svg><span>Calendar</span></button>
+    <button class="mtab" type="button" data-tab="fitness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l5-6 4 4 8-9"/><circle class="fl" cx="20" cy="5" r="1.6"/></svg><span>Fitness</span></button>
+    <button class="mtab" type="button" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fl" cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 4-6.5 8-6.5s7.4 2.1 8 6.5"/></svg><span>You</span></button>
   </nav>
 </div>
 
-<!-- Mobile-only bottom sheets (animated). Filters holds the relocated sliders;
-     Training is the Calendar/Charts chooser the Training tab pops up. -->
+<!-- Phone: the relocated filter sliders. -->
 <div class="sheet" id="filterSheet" role="dialog" aria-modal="true" aria-label="Filters" hidden>
   <div class="sheet-scrim" data-close></div>
   <div class="sheet-panel">
-    <div class="sheet-head"><h3>Filters</h3><button class="sheet-done" type="button" data-close>Close</button></div>
+    <div class="sheet-head"><h3>More filters</h3><button class="sheet-done" type="button" data-close>Done</button></div>
     <div class="sheet-body" id="filterSheetBody"></div>
   </div>
 </div>
-<div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <div class="sheet-panel">
-    <div class="sheet-head"><h3>Menu</h3><button class="sheet-done" type="button" data-close>Close</button></div>
-    <div class="sheet-body" id="menuSheetBody"></div>
-  </div>
-</div>
-<div class="sheet" id="trainingSheet" role="dialog" aria-modal="true" aria-label="Training" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <div class="sheet-panel">
-    <div class="sheet-head"><h3>Training</h3><button class="sheet-done" type="button" data-close>Close</button></div>
-    <div class="training-hub">
-      <button class="hub-btn" id="hubCalendarBtn" type="button">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="7" y="12.5" width="3" height="3" rx=".7" fill="currentColor"/><rect x="12.5" y="12.5" width="3" height="3" rx=".7" fill="currentColor"/></svg>
-        <span class="hub-text"><span class="hub-title">Calendar</span><span class="hub-sub">Your ride log, month by month</span></span>
-        <svg class="hub-go" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button class="hub-btn" id="hubChartsBtn" type="button">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4v15.5a1 1 0 0 0 1 1h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="hub-text"><span class="hub-title">Fitness</span><span class="hub-sub">Fitness, form and your power curve</span></span>
-        <svg class="hub-go" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-  </div>
-</div>
-
 <!-- Find a workout: a centred modal of big buttons. Pick duration / effort /
      intensity (each optional), see the live match count, and Show workouts
      applies them to the list. Rows are built from the library in JS. -->
@@ -4165,6 +4237,7 @@
         <div class="find-opts find-seg" id="findSpice"></div>
       </div>
     </div>
+    <button class="find-tests" type="button" data-show-tests>Not sure of your FTP? Take a fitness test</button>
     <button class="find-apply" id="findApply" type="button">Show workouts</button>
     <button class="find-browse-all" id="findBrowseAll" type="button">Close &amp; browse all workouts</button>
   </div>
@@ -4246,7 +4319,7 @@
       <ol>
         <li>Wake the trainer and strap, then click the <b>bike</b> and <b>heart</b> tiles and pick them from the list. Click a connected tile to disconnect.</li>
         <li><b>Log in</b> to Strava once and rides can be uploaded straight from the summary.</li>
-        <li>Set your <b>FTP</b> and <b>max HR</b> in the Rider box at the bottom (type, or nudge with ▲▼) — every target scales from FTP.</li>
+        <li>Set your <b>FTP</b> and <b>max HR</b> from the FTP button, or the You tab on a phone (Fitness tests can find your FTP for you) — every target scales from FTP.</li>
         <li>Filter by time, zone, spice or shape; ★ marks favourites.</li>
         <li><b>Start Workout</b>, then pedal — the clock starts after a 3-2-1.</li>
       </ol>
@@ -4254,13 +4327,13 @@
       <ul>
         <li>Stop pedalling and it pauses itself; pedal to resume, or <b>Resume now</b>.</li>
         <li><b>Skip</b> jumps to the next segment. <b>End</b> finishes early.</li>
-        <li>Beeps count 3-2-1 into each segment. Blocks are the plan; yellow is your power, red heart rate, purple cadence.</li>
+        <li>Beeps count 3-2-1 into each segment. The colour drains as each interval runs out, and the blocks along the bottom are the whole workout.</li>
       </ul>
       <h4>After</h4>
       <ul>
         <li><b>Sync to Strava</b> sends the ride with laps matching the intervals; <b>Download .fit</b> if you'd rather upload by hand.</li>
         <li><b>Download Timeline Image</b> gives a 4:3 summary to attach as a photo.</li>
-        <li>Two pies show time in <b>power zones</b> (focus zone pushed out) and <b>heart-rate zones</b> — the HR one needs your max HR in the Rider box.</li>
+        <li>Two pies show time in <b>power zones</b> (focus zone pushed out) and <b>heart-rate zones</b> — the HR one needs your max HR.</li>
         <li>Ramp and 20-min tests offer an FTP estimate with a <b>Set</b> button.</li>
       </ul>
     </div>
@@ -4390,18 +4463,12 @@
             <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
             <div class="lv-num"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
           </div>
-          <!-- ERG holds the plan; these scale it. Effort scales the whole ride,
-               Rest is an extra trim on the recoveries between efforts. -->
+          <!-- ERG holds the plan; this scales the whole ride. -->
           <div class="lv-trims">
             <div class="lv-trim" id="liveIntensity" data-c="effort">
               <button class="lv-pill" id="intMinus" type="button" aria-label="Decrease effort">&#8722;</button>
               <span>Effort <b id="trIntensity" data-f="effort">100%</b></span>
               <button class="lv-pill" id="intPlus" type="button" aria-label="Increase effort">+</button>
-            </div>
-            <div class="lv-trim" id="liveRest" data-c="rest">
-              <button class="lv-pill" id="restMinus" type="button" aria-label="Decrease recovery effort">&#8722;</button>
-              <span>Rest <b id="trRest" data-f="rest">100%</b></span>
-              <button class="lv-pill" id="restPlus" type="button" aria-label="Increase recovery effort">+</button>
             </div>
           </div>
           <div class="lv-ctl">
@@ -4733,9 +4800,6 @@
     mTabs: document.getElementById('mTabs'),
     filterSheet: document.getElementById('filterSheet'),
     filterSheetBody: document.getElementById('filterSheetBody'),
-    trainingSheet: document.getElementById('trainingSheet'),
-    menuSheet: document.getElementById('menuSheet'),
-    menuSheetBody: document.getElementById('menuSheetBody'),
     filtersFab: document.getElementById('filtersFab'),
     filtersFabBadge: document.getElementById('filtersFabBadge'),
     sidebar: document.getElementById('sidebar'),
@@ -4754,14 +4818,12 @@
     listZeroBrowse: document.getElementById('listZeroBrowse'),
     lzCount: document.getElementById('lzCount'),
     detailPane: document.getElementById('detailPane'),
-    detailHead: document.getElementById('detailHead'),
     detailBody: document.getElementById('detailBody'),
     detailBack: document.getElementById('detailBack'),
     viewNav: document.getElementById('viewNav'),
     viewPrev: document.getElementById('viewPrev'),
     viewStart: document.getElementById('viewStart'),
     viewNext: document.getElementById('viewNext'),
-    menuTabBadge: document.getElementById('menuTabBadge'),
     filtersToggle: document.getElementById('filtersToggle'),
     listFilters: document.getElementById('listFilters'),
     connStatus: document.getElementById('connStatus'),
@@ -4813,10 +4875,6 @@
     liveIntensity: document.getElementById('liveIntensity'),
     intMinus: document.getElementById('intMinus'),
     intPlus: document.getElementById('intPlus'),
-    liveRest: document.getElementById('liveRest'),
-    restMinus: document.getElementById('restMinus'),
-    restPlus: document.getElementById('restPlus'),
-    trRest: document.getElementById('trRest'),
     rcLanding: document.getElementById('rcLanding'),
     liveFullscreenBtn: document.getElementById('liveFullscreenBtn'),
     trTotalTime: document.getElementById('trTotalTime'),
@@ -5170,6 +5228,7 @@
       g.title = testsOnly ? 'Not applied while Fitness test is selected' : '';
     });
     if(onFiltersRendered) onFiltersRendered();   // mirror into the desktop top bar
+    renderChips();
   }
 
   // The readout is also the clear control: "Any" while nothing is picked, the
@@ -5425,10 +5484,10 @@
     if(!body || !top) return;
     // With the Today strip up, the whole pane scrolls and the row sticks once
     // the strip has gone by.
-    var pane = els.listPane;
+    var pane = els.listPane, chips = document.getElementById('mChips');
     var sync = function(){
-      var strip = document.getElementById('todayStrip');
-      top.classList.toggle('is-stuck', pane.classList.contains('has-strip') ? pane.scrollTop > strip.offsetHeight + 2 : body.scrollTop > 2);
+      var strip = document.getElementById('todayStrip'), above = strip.offsetHeight + (chips.offsetHeight ? chips.previousElementSibling.offsetHeight : 0);
+      top.classList.toggle('is-stuck', pane.classList.contains('has-strip') ? pane.scrollTop > above + 2 : body.scrollTop > 2);
     };
     body.addEventListener('scroll', sync, {passive:true});
     pane.addEventListener('scroll', sync, {passive:true});
@@ -5668,38 +5727,20 @@
     card.id = 'workout-' + wo.key;
     card.setAttribute('data-card', wo.key);
 
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
     card.innerHTML =
-      // Left: thumbnail centred over its (small) zone tag or TEST marker.
-      '<div class="card-kind">' +
-        '<div class="card-thumb">' + thumbSvg(wo) + '</div>' +
-        (wo.test
-          ? '<span class="test-tag">TEST</span>'
-          : '<span class="zone-tag" style="--zc:' + z.color + '">' + z.label + '</span>') +
-      '</div>' +
-      // Middle: name, then structure (in watts), then a TSS + spice meta row.
       '<div class="wc-body">' +
-        '<h3 class="wc-name">' + wo.name + recPill(wo) + '</h3>' +
-        '<span class="wc-struct">' + shortLabel(wo) + '</span>' +
-        (wo.test ? '' :
-          '<div class="wc-meta">' +
-            '<span class="tss-tag">TSS ' + wo.tss + '</span>' +
-            chillies(wo.spice) +
-          '</div>') +
+        '<h3 class="wc-name">' + wo.name + (isFav(wo.key) ? '<span class="wc-fav" aria-label="Favourite">' + starSvg() + '</span>' : '') + recPill(wo) + '</h3>' +
+        '<span class="wc-struct">' + shortLabel(wo).replace(' — ', ', ').replace(/(\d+)w\b/g, '$1 W') + '</span>' +
       '</div>' +
-      // Right: duration + favourite, aligned to the title row.
       '<div class="wc-side">' +
-        '<span class="card-dur">' + wo.durationMin + ' min</span>' +
-        '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" ' +
-          'title="' + (isFav(wo.key) ? 'Remove from favourites' : 'Add to favourites') + '" ' +
-          'aria-label="Toggle favourite">' + starSvg() + '</button>' +
+        '<div class="card-thumb">' + thumbSvg(wo, 116, 40) + '</div>' +
+        '<span class="card-dur">' + (wo.test ? 'Test \u00b7 ' : '') + wo.durationMin + ' min</span>' +
       '</div>';
 
-    card.addEventListener('click', function(e){
-      selectWorkout(wo.key);
-      // A real tap on a card opens the detail (mobile slide-over); tapping the
-      // star just favourites without pushing the panel over the list.
-      if(!e.target.closest('.star-btn')) openDetailMobile();
-    });
+    card.addEventListener('click', function(){ selectWorkout(wo.key); openDetailMobile(); });
+    card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); this.click(); } });
     return card;
   }
 
@@ -5734,14 +5775,14 @@
   // Factual one-liners describing what each focus zone trains — used as the
   // opened card's lead line when a workout carries no prose of its own.
   var ZONE_BLURB = {
-    recovery:  'Easy recovery spin — keep it genuinely light and let the legs clear.',
-    endurance: 'Aerobic base — steady, conversational riding that builds the engine.',
-    tempo:     'Sustained tempo — aerobic strength held at a hard-but-steady pace.',
-    sweetspot: 'Sweet spot — the most fitness per minute, sitting just under threshold.',
-    threshold: 'Threshold work — hold the effort and lift the ceiling you can sustain.',
-    vo2:       'VO2 max — short, sharp efforts at the ceiling of your aerobic power.',
-    anaerobic: 'Anaerobic — all-out neuromuscular bursts with full recoveries.',
-    test:      'A fitness test to measure your FTP — pace it evenly and push.'
+    recovery:  'Easy recovery spin. Keep it genuinely light and let the legs clear.',
+    endurance: 'Aerobic base. Steady, conversational riding that builds the engine.',
+    tempo:     'Sustained tempo. Aerobic strength held at a hard-but-steady pace.',
+    sweetspot: 'The most fitness per minute. It sits just under threshold.',
+    threshold: 'Threshold work. Hold the effort and lift the ceiling you can sustain.',
+    vo2:       'VO2 max. Short, sharp efforts at the ceiling of your aerobic power.',
+    anaerobic: 'All-out neuromuscular bursts with full recoveries.',
+    test:      'A fitness test to measure your FTP. Pace it evenly and push.'
   };
   function desktopExpandInner(wo){
     var z = ZONES[wo.zone] || ZONES.endurance, pp = planPower(wo);
@@ -5816,125 +5857,299 @@
     }
   }
 
-  // ---- mobile: detail as a slide-over, filters as a collapsible sheet ----
-  // On a phone the three desktop columns can't coexist. The detail rides in
-  // over the list only on an explicit card tap (never on the default/guided
-  // selection, which would re-bury the list on load), and the filter sliders
-  // collapse behind a toggle so the list sits right under the devices.
+  // ---- phone: four tabs and a workout page ----
+  // Ride, Calendar, Fitness and You are real screens above one tab bar.
+  // Calendar and Fitness are the desktop views docked in place, so there is
+  // nothing to close. Tapping a workout slides its own page over everything.
   var mqMobile = window.matchMedia('(max-width:900px)');
-  // On mobile the desktop columns become bottom tabs (Workouts / View / Menu),
-  // one pane at a time via #appShell[data-tab]. Tapping a card jumps to View;
-  // the detail back-arrow (and Esc) returns to Workouts. Training and Filters
-  // are animated bottom sheets that pop up over the tabs instead of being panes.
-  var MOBILE_TABS = {workouts:1, view:1};
-  function markActiveTab(name){
-    if(!els.mTabs) return;
-    Array.prototype.forEach.call(els.mTabs.querySelectorAll('.mtab'), function(b){
-      var on = b.getAttribute('data-tab') === name;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-  }
-  // The pill highlights whatever the rider is looking at: an open Training or
-  // Menu sheet, else the current pane (Workouts / View). A Filters sheet leaves
-  // the underlying pane highlighted.
-  function syncMTabHighlight(){
-    var open = document.querySelector('.sheet.open');
-    var name = open === els.trainingSheet ? 'training'
-             : open === els.menuSheet ? 'menu'
-             : (els.appShell.getAttribute('data-tab') || 'workouts');
-    markActiveTab(name);
-  }
+  var MOBILE_TABS = {workouts:1, calendar:1, fitness:1, you:1};
+  function isShown(m){ return !!m && m.style.display !== 'none'; }
   function setMobileTab(name){
     if(!MOBILE_TABS[name]) name = 'workouts';
     els.appShell.setAttribute('data-tab', name);
-    markActiveTab(name);
+    if(els.mTabs) Array.prototype.forEach.call(els.mTabs.querySelectorAll('.mtab'), function(b){
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if(!mqMobile.matches || LOG_MODE) return;
+    if(name !== 'calendar' && isShown(els.logModal)) closeLog();
+    if(name !== 'fitness' && isShown(els.trendsModal)) closeTrends();
+    if(name === 'calendar' && !isShown(els.logModal)) openLog();
+    if(name === 'fitness' && !isShown(els.trendsModal)) openTrends();
   }
-  function openDetailMobile(){ if(mqMobile.matches) setMobileTab('view'); }
-  function closeDetailMobile(){ if(mqMobile.matches) setMobileTab('workouts'); }
+  if(els.mTabs) els.mTabs.addEventListener('click', function(e){
+    var b = e.target.closest('.mtab'); if(!b) return;
+    var t = b.getAttribute('data-tab');
+    closeSheet(document.querySelector('.sheet.open'));
+    if(t === els.appShell.getAttribute('data-tab')){   // the tab you're on: back to the top
+      var sc = t === 'workouts' ? els.listPane : t === 'you' ? document.getElementById('youPane') : t === 'fitness' ? els.trendsBody : null;
+      if(sc) sc.scrollTo({top:0, behavior:'smooth'});
+      if(t === 'calendar') openLog();                  // and back to this month
+      return;
+    }
+    setMobileTab(t);
+  });
+
+  // ---- the workout page ----
+  // Opening it adds a history step, so the phone's own back gesture or button
+  // returns to the list instead of leaving the app.
+  function detailIsOpen(){ return !!els.detailPane && els.detailPane.classList.contains('open'); }
+  function openDetailMobile(){
+    if(!mqMobile.matches || !selectedKey) return;
+    var was = detailIsOpen();
+    els.detailPane.classList.remove('snap');
+    els.detailPane.classList.add('open');
+    renderDetail();
+    if(!was) try{ history.pushState({wp:1}, ''); }catch(e){}
+  }
+  function hideDetail(instantly){
+    els.detailPane.classList.toggle('snap', !!instantly);
+    els.detailPane.classList.remove('open', 'drag');
+    els.detailPane.style.transform = '';
+  }
+  function closeDetailMobile(){
+    if(!detailIsOpen()) return;
+    hideDetail(false);
+    if(history.state && history.state.wp) history.back();
+  }
+  window.addEventListener('popstate', function(){ if(detailIsOpen()) hideDetail(true); });
   if(els.detailBack) els.detailBack.addEventListener('click', closeDetailMobile);
 
-  // Mobile View-tab action pills: flick prev/next through the visible list
-  // (staying on the detail) and start the current workout. Reuses the same
-  // visibleKeys/selectWorkout path as the desktop arrow keys.
-  function viewNavGo(dir){
-    if(!visibleKeys.length) return;
-    var i = visibleKeys.indexOf(selectedKey);
-    i = i < 0 ? 0 : Math.max(0, Math.min(visibleKeys.length - 1, i + dir));
-    selectWorkout(visibleKeys[i], {scrollIntoView:true});
-  }
+  function neighbour(d){ var i = visibleKeys.indexOf(selectedKey); return i < 0 ? null : (visibleKeys[i + d] || null); }
   function updateViewNav(){
     if(!els.viewPrev) return;
-    var i = visibleKeys.indexOf(selectedKey);
-    els.viewPrev.disabled = i <= 0;
-    els.viewNext.disabled = i < 0 || i >= visibleKeys.length - 1;
-    if(els.viewStart) els.viewStart.disabled = !selectedKey;
+    els.viewPrev.disabled = !neighbour(-1);
+    els.viewNext.disabled = !neighbour(1);
+  }
+
+  // "6 × 6 min" big, "at 233 W" beside it. Structures that don't split that way
+  // are shown whole in the smaller line.
+  function headline(wo){
+    var s = shortLabel(wo).replace(/(\d+)w\b/g, '$1 W'), m;
+    if(wo.test || /[(\u2192]/.test(s)) return ['', s];
+    if((m = s.match(/^(.+?) \u2014 (.+)$/))) return [m[1], m[2]];
+    if((m = s.match(/^([^@]+)@ ?([^@\/]+)(\/.*)?$/))) return [m[1].trim(), 'at ' + m[2].trim()];
+    return [s, ''];
+  }
+  // The workout in the order you ride it: warm up, each set, cool down.
+  function rideOrder(wo){
+    var out = [];
+    wo.blocks.forEach(function(b){
+      var rep = b.kind === 'repeat', x = rep ? b.work : b, last = out[out.length - 1];
+      var mins = rep ? b.reps * b.work.min + (b.rest ? (b.reps - (b.trailingRest ? 0 : 1)) * b.rest.min : 0) : b.min;
+      var easy = b.prep || x.prep || (!rep && b.pct !== null && b.pct < 70 && b.zone !== wo.zone);
+      if(easy){ if(last && last.easy) last.min += mins; else out.push({easy:true, min:mins}); return; }
+      if(/^Step \d/.test(x.label || '')){   // the ramp test's ladder reads as one line
+        if(last && last.steps && last.each === x.min){ last.steps++; last.to = x.pct; return; }
+        out.push({steps:1, each:x.min, from:x.pct, to:x.pct, zone:x.zone}); return;
+      }
+      out.push({n:rep ? b.reps : 1, min:x.min, from:x.pct, to:isRamp(x) ? x.pctEnd : x.pct, zone:x.zone, rest:rep && b.rest ? b.rest.min : 0, restPct:rep && b.rest ? b.rest.pct : 0});
+    });
+    function power(s){
+      if(s.from === null || s.from === undefined) return 'All out';
+      var a = hasFtp() ? watts(s.from) : s.from, b = hasFtp() ? watts(s.to) : s.to, u = hasFtp() ? ' W' : '%';
+      return a === b ? a + u : a + ' to ' + b + u;
+    }
+    return '<ul class="wp-list">' + out.map(function(s, i){
+      if(s.easy) return '<li style="--z:var(--c-recovery)"><i></i><span>' + (i === 0 ? 'Warm up' : i === out.length - 1 ? 'Cool down' : 'Easy') + '</span><span>' + fmtMin(s.min) + '</span></li>';
+      var what = s.steps ? s.steps + ' \u00d7 ' + fmtMin(s.each) : (s.n > 1 ? s.n + ' \u00d7 ' : '') + fmtMin(s.min);
+      return '<li class="set" style="--z:' + ZONES[s.zone].color + '"><i></i><span><b>' + what + '</b>' +
+        (s.rest ? '<em>' + (s.restPct >= 70 ? 'then ' + fmtMin(s.rest) + ' at ' + power({from:s.restPct, to:s.restPct}) : fmtMin(s.rest) + ' easy between') + '</em>' : s.steps ? '<em>Go until you can\u2019t hold it</em>' : '') + '</span><b>' + power(s) + '</b></li>';
+    }).join('') + '</ul>';
+  }
+  function workoutPage(key, cls){
+    var wo = key ? byKey(key) : null;
+    if(!wo) return '';
+    var h = headline(wo), pp = planPower(wo);
+    function fact(label, v, unit){ return '<div><span>' + label + '</span><b>' + v + (unit ? '<small>' + unit + '</small>' : '') + '</b></div>'; }
+    var say = wo.test ? (wo.test === 'ramp' ? 'Your FTP is 75% of your best minute.' : 'Your FTP is 95% of your 20-minute average.')
+      : wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
+    return '<div class="wp ' + cls + '" style="--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')"' + (cls === 'cu' ? '' : ' aria-hidden="true" inert') + '>' +
+      '<div class="wp-band"><h1>' + wo.name + '</h1><p>' + (h[0] ? '<b>' + h[0] + '</b>' : '') + (h[1] ? '<span>' + h[1] + '</span>' : '') + '</p>' +
+        '<button class="star-btn' + (isFav(key) ? ' on' : '') + '" data-star="' + key + '" aria-label="Favourite">' + starSvg() + '</button></div>' +
+      '<div class="wp-graph">' + renderTimeline(wo, 170) + '</div>' +
+      '<div class="wp-facts">' + fact('Duration', wo.durationMin, 'min') +
+        (wo.test ? '' : fact('Training stress', wo.tss) + fact('Average power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '')) + '</div>' +
+      rideOrder(wo) +
+      (say ? '<p class="wp-say">' + say + '</p>' : '') + (wo.test ? '' : '<p class="wp-spice"><span>Spice</span>' + chillies(wo.spice) + '</p>') +
+    '</div>';
+  }
+  function renderDetail(){
+    segFocusRi = false;
+    updateViewNav();
+    if(!detailIsOpen()) return;   // built when it's opened, not on every filter change
+    var wo = selectedKey ? byKey(selectedKey) : null;
+    if(!wo){ hideDetail(true); return; }
+    els.detailPane.setAttribute('style', '--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')');
+    els.detailBody.innerHTML = workoutPage(neighbour(-1), 'pv') + workoutPage(selectedKey, 'cu') + workoutPage(neighbour(1), 'nx');
+    placePages(0, false);
+    wireWorkoutButtons(els.detailBody);
+  }
+  function placePages(dx, animate){
+    [['pv', -100], ['cu', 0], ['nx', 100]].forEach(function(p){
+      var n = els.detailBody.querySelector('.wp.' + p[0]); if(!n) return;
+      n.style.transition = animate ? 'transform .26s cubic-bezier(.3,.8,.3,1)' : 'none';
+      n.style.transform = 'translateX(calc(' + p[1] + '% + ' + dx + 'px))';
+    });
+  }
+  var pageTurning = false;
+  function viewNavGo(d){
+    var to = neighbour(d);
+    if(pageTurning) return;
+    if(!to){ placePages(0, true); return; }
+    pageTurning = true;
+    placePages(-d * els.detailBody.clientWidth, true);
+    setTimeout(function(){
+      pageTurning = false;
+      selectWorkout(to, {scrollIntoView:true});   // the list behind keeps up, so Back lands in the right place
+    }, 265);
   }
   if(els.viewPrev) els.viewPrev.addEventListener('click', function(){ viewNavGo(-1); });
   if(els.viewNext) els.viewNext.addEventListener('click', function(){ viewNavGo(1); });
+
+  // Sideways turns the page; from the left edge it goes back. Up and down stays
+  // with the browser (touch-action: pan-y), so scrolling is never hijacked.
+  (function(){
+    var track = els.detailBody, d = null;
+    if(!track) return;
+    track.addEventListener('pointerdown', function(e){
+      if(pageTurning || !e.isPrimary || (e.pointerType === 'mouse' && e.button) || e.target.closest('button')) return;
+      d = {x:e.clientX, y:e.clientY, dx:0, edge:e.clientX < 26, on:false};
+    });
+    track.addEventListener('pointermove', function(e){
+      if(!d || !e.isPrimary) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if(!d.on){
+        if(Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx)){ d = null; return; }
+        if(Math.abs(dx) < 9) return;
+        d.on = true;
+        try{ track.setPointerCapture(e.pointerId); }catch(x){}
+      }
+      d.dx = dx;
+      if(d.edge){ els.detailPane.classList.add('drag'); els.detailPane.style.transform = 'translateX(' + Math.max(0, dx) + 'px)'; }
+      else placePages((dx > 0 && !neighbour(-1)) || (dx < 0 && !neighbour(1)) ? dx * 0.25 : dx, false);
+    });
+    // Once it's our swipe, say so: otherwise Chrome also reads it as a scroll
+    // fling and swallows the next tap.
+    track.addEventListener('touchmove', function(e){ if(d && d.on && e.cancelable) e.preventDefault(); }, {passive:false});
+    function end(){
+      if(!d) return;
+      var g = d; d = null;
+      if(!g.on) return;
+      if(g.edge){
+        els.detailPane.classList.remove('drag');
+        void els.detailPane.offsetWidth;
+        els.detailPane.style.transform = '';
+        if(g.dx > 90) closeDetailMobile();
+      } else if(Math.abs(g.dx) > 70) viewNavGo(g.dx < 0 ? 1 : -1);
+      else placePages(0, true);
+    }
+    track.addEventListener('pointerup', end);
+    // The browser took the gesture over: put things back, don't turn the page.
+    track.addEventListener('pointercancel', function(){ if(d) d.dx = 0; end(); });
+  })();
+
+  // Start: the colour band grows until it is the start screen.
   if(els.viewStart) els.viewStart.addEventListener('click', function(){
-    if(selectedKey && typeof startWorkout === 'function') startWorkout(selectedKey);
+    if(!selectedKey) return;
+    var band = els.detailBody.querySelector('.wp.cu .wp-band');
+    var from = band ? Math.max(0, band.getBoundingClientRect().bottom) : 0;
+    startWorkout(selectedKey);
+    if(els.livePlayer.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      els.livePlayer.animate([{clipPath:'inset(0 0 ' + Math.max(0, window.innerHeight - from) + 'px 0)'}, {clipPath:'inset(0 0 0 0)'}],
+        {duration:420, easing:'cubic-bezier(.4,0,.1,1)'});
+    }
   });
 
-  // ---- bottom sheets (Filters, Training) ----
-  function openSheet(sheet){ if(!sheet) return; sheet.hidden = false; void sheet.offsetHeight; sheet.classList.add('open'); syncMTabHighlight(); }
+  // ---- fitness tests, one tap from anywhere ----
+  function showTests(){
+    if(LOG_MODE){ location.href = APP_URL + '#browse=test,,'; return; }
+    var on = filters.zone === 'test';
+    filters.duration = filters.spice = filters.shape = null;
+    filters.search = ''; filters.starredOnly = false; filters.zone = 'test';
+    if(els.searchBox) els.searchBox.value = '';
+    closeFindModal();
+    if(mqMobile.matches){ hideDetail(true); setMobileTab('workouts'); }
+    else {
+      if(els.sideMenu) els.sideMenu.hidden = true;
+      if(logDeskView) logDeskView('workouts');
+    }
+    renderFilters(); renderWorkoutCards();
+    if(typeof updateStarFilterUI === 'function') updateStarFilterUI();
+    if(!on) scrollToList();
+  }
+  // Bring the first result up under the sticky row when a filter changes from
+  // further down (or from another tab).
+  function scrollToList(){
+    var strip = document.getElementById('todayStrip'), pane = els.listPane;
+    if(!strip || strip.hidden || !pane.classList.contains('has-strip')) return;
+    var bar = document.getElementById(mqMobile.matches ? 'mChips' : 'listTop');
+    var y = pane.scrollTop + bar.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    if(bar.classList.contains('m-chips')) y = strip.offsetHeight + pane.querySelector('.pane-head').offsetHeight;
+    pane.scrollTop = Math.round(y);
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-show-tests]'); if(!b) return;
+    if(b.classList.contains('on')){ filters.zone = null; renderFilters(); renderWorkoutCards(); return; }   // the desktop button toggles
+    showTests();
+  });
+
+  // Zones as a row of chips that sticks while the list scrolls (phone).
+  function renderChips(){
+    [].forEach.call(document.querySelectorAll('.tests-btn'), function(b){ b.classList.toggle('on', filters.zone === 'test'); });
+    var host = document.getElementById('mChips');
+    if(!host || !filterOpts) return;
+    if(!host.firstChild){
+      var zs = filterOpts.zones.filter(function(z){ return z !== 'test'; });
+      host.innerHTML = '<button type="button" data-z="">All</button>' +
+        (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests</button>' : '') +
+        zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + '</button>'; }).join('');
+      host.addEventListener('click', function(e){
+        var b = e.target.closest('[data-z]'); if(!b) return;
+        var stuck = els.listPane.scrollTop > host.offsetTop + 2 || document.getElementById('listTop').classList.contains('is-stuck');
+        filters.zone = b.getAttribute('data-z') || null;
+        renderFilters(); renderWorkoutCards();
+        if(stuck) scrollToList();
+      });
+    }
+    [].forEach.call(host.children, function(b){
+      var on = (b.getAttribute('data-z') || null) === filters.zone;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if(on && host.scrollWidth > host.clientWidth) host.scrollTo({left:b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2, behavior:'smooth'});
+    });
+  }
+
+  // ---- the More filters sheet ----
+  function openSheet(sheet){ if(!sheet) return; sheet.hidden = false; void sheet.offsetHeight; sheet.classList.add('open'); }
   function closeSheet(sheet){
     if(!sheet || !sheet.classList.contains('open')) return;
     sheet.classList.remove('open');
     var done = function(){ sheet.hidden = true; sheet.removeEventListener('transitionend', done); clearTimeout(t); };
     var t = setTimeout(done, 360);
     sheet.addEventListener('transitionend', done);
-    syncMTabHighlight();   // highlight reverts to the underlying pane as it closes
   }
-  [els.filterSheet, els.trainingSheet, els.menuSheet].forEach(function(sheet){
-    if(sheet) sheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(sheet); });
-  });
-
-  // Training and Menu are sheet-launchers, not panes. The tab bar stays live
-  // while a sheet is open: tapping another tab closes it and switches (or opens
-  // that tab's sheet); tapping the same sheet-tab again closes it (toggle).
-  var TAB_SHEETS = {training: els.trainingSheet, menu: els.menuSheet};
-  if(els.mTabs) els.mTabs.addEventListener('click', function(e){
-    var b = e.target.closest('.mtab'); if(!b) return;
-    var t = b.getAttribute('data-tab');
-    var open = document.querySelector('.sheet.open');
-    var target = TAB_SHEETS[t] || null;
-    if(open) closeSheet(open);
-    if(target){ if(target !== open) openSheet(target); return; }
-    setMobileTab(t);
-  });
+  if(els.filterSheet) els.filterSheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(els.filterSheet); });
   if(els.filtersFab) els.filtersFab.addEventListener('click', function(){ openSheet(els.filterSheet); });
 
-  // The header connection indicator is a shortcut into the Menu: the menu sheet
-  // on mobile, the hamburger dropdown (via its button) on desktop.
   if(els.connStatus) els.connStatus.addEventListener('click', function(e){
     e.stopPropagation();
-    if(mqMobile.matches){
-      var open = document.querySelector('.sheet.open');
-      if(open) closeSheet(open);
-      if(!open || open !== els.menuSheet) openSheet(els.menuSheet);
-    } else if(els.menuBtn){
-      els.menuBtn.click();
-    }
+    if(mqMobile.matches) setMobileTab('you');
+    else if(els.menuBtn) els.menuBtn.click();
   });
-
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     var open = document.querySelector('.sheet.open');
     if(open){ closeSheet(open); return; }
-    if(mqMobile.matches && els.appShell.getAttribute('data-tab') === 'view') setMobileTab('workouts');
+    if(mqMobile.matches && !isShown(els.livePlayer)) closeDetailMobile();
   });
 
-  // Training sheet buttons open the existing Calendar / Charts modals.
-  var hubCal = document.getElementById('hubCalendarBtn'), hubCharts = document.getElementById('hubChartsBtn');
-  if(hubCal && els.logBtn) hubCal.addEventListener('click', function(){ closeSheet(els.trainingSheet); els.logBtn.click(); });
-  if(hubCharts && els.trendsBtn) hubCharts.addEventListener('click', function(){ closeSheet(els.trainingSheet); els.trendsBtn.click(); });
-
-  // The Filters button shows a badge with how many sliders are off "Any".
+  // The Filters button carries a count of what's narrowed besides the zone,
+  // which the chips already show.
   function activeFilterCount(){
     var n = 0;
     if(filters.duration !== null) n++;
-    if(filters.zone !== null) n++;
     if(filters.shape !== null) n++;
     if(filters.spice !== null) n++;
     return n;
@@ -5944,9 +6159,8 @@
     var n = activeFilterCount();
     els.filtersFabBadge.hidden = n === 0;
     els.filtersFabBadge.textContent = n ? String(n) : '';
-    if(els.filtersFab) els.filtersFab.classList.toggle('active', n > 0);
   }
-  setMobileTab(els.appShell.getAttribute('data-tab') || 'workouts');
+  setMobileTab('workouts');
 
   // The filter controls live in the sidebar on desktop; on mobile they relocate
   // into the Filters bottom sheet. appendChild moves the built sliders (with
@@ -5963,33 +6177,24 @@
   }
   syncFilterLocation();
 
-  // Same relocation for the Menu: the whole #sideMenu block (Your numbers /
-  // Devices / About) moves into the Menu sheet on mobile, and back to its
-  // sidebar home on desktop.
+  // The menu block (numbers, connections, settings) is the You tab on a phone
+  // and a dropdown on <body> on desktop.
   var sideMenuEl = els.sideMenu;
-  var sideMenuHome = sideMenuEl ? {p: sideMenuEl.parentNode, n: sideMenuEl.nextElementSibling} : null;
   function syncMenuLocation(){
-    if(!els.menuSheetBody || !sideMenuEl) return;
-    if(mqMobile.matches){
-      if(sideMenuEl.parentNode !== els.menuSheetBody) els.menuSheetBody.appendChild(sideMenuEl);
-    } else {
-      // Desktop: the sidebar is retired on the Workouts page, so the menu
-      // dropdown lives on <body> (it's position:fixed anyway) rather than inside
-      // the hidden sidebar, which would hide it too.
-      if(sideMenuEl.parentNode !== document.body) document.body.appendChild(sideMenuEl);
-    }
+    var host = mqMobile.matches ? document.getElementById('youBody') : document.body;
+    if(sideMenuEl && host && sideMenuEl.parentNode !== host) host.appendChild(sideMenuEl);
   }
-  void sideMenuHome;   // retained for reference; desktop home is now <body>
   syncMenuLocation();
-
-  // The connection indicator lives in the sidebar head on desktop/tablet only;
-  // on mobile the sidebar is hidden, so it simply doesn't show — mobile reads
-  // device state from the Menu's Connections section + the Menu-tab red dot.
 
   // Returning to a wide viewport puts the filters back in the sidebar and drops
   // any open sheet, so desktop is clean.
   var mqHandler = function(e){
-    if(!e.matches){ closeDetailMobile(); var s = document.querySelector('.sheet.open'); if(s) closeSheet(s); }
+    if(!LOG_MODE){
+      hideDetail(true);
+      closeSheet(document.querySelector('.sheet.open'));
+      if(!e.matches){ if(isShown(els.logModal)) closeLog(); if(isShown(els.trendsModal)) closeTrends(); }
+      setMobileTab('workouts');
+    }
     syncFilterLocation();
     syncMenuLocation();
     // The card list and the index are different markup, so rebuild for the
@@ -6100,52 +6305,6 @@
     });
   });
 
-  function renderDetail(){
-    segFocusRi = false;   // the DOM below is about to be replaced
-    var wo = selectedKey ? byKey(selectedKey) : null;
-    updateViewNav();      // keep the mobile prev/next/start pills in sync
-    if(!wo){
-      els.detailHead.innerHTML = '<span class="pane-label">Workout</span>';
-      els.detailBody.innerHTML = '<p class="detail-empty">Pick a workout from the list.</p>';
-      return;
-    }
-    var z = ZONES[wo.zone] || ZONES.endurance;
-
-    // Header is the action bar, left-aligned with the body's content edge;
-    // the title itself leads the body.
-    els.detailHead.innerHTML =
-      '<button class="action-btn start-btn" data-live="' + wo.key + '">\u25b6 Start Workout</button>';
-
-    var pp = planPower(wo);
-    els.detailBody.innerHTML =
-      '<div class="detail-title">' +
-        '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" ' +
-          'aria-label="Toggle favourite">' + starSvg() + '</button>' +
-        '<h1>' + wo.name + '</h1>' + recPill(wo) +
-      '</div>' +
-      '<div class="detail-line">' +
-        '<span class="structure-chip' + (wo.test ? ' is-test' : '') + '" style="--seg:' + z.color + '">' + shortLabel(wo) + '</span>' +
-        (wo.test ? '' : chillies(wo.spice)) +
-      '</div>' +
-      // The pill says *that*; this says *why*, in the curator's words.
-      (showRec && typeof wo.recommended === 'string' ? '<p class="rec-why">' + wo.recommended + '</p>' : '') +
-      (wo.test
-        ? '<div class="plan-stats">' + planStat('Duration', wo.durationMin, 'min') + '</div>' +
-          '<p class="plan-note">' + (wo.test === 'ramp' ? 'FTP = 75% of your best 1-minute power.' : 'FTP = 95% of your 20-minute average.') + '</p>'
-        : '<div class="plan-stats">' +
-            planStat('Duration', wo.durationMin, 'min') +
-            planStat('Time in zone', wo.workMin, 'min') +
-            planStat('TSS', wo.tss) +
-            planStat('Est. avg power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '') +
-            planStat('Normalised', pp.np !== null ? pp.np : '\u2014', pp.np !== null ? 'W' : '') +
-          '</div>') +
-      (wo.purpose ? '<p class="purpose">' + wo.purpose + '</p>' : '') +
-      '<div class="detail-graph">' + renderTimeline(wo, 230) + '</div>' +
-      renderIntervalTable(wo);
-
-    wireWorkoutButtons(els.detailHead);
-    wireWorkoutButtons(els.detailBody);
-  }
 
   // Star / start / export behave the same wherever they appear.
   function wireWorkoutButtons(root){
@@ -6251,21 +6410,14 @@
     wireWorkoutButtons(els.workoutCards);
     updateListZero();   // blur-and-prompt when nothing's been searched yet
 
-    // In the fresh zero-state (nothing searched yet) the list is blurred behind
-    // the Quick Pick prompt, so nothing is opened. Once the rider engages (Quick
-    // Pick or browse all): on mobile the detail pane falls back to the first
-    // result; on desktop the index keeps whatever row was open but never auto-
-    // opens one (the index reads as a table of contents, all closed).
-    if(list.length && isZeroQuery() && !browseAll){
-      selectedKey = null;
-      if(desktop) openDesktopExpand(null); else renderDetail();
-    } else if(list.length){
+    // The index keeps whatever row was open but never opens one by itself. On a
+    // phone nothing is selected until it's tapped.
+    if(list.length){
       if(desktop){
         if(visibleKeys.indexOf(selectedKey) >= 0) openDesktopExpand(selectedKey);
         else { selectedKey = null; openDesktopExpand(null); }
-      } else if(visibleKeys.indexOf(selectedKey) < 0){
-        selectWorkout(list[0].key);
       } else {
+        if(visibleKeys.indexOf(selectedKey) < 0 && !detailIsOpen()) selectedKey = null;
         renderDetail();
       }
     } else {
@@ -7119,7 +7271,6 @@
     }
     // Mobile: the Menu tab wears a red dot when a ride device (trainer or HR)
     // isn't paired, so "not connected" is loud without a status bar.
-    if(els.menuTabBadge) els.menuTabBadge.hidden = trainerState.connected && hrState.connected;
     refreshWaitingOverlay();
   }
 
@@ -7512,19 +7663,13 @@
     // Actual segment boundaries as ridden, in elapsed seconds. Recorded live
     // rather than derived from the plan, because skipping a segment moves them.
     laps:[], lapStartSec:0,
-    // Rider-adjustable workout intensity, 1.0 = as written. Two independent
-    // trims: workFactor scales the whole ride (Overall), restFactor is an
-    // extra multiplier applied only to the recovery legs between work sets, so
-    // you can lift the recoveries without touching the efforts. Targets only —
-    // recorded power is untouched, so TSS/.fit stay true to what was ridden.
-    workFactor:1, restFactor:1, hasRest:false,
+    // Rider-adjustable workout intensity, 1.0 = as written. Targets only:
+    // recorded power is untouched, so TSS and .fit stay true to what was ridden.
+    workFactor:1, 
     lastErgWatts:null
   };
 
   var INTENSITY_MIN = 50, INTENSITY_MAX = 150;
-  // Rest trim is deliberately wide — a recovery can be lifted past the efforts
-  // if that's what the rider wants — with just a sane floor, not a tight cap.
-  var REST_MIN = 50, REST_MAX = 250;
 
   // The FTP and max HR a ride is judged against are the ones it was ridden
   // at, snapshotted onto liveState at the start and restored with a saved
@@ -7623,7 +7768,7 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  // Tag the recovery legs for the Rest trim. Rule: any leg sitting between the
+  // Tag the recovery legs. Rule: any leg sitting between the
   // first and last work leg that isn't itself a work leg is a recovery — even
   // a steady or endurance block dropped between intervals counts, whatever its
   // own zone. Warm-up (before the first work leg) and cool-down (after the
@@ -7639,12 +7784,13 @@
   function startWorkout(key){
     var wo = byKey(key);
     if(!wo) return;
+    els.liveWaiting.style.setProperty('--wz', 'var(--c-' + wo.zone + ')');   // the phone's start screen wears the workout's colour
+    els.liveWaiting.style.setProperty('--wi', 'var(--on-' + wo.zone + ')');
     var flat = expandBlocks(wo.blocks).map(function(s){
       // Rounded: a 20 s leg is stored as 1/3 min and 1/3 * 60 isn't exact.
       return {type:s.type, min:s.min, pct:s.pct, pctEnd:s.pctEnd, label:s.label, seconds:Math.round(s.min * 60), prep:s.prep, work:s.work, rep:s.rep, reps:s.reps, cue:s.cue};
     });
     tagRestLegs(flat);
-    liveState.hasRest = flat.some(function(s){ return s.rest; });
     liveState.workout = wo;
     liveState.flat = flat;
     liveState.idx = 0;
@@ -7669,7 +7815,6 @@
     liveState.laps = [];
     liveState.lapStartSec = 0;
     liveState.workFactor = 1;
-    liveState.restFactor = 1;
     liveState.rampBelow = 0;
     liveState.rampFailedAtStep = null;
     liveState.idleSec = 0;
@@ -7718,7 +7863,7 @@
     liveState.armReason = reason;
     els.liveWaiting.style.display = 'flex';
     els.liveWaiting.style.opacity = '';            // belt and braces after a dissolve
-    els.liveWaiting.classList.remove('dissolving');
+    els.liveWaiting.classList.remove('dissolving', 'counting');
     els.waitingReadouts.style.visibility = '';
     els.waitingIcon.style.display = '';
     els.waitingIcon.classList.add('pulsing');
@@ -7868,6 +8013,7 @@
 
     var step = liveState.flat[liveState.idx] || liveState.flat[0];
     els.waitingIcon.style.display = 'none';
+    els.liveWaiting.classList.add('counting');
     // The readouts stay through the countdown: they're the rider's own live
     // numbers, and they're what flies into the player when it starts.
     els.waitingDevices.style.display = 'none';
@@ -8021,13 +8167,8 @@
     return (step.seconds - liveState.remaining) / step.seconds;
   }
 
-  // The intensity multiplier for a given leg: Overall everywhere, times the
-  // Rest trim on the recovery legs only.
-  function factorFor(step){
-    var f = liveState.workFactor;
-    if(step && step.rest) f *= liveState.restFactor;
-    return f;
-  }
+  // The intensity multiplier: one trim for the whole ride.
+  function factorFor(){ return liveState.workFactor; }
 
   // The training zone a %FTP target falls in — bands follow the app's own zone
   // palette (sweet spot included), not the Coggan power pies. Monotonic so a
@@ -8043,7 +8184,7 @@
     return 'anaerobic';
   }
   // Which zone colour a live block should use. Keeps the planned colour at 100%,
-  // but when the Overall/Rest trims push the leg into a different zone it recolours
+  // but when the Effort trim pushes the leg into a different zone it recolours
   // to match — a rest lifted from recovery into endurance turns blue, a sweet-spot
   // block pushed past threshold turns red, and so on.
   function blockZone(step, sf){
@@ -8103,22 +8244,7 @@
     liveState.workFactor = next / 100;
     applyCurrentTarget();
     renderLivePlayer();
-    flashBlockWatts('all');
-  }
-
-  // Rest trim — an extra multiplier on the recovery legs only. If the current
-  // leg is a recovery the ERG target moves right away; otherwise it lands on
-  // the next recovery.
-  function adjustRest(deltaPct){
-    if(!liveState.active || liveState.phase !== 'running') return;
-    if(intensityLocked()) return;
-    var next = Math.round(liveState.restFactor * 100) + deltaPct;
-    next = Math.max(REST_MIN, Math.min(REST_MAX, next));
-    if(next === Math.round(liveState.restFactor * 100)) return;
-    liveState.restFactor = next / 100;
-    applyCurrentTarget();
-    renderLivePlayer();
-    flashBlockWatts('rest');
+    flashBlockWatts();
   }
 
   document.addEventListener('keydown', function(e){
@@ -8132,8 +8258,6 @@
   // Overall control).
   if(els.intMinus) els.intMinus.addEventListener('click', function(){ adjustOverall(-1); });
   if(els.intPlus) els.intPlus.addEventListener('click', function(){ adjustOverall(1); });
-  if(els.restMinus) els.restMinus.addEventListener('click', function(){ adjustRest(-1); });
-  if(els.restPlus) els.restPlus.addEventListener('click', function(){ adjustRest(1); });
 
   // Full-screen toggle for the ride screen (the player element itself, so the
   // chart + readouts fill the display). Falls back silently if unsupported.
@@ -8441,9 +8565,6 @@
 
     lvPut('effort', intLocked ? 'locked' : Math.round(liveState.workFactor * 100) + '%');
     lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked || step.pct === null); });
-    // Rest only shows when the workout has recoveries to trim.
-    lvPut('rest', intLocked ? 'locked' : Math.round(liveState.restFactor * 100) + '%');
-    lvEach(LV.c.rest, function(n){ n.style.display = liveState.hasRest ? '' : 'none'; n.classList.toggle('locked', intLocked); });
 
     var cue = step.pct === null ? '' : (step.cue || '');
     if(cue !== liveState.shownCue){
@@ -8529,10 +8650,9 @@
     var W = LV.blocks.clientWidth, H = LV.blocks.clientHeight;
     if(!W || !H) return;
     var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
-    var restOnly = liveState.wattsFlashScope === 'rest';
     var svg = blockSvg(liveState.flat.map(function(s, i){
       var sf = factorFor(s), z = blockZone(s, sf), text = '';
-      if(flash) text = s.pct !== null && (!restOnly || s.rest) ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
+      if(flash) text = s.pct !== null ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
       else if(!s.prep && !s.rest && !small && (s.work || s.type === liveState.workout.zone)) text = fmtMin(s.seconds / 60);
       return {len:s.seconds, a:s.pct === null ? null : s.pct * sf, b:s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf,
         zone:ZONES[z] ? z : 'recovery', text:text, i:i};
@@ -8676,8 +8796,7 @@
 
   // Blocks show their new watts for a beat after the last trim, then go back.
   var wattsFlashTimer = null;
-  function flashBlockWatts(scope){
-    liveState.wattsFlashScope = scope || 'all';   // 'rest' labels only the recovery legs
+  function flashBlockWatts(){
     liveState.wattsFlashUntil = Date.now() + 1600;
     if(wattsFlashTimer) clearTimeout(wattsFlashTimer);
     drawLiveBlocks();
@@ -9026,8 +9145,6 @@
     liveState.savedId = s.savedId || null;   // already in the log; don't save it twice
     liveState.stravaActivityId = null;
     liveState.workFactor = 1;
-    liveState.restFactor = 1;
-    liveState.hasRest = false;
     liveState.elapsedTotal = liveState.totalSeconds;
     liveState.active = false;
     showSummary();
@@ -10091,8 +10208,6 @@
       liveState.zone = r.zone || (wo && wo.zone) || null;   // share-image accent fallback when the workout's gone
       liveState.stravaActivityId = r.stravaActivityId || null;
       liveState.workFactor = 1;
-      liveState.restFactor = 1;
-      liveState.hasRest = false;
       liveState.elapsedTotal = liveState.totalSeconds;
       liveState.active = false;
       els.logModal.style.display = 'none';
@@ -10391,13 +10506,18 @@
   function defaultDockDay(y, m, todayKey){
     return todayKey.slice(0, 7) === monthKey(y, m) ? todayKey : monthKey(y, m) + '-01';
   }
-  function dotsFor(list){
+  // A day as blocks: colour is the zone (or the kind of activity when there's
+  // no zone), height is the load, outlined means planned.
+  function dayBlocks(list){
     if(!list.length) return '';
-    var max = 3, out = list.slice(0, max).map(function(r){
-      return '<span class="log-dot' + (r.planned ? ' ring' : '') + '" style="--c:' + entryColor(r) + '"></span>';
+    var items = list.slice(0, 3).map(function(r){
+      var load = r.planned ? 45 : effLoad(r);
+      return {c:r.type === 'indoor' && r.zone && ZONES[r.zone] ? ZONES[r.zone].color : entryColor(r), h:9 + Math.min(1, load / 120) * 31, plan:r.planned};
+    });
+    var room = 40 - (items.length - 1) * 2, total = items.reduce(function(s, x){ return s + x.h; }, 0), k = Math.min(1, room / total);
+    return items.map(function(x){
+      return '<i' + (x.plan ? ' class="plan"' : '') + ' style="--c:' + x.c + ';height:' + Math.max(6, x.h * k).toFixed(1) + 'px"></i>';
     }).join('');
-    if(list.length > max) out += '<span class="log-dot-more">+' + (list.length - max) + '</span>';
-    return out;
   }
 
   function renderLog(){
@@ -10429,8 +10549,8 @@
           var sel = mobile && k === dockDay;
           cells += '<div class="log-day' + (out ? ' out' : '') + (i >= 5 ? ' weekend' : '') + (k === todayKey ? ' today' : '') + (sel ? ' sel' : '') + '" data-day="' + k + '">' +
             '<span class="log-date">' + d.getDate() + '</span>' +
-            // Mobile: just colour dots — the day's detail lives in the dock below.
-            (mobile ? '<span class="log-dots">' + dotsFor(list) + '</span>' :
+            // Phone: a block a day. The day's detail lives in the dock below.
+            (mobile ? '<span class="log-blocks">' + dayBlocks(list) + '</span>' :
             list.map(function(r){
               var det = entryDetail(r);
               // An activity feeds Fitness/Fatigue/Form only through TSS, or failing
@@ -10475,7 +10595,7 @@
     return typeSpec(r.type).label;
   }
   function dockThumb(r){
-    if(r.type === 'indoor' && r.key && typeof byKey === 'function'){ var wo = byKey(r.key); if(wo && typeof thumbSvg === 'function') return thumbSvg(wo, 62, 42); }
+    if(r.type === 'indoor' && r.key && typeof byKey === 'function'){ var wo = byKey(r.key); if(wo && typeof thumbSvg === 'function') return thumbSvg(wo, 116, 40); }
     if(r.route && typeof routeSvg === 'function') return routeSvg(decodePolyline(r.route), 64, 42);
     return '';
   }
@@ -10499,14 +10619,14 @@
   }
   function dockPlannedCard(r){
     return '<button type="button" class="dock-card planned" data-id="' + r.id + '">' +
-      '<span class="dock-pl-dot" style="--c:' + entryColor(r) + '"></span>' +
+      '<span class="dock-pl-dot" style="--c:' + (r.type === 'indoor' && r.zone && ZONES[r.zone] ? ZONES[r.zone].color : entryColor(r)) + '"></span>' +
       '<span class="dock-cbody">' +
         '<span class="dock-crow"><span class="dock-cname">' + entryName(r) + '</span><span class="dock-chev">&#8250;</span></span>' +
         '<span class="dock-cmeta"><span class="dock-sub">Planned &middot; ' + zoneLabel(r) + '</span></span>' +
       '</span></button>';
   }
   function dockPlanPrompt(another){
-    return '<div class="dock-plan"><p class="dock-plan-lead">' + (another ? 'Add another &mdash; pick a type' : 'Nothing planned.') + '</p>' +
+    return '<div class="dock-plan"><p class="dock-plan-lead">' + (another ? 'Add another &mdash; pick a type' : 'Nothing planned. Add something?') + '</p>' +
       '<div class="dock-chips">' + PLAN_CATS.map(function(c){
         return '<button type="button" class="dock-chip" data-dock-cat="' + c.key + '"><i style="background:' + entryColor({type:c.type}) + '"></i>' + c.label + '</button>';
       }).join('') + '</div></div>';
@@ -10942,7 +11062,7 @@
     filters.search = ''; filters.starredOnly = false;
     if(els.searchBox) els.searchBox.value = '';
     renderFilters(); renderWorkoutCards();
-    hideSide(); closeLog();
+    hideSide(); closeLog(); setMobileTab('workouts');
   }
   function showDetail(rec){
     if(rec.planned){ showPlanDetail(rec); return; }
@@ -11342,7 +11462,7 @@
   els.logPrev.addEventListener('click', function(){ shiftLogMonth(-1); });
   els.logNext.addEventListener('click', function(){ shiftLogMonth(1); });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && els.logModal.style.display !== 'none') closeLog();
+    if(e.key === 'Escape' && els.logModal.style.display !== 'none' && !mqMobile.matches) closeLog();   // on a phone it's a tab, not a window
   });
 
   // ============================================================
@@ -11849,6 +11969,7 @@
       '</section>';
 
       var powerPane = '<section class="tr-tab' + (trendsTab==='power'?' on':'') + '" data-pane="power">' +
+        '<button type="button" class="fit-test" data-show-tests><span><b>Test your FTP</b><small>A ramp or a 20-minute test. Every target in the app comes from this number.</small></span><em>Choose a test</em></button>' +
         ftpCheckHTML(chk) +
         ftpHistoryHTML() +
         '<div class="tr-card tr-power">' +
@@ -11959,7 +12080,7 @@
   });
   els.trendsBtn.addEventListener('click', openTrends);
   els.trendsCloseBtn.addEventListener('click', closeTrends);
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && els.trendsModal.style.display !== 'none') closeTrends(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && els.trendsModal.style.display !== 'none' && !mqMobile.matches) closeTrends(); });
   window.addEventListener('resize', function(){ if(els.trendsModal.style.display !== 'none') renderTrends(); });
 
   // ============================================================
@@ -12443,7 +12564,7 @@
     if(e.target.closest('[data-strip-strava]')){ stravaConnect(); return; }
     if(e.target.closest('[data-strip-fitness]')){
       trendsTab = 'summary';
-      if(!mqMobile.matches && logDeskView) logDeskView('fitness'); else openTrends();
+      if(mqMobile.matches) setMobileTab('fitness'); else if(logDeskView) logDeskView('fitness'); else openTrends();
     }
   });
 
@@ -12953,7 +13074,7 @@
     closeFindModal();
     renderFilters(); renderWorkoutCards();
     updateStarFilterUI();
-    if(mqMobile.matches){ selectWorkout(key, {scrollIntoView:true}); openDetailMobile(); return; }
+    if(mqMobile.matches){ setMobileTab('workouts'); selectWorkout(key, {scrollIntoView:true}); openDetailMobile(); return; }
     selectWorkout(key);
     var row = document.getElementById('workout-' + key);
     if(row && row.scrollIntoView) row.scrollIntoView({block:'start'});   // the opened card reads down from the top
@@ -12988,6 +13109,7 @@
       if(!ramp) return;
       if(LOG_MODE){ viewWorkout(ramp.key); return; }
       closeTrends();
+      setMobileTab('workouts');
       if(typeof selectWorkout === 'function') selectWorkout(ramp.key, {scrollIntoView:true});
       startWorkout(ramp.key);
     }
@@ -13609,6 +13731,8 @@
         // Result count moves to the right of the facets (after Spice), not the left.
         var resultCount = document.getElementById('resultCount');
         if(resultCount) paneHead.insertBefore(resultCount, paneHead.querySelector('.list-actions') || null);
+        var testsBtn = paneHead.querySelector('.tests-btn');
+        if(testsBtn) paneHead.insertBefore(testsBtn, paneHead.querySelector('.list-actions') || null);
       }
       var pop = document.createElement('div');
       pop.className = 'df-pop'; pop.hidden = true; pop.id = 'dfPop';
