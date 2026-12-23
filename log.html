@@ -1889,17 +1889,17 @@
   #livePlayer{padding:0;align-items:stretch;overflow:hidden;background:var(--bg);backdrop-filter:none;}
   #livePlayer .live-inner{position:relative;max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--bg);--z:var(--c-recovery);--zi:var(--on-recovery);}
   #livePlayer .live-waiting{border-radius:0;background:var(--bg);}
-  .lv-tank{position:relative;flex:1;min-height:0;overflow:hidden;}
+  .lv-tank{--sky:calc(122px + env(safe-area-inset-bottom));position:relative;flex:1;min-height:0;overflow:hidden;}
   .lv-face{
     position:absolute;inset:0;display:grid;color:var(--text-strong);
     grid-template-columns:minmax(0,52fr) minmax(0,48fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:36px;
-    padding:calc(26px + env(safe-area-inset-top)) calc(40px + env(safe-area-inset-right)) 22px calc(40px + env(safe-area-inset-left));
+    padding:calc(26px + env(safe-area-inset-top)) calc(40px + env(safe-area-inset-right)) calc(var(--sky) + 20px) calc(40px + env(safe-area-inset-left));
   }
   .lv-wet{background:var(--z);color:var(--zi);pointer-events:none;clip-path:inset(0);}
   .lv-top{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;min-width:0;}
   .lv-title{min-width:0;}
   .lv-seg{margin:0;font:400 44px/1.02 var(--head);}
-  .lv-next{margin:6px 0 0;font-size:16px;}
+  .lv-next{margin:6px 0 0;font-size:16px;text-wrap:balance;}
   .lv-title .live-cue{margin:8px 0 0;padding:0;background:none;border:0;border-radius:0;color:inherit;text-align:left;max-width:60ch;font-size:16px;font-weight:600;line-height:1.35;}
   .live-top-actions{display:flex;gap:10px;flex:none;}
   .lv-pill{height:44px;min-width:44px;padding:0 18px;border:1.5px solid currentColor;border-radius:22px;background:none;color:inherit;font:600 14px/1 var(--sans);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;}
@@ -1925,33 +1925,37 @@
   .lv-nums{display:flex;gap:34px;}
   .lv-nums .lv-num{min-width:88px;}
   .lv-bot .lv-num b{font-size:56px;}
-  .lv-trims{display:flex;gap:26px;}
-  .lv-trim{display:flex;align-items:center;gap:6px;}
-  .lv-trim>span{min-width:104px;text-align:center;font-size:15px;font-weight:600;}
-  .lv-trim .lv-pill{padding:0;font-size:18px;}
-  .lv-trim.locked{opacity:.4;pointer-events:none;}
-  .lv-ctl{display:flex;gap:10px;margin-left:auto;}
-  .lv-strip{flex:none;display:flex;align-items:flex-end;gap:20px;height:calc(120px + env(safe-area-inset-bottom));padding:0 40px calc(18px + env(safe-area-inset-bottom));font-size:14px;font-weight:500;color:var(--text-strong);}
-  .lv-strip>span{min-width:42px;}
-  .lv-strip>span:last-child{text-align:right;}
-  .lv-blocks{position:relative;flex:1;min-width:0;height:86px;}
-  .lv-past,.lv-ahead{position:absolute;inset:0;}
-  .lv-past{opacity:.3;}
-  .lv-past text{display:none;}
-  .lv-blocks svg{display:block;width:100%;height:100%;}
-  .lv-blocks text{font-family:var(--head);}
-  .lv-blocks>i{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--text-strong);box-shadow:0 0 0 2px var(--bg);}
+  /* The skyline: the whole workout, edge to edge, in shades of the liquid. */
+  .lv-sky{position:absolute;left:0;right:0;bottom:0;height:var(--sky);}
+  .lv-past,.lv-ahead{position:absolute;inset:0;overflow:hidden;}
+  .lv-sky svg{display:block;width:100%;height:100%;}
+  .lv-sky text{font-family:var(--head);}
+  .lv-sky u{position:absolute;top:-8px;bottom:0;width:4px;margin-left:-2px;border-radius:2px 2px 0 0;background:currentColor;}
+  .lv-sky em{display:none;}
+  /* Down and up sit right beside the target they change. The note under it takes
+     no width, so the buttons stay put under your finger. */
+  .lv-tgt{min-width:0!important;}
+  .lv-nums b{min-width:1.62em;}
+  .lv-el b{min-width:2.4em;}
+  .lv-tgt small{width:0;}
+  .lv-trim{display:flex;gap:8px;align-self:center;margin-left:-16px;}
+  .lv-trim .lv-pill{width:46px;height:46px;min-width:0;padding:0;border-radius:23px;}
+  .lv-trim svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  .lv-trim.locked{opacity:.35;pointer-events:none;}
+  .lv-ctl{display:flex;gap:10px;margin-left:auto;align-self:center;}
 
   @media(max-width:1180px){
     .lv-face{padding-left:24px;padding-right:24px;column-gap:24px;}
-    .lv-strip{padding-left:24px;padding-right:24px;}
     .lv-bot{gap:18px 24px;}
-    .lv-trims{gap:12px;}
-    .lv-trim>span{min-width:92px;}
   }
   /* Phones and tablets held upright: one column. */
   @media(max-width:760px),(max-aspect-ratio:1/1){
-    .lv-face{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr) auto;padding:calc(18px + env(safe-area-inset-top)) 20px 16px;row-gap:10px;}
+    .lv-face{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr) auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(var(--sky) + 40px);row-gap:10px;}
+    .lv-tank{--sky:calc(84px + env(safe-area-inset-bottom));}
+    .lv-el{display:none;}   /* the time rides above the skyline instead */
+    .lv-sky em{display:block;position:absolute;bottom:calc(100% + 11px);left:clamp(66px,var(--at,0%),calc(100% - 66px));transform:translateX(-50%);font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;}
+    .lv-trim .lv-pill{width:52px;height:52px;border-radius:26px;}
+    .lv-trim{margin-left:-4px;}
     .lv-top,.lv-bot{grid-column:1;}
     .lv-seg{font-size:34px;}
     .lv-next,.lv-title .live-cue{font-size:15px;}
@@ -1961,16 +1965,11 @@
     .lv-plot{grid-template-columns:minmax(0,1fr) 78px;column-gap:18px;}
     .lv-num span{font-size:13px;}
     .lv-num b,.lv-bot .lv-num b{font-size:44px;}
-    .lv-bot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 14px;}
+    .lv-bot{flex-direction:column;align-items:stretch;gap:12px;}
     .lv-nums{gap:18px;}
     .lv-nums .lv-num{min-width:62px;}
-    .lv-trims{flex-direction:column;gap:8px;}
-    .lv-trim>span{min-width:84px;font-size:14px;}
-    .lv-ctl{grid-column:1/3;margin:0;}
+    .lv-ctl{margin:0;align-self:stretch;}
     .lv-ctl .lv-pill{flex:1;height:48px;border-radius:24px;}
-    .lv-strip{display:grid;grid-template-columns:1fr 1fr;gap:6px 0;align-items:start;height:auto;padding:12px 20px calc(12px + env(safe-area-inset-bottom));font-size:12px;}
-    .lv-blocks{grid-column:1/3;grid-row:1;height:58px;}
-    .lv-blocks>i{top:-4px;bottom:-4px;}
   }
   /* Short upright screens: keep the numbers, drop the lines. */
   @media(max-height:640px) and (max-aspect-ratio:1/1){
@@ -1978,19 +1977,19 @@
     .lv-face{grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:6px;}
     .lv-plots{grid-template-rows:auto;grid-template-columns:auto auto;justify-content:start;column-gap:34px;height:auto;}
     .lv-plot{display:block;}
+    .lv-tank{--sky:calc(64px + env(safe-area-inset-bottom));}
   }
   /* A phone on its side. */
   @media(max-height:520px) and (min-aspect-ratio:1/1){
-    .lv-face{padding-top:10px;padding-bottom:8px;row-gap:2px;}
+    .lv-tank{--sky:calc(54px + env(safe-area-inset-bottom));}
+    .lv-face{padding-top:10px;padding-bottom:calc(var(--sky) + 12px);row-gap:2px;}
     .lv-seg{font-size:26px;}.lv-next,.lv-title .live-cue{font-size:13px;margin-top:2px;}
     .lv-num b,.lv-bot .lv-num b{font-size:32px;}.lv-num span{font-size:12px;}.lv-num small{display:none;}
     .lv-plots{row-gap:8px;padding:2px 0;grid-template-rows:minmax(0,1fr) minmax(0,1fr);}
     .lv-plot{grid-template-columns:minmax(0,1fr) 62px;column-gap:20px;}
     .lv-pill{height:38px;min-width:38px;padding:0 14px;}
-    .lv-trim>span{min-width:80px;font-size:13px;}
     .lv-nums{gap:16px;}.lv-nums .lv-num{min-width:52px;}
-    .lv-strip{height:calc(62px + env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom));}
-    .lv-blocks{height:42px;}.lv-blocks>i{top:-3px;bottom:-3px;}
+    .lv-trim{margin-left:-6px;}.lv-trim .lv-pill{width:42px;height:42px;}
   }
 
   /* ---------- FIRST-RUN FTP PROMPT ---------- */
@@ -3579,7 +3578,6 @@
   #liveWaiting .waiting-countdown{font-size:110px!important;line-height:1;}
   /* Fixed-width digits only where numbers tick or line up. On whole pages they
      also stretch the hyphens in ordinary words. */
-  .lv-strip,.lv-num,.lv-g,.lv-trim b,.log-entry b,.log-week b,.watt-cell,.pct-cell,.wc-val,.tl-scrub-t,.dv-row b,.card-dur,.wk-meta{font-variant-numeric:tabular-nums;}
 
   /* ---------- TODAY STRIP ----------
      A band in the colour of today's recommended effort. It scrolls away with
@@ -3794,8 +3792,6 @@
     /* the start screen, in the workout's colour */
 
     /* ride: one trim, bigger targets */
-    .lv-trims .lv-pill{width:52px;height:52px;border-radius:26px;font-size:22px;}
-    .lv-trim>span{display:flex;flex-direction:column;min-width:62px;line-height:1.25;}
 
     /* Calendar and Fitness, docked as tabs */
     html:not([data-mode="log"]) #logModal,html:not([data-mode="log"]) #trendsModal{inset:0 0 var(--mtab-h) 0;z-index:40;padding:0;background:var(--bg);backdrop-filter:none;align-items:stretch;}
@@ -4668,15 +4664,13 @@
 
         <div class="lv-bot">
           <div class="lv-nums">
+            <div class="lv-num lv-el"><span>Elapsed</span><b id="trTotalTime" data-f="el">0:00</b><small data-f="total"></small></div>
             <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
-            <div class="lv-num"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
-          </div>
-          <!-- ERG holds the plan; this scales the whole ride. -->
-          <div class="lv-trims">
-            <div class="lv-trim" id="liveIntensity" data-c="effort">
-              <button class="lv-pill" id="intMinus" type="button" aria-label="Decrease effort">&#8722;</button>
-              <span>Effort <b id="trIntensity" data-f="effort">100%</b></span>
-              <button class="lv-pill" id="intPlus" type="button" aria-label="Increase effort">+</button>
+            <div class="lv-num lv-tgt"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
+            <!-- ERG holds the plan; this scales the whole ride. -->
+            <div class="lv-trim" id="liveIntensity" data-c="effort" role="group" aria-label="Effort">
+              <button class="lv-pill" id="intMinus" type="button" aria-label="Easier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5L12 19l6.5-6.5"/></svg></button>
+              <button class="lv-pill" id="intPlus" type="button" aria-label="Harder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
             </div>
           </div>
           <div class="lv-ctl">
@@ -4684,14 +4678,9 @@
             <button class="lv-pill" id="livePauseBtn" type="button" data-f="pause">Pause</button>
           </div>
         </div>
+        <!-- The whole workout as a skyline along the bottom, inside the liquid. -->
+        <div class="lv-sky" id="lvSky" role="img" aria-label="The whole workout"><div class="lv-past"></div><div class="lv-ahead"></div><u></u><em data-f="at"></em></div>
       </div>
-    </div>
-
-    <!-- The whole workout as blocks. The ridden part fades. -->
-    <div class="lv-strip">
-      <span id="trTotalTime">0:00</span>
-      <div class="lv-blocks" id="lvBlocks" role="img" aria-label="The whole workout"><div class="lv-past" id="lvPast"></div><div class="lv-ahead" id="lvAhead"></div><i id="lvHead"></i></div>
-      <span id="lvTotal"></span>
     </div>
   </div>
 </div>
@@ -5079,7 +5068,6 @@
     trPower: document.getElementById('trPower'),
     trHr: document.getElementById('trHr'),
     trTarget: document.getElementById('trTarget'),
-    trIntensity: document.getElementById('trIntensity'),
     liveIntensity: document.getElementById('liveIntensity'),
     intMinus: document.getElementById('intMinus'),
     intPlus: document.getElementById('intPlus'),
@@ -8684,10 +8672,9 @@
     LV.inner = LV.tank.parentNode;
     LV.wet = wet;
     LV.clk = document.getElementById('lvClk');
-    LV.blocks = document.getElementById('lvBlocks');
-    LV.past = document.getElementById('lvPast');
-    LV.ahead = document.getElementById('lvAhead');
-    LV.head = document.getElementById('lvHead');
+    LV.sky = [].map.call(LV.tank.querySelectorAll('.lv-sky'), function(n){
+      return {box:n, past:n.querySelector('.lv-past'), ahead:n.querySelector('.lv-ahead'), head:n.querySelector('u'), at:n.querySelector('em')};
+    });
     LV.f = {};
     [].forEach.call(LV.tank.querySelectorAll('[data-f]'), function(n){
       var k = n.getAttribute('data-f'); (LV.f[k] = LV.f[k] || []).push(n);
@@ -8745,7 +8732,7 @@
     lvPut('seg', soon ? 'Get ready' : legName(step));
     var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
     lvPut('next', next
-      ? (soon ? '' : 'Next: ') + legName(next) + ', ' + fmtMin(next.seconds / 60) + (nextW !== null ? ' at ' + nextW + ' W' : '')
+      ? (soon ? '' : 'Next: ') + legName(next) + ', ' + fmtMin(next.seconds / 60) + (nextW !== null ? ' at ' + nextW + '\u00a0W' : '')
       : 'Last one, then you\u2019re done');
 
     var clock = clockText(liveState.remaining);
@@ -8756,19 +8743,22 @@
       });
       if(LV.clockLen !== clock.length){ LV.clockLen = clock.length; sizeClock(); }
     }
-    els.trTotalTime.textContent = clockText(liveState.elapsedTotal);
-    var totalEl = document.getElementById('lvTotal');
-    totalEl.textContent = clockText(liveState.totalSeconds);
+    var gone = clockText(liveState.elapsedTotal), whole = 'of ' + clockText(liveState.totalSeconds);
+    lvPut('el', gone);
+    lvPut('total', whole);
+    lvPut('at', gone + ' ' + whole);   // phone: rides along above the skyline
 
     var intLocked = intensityLocked();
     var tw = hasFtp() ? targetWatts(step) : null;   // no FTP, no made-up target
     if(step.pct === null) lvPut('tgt', 'Max');
     else lvNum('tgt', tw);
-    // A ramp also says where it is heading.
-    lvPut('tgtNote', step.pct !== null && isRamp(step) && hasFtp() ? 'to ' + Math.round(watts(step.pctEnd) * factorFor(step)) + ' W' : '');
+    // A ramp also says where it is heading, and a trimmed ride by how much.
+    var note = [];
+    if(step.pct !== null && isRamp(step) && hasFtp()) note.push('to ' + Math.round(watts(step.pctEnd) * factorFor(step)) + ' W');
+    if(!intLocked && Math.round(liveState.workFactor * 100) !== 100) note.push('at ' + Math.round(liveState.workFactor * 100) + '%');
+    lvPut('tgtNote', note.join(', '));
     lvShow('test', step.pct === null ? els.liveTestNote.textContent : '');
 
-    lvPut('effort', intLocked ? 'locked' : Math.round(liveState.workFactor * 100) + '%');
     lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked || step.pct === null); });
 
     var cue = step.pct === null ? '' : (step.cue || '');
@@ -8849,22 +8839,35 @@
     if(!LV.raf) LV.raf = requestAnimationFrame(liveFrame);
   }
 
-  // The workout along the bottom. Blocks follow the trims in height and colour.
-  // They carry no labels, except their new watts for a moment after a trim.
+  // The workout as a skyline, edge to edge along the bottom of the liquid and
+  // drawn as shades of whatever colour is behind it, so it can never vanish into
+  // a block's own colour. Heights follow the trims. No labels, except each
+  // effort's new watts for a moment after a trim.
   function drawLiveBlocks(){
-    var W = LV.blocks.clientWidth, H = LV.blocks.clientHeight;
-    if(!W || !H) return;
+    var W = LV.sky[0].box.clientWidth, H = LV.sky[0].box.clientHeight, total = liveState.totalSeconds;
+    if(!W || !H || !total) return;
     var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
-    var svg = blockSvg(liveState.flat.map(function(s, i){
-      var sf = factorFor(s), z = blockZone(s, sf), text = '';
-      if(flash) text = s.pct !== null ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
-      return {len:s.seconds, a:s.pct === null ? null : s.pct * sf, b:s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf,
-        zone:ZONES[z] ? z : 'recovery', text:text, i:i};
-    }), W, H, small ? 1.5 : 3, small ? 2.5 : 5, Math.min(flash ? (small ? 12 : 17) : 22, H * 0.36));
-    LV.past.innerHTML = svg;
-    LV.ahead.innerHTML = svg;
-    LV.labels = [].slice.call(LV.ahead.querySelectorAll('text'));
-    LV.labelIdx = null;
+    var gap = small ? 1.5 : 3, radius = small ? 3 : 6, px = small ? 13 : 20, at = 0, out = '', labels = '';
+    liveState.flat.forEach(function(s, i){
+      var sf = factorFor(s), a = s.pct === null ? null : s.pct * sf, b = s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf;
+      var x0 = at / total * W + gap / 2; at += s.seconds;
+      var x1 = at / total * W - gap / 2;
+      if(x1 < x0 + 0.8){ var m = (x0 + x1) / 2; x0 = m - 0.4; x1 = m + 0.4; }
+      var q = Math.min(radius, (x1 - x0) / 2), yA = H - blockFrac(a) * H, yB = H - blockFrac(b) * H;
+      function f(v){ return v.toFixed(2); }
+      // Runs past the bottom edge, so only the top corners are round.
+      out += '<path data-i="' + i + '" d="M' + f(x0 + q) + ' ' + (H + 10) + 'L' + f(x0 + q) + ' ' + f(yA + q) + 'L' + f(x1 - q) + ' ' + f(yB + q) + 'L' + f(x1 - q) + ' ' + (H + 10) + 'Z"' +
+        ' fill="currentColor" stroke="currentColor" stroke-width="' + f(q * 2) + '" stroke-linejoin="round"/>';
+      if(flash && s.pct !== null){
+        var w = '' + Math.round(watts(Math.max(s.pct, isRamp(s) ? s.pctEnd : s.pct)) * sf);
+        if(x1 - x0 > w.length * px * 0.44 + 8) labels += '<text data-i="' + i + '" x="' + f((x0 + x1) / 2) + '" y="' + f(Math.min(H - 7, Math.max(yA, yB) + px + 3)) + '" text-anchor="middle" font-size="' + px + '" fill="currentColor">' + w + '</text>';
+      }
+    });
+    LV.sky.forEach(function(s){
+      s.past.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><g opacity=".12">' + out + '</g></svg>';
+      s.ahead.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + labels + '</svg>';
+    });
+    LV.skyIdx = null;
   }
 
   // The plots show the whole ride so far. The line grows across for the first
@@ -8972,13 +8975,19 @@
     LV.wet.style.clipPath = 'path("' + d + 'L' + W + ' ' + H + 'Z")';
 
     var pct = Math.min(100, t / liveState.totalSeconds * 100).toFixed(3) + '%';
-    LV.head.style.left = pct;
-    LV.ahead.style.clipPath = 'inset(0 0 0 ' + pct + ')';
-    // The block being ridden drops its label: the countdown says it better.
-    if(LV.labels && LV.labelIdx !== liveState.idx){
-      LV.labelIdx = liveState.idx;
-      LV.labels.forEach(function(n){ n.style.display = +n.getAttribute('data-i') > liveState.idx ? '' : 'none'; });
-    }
+    var here = LV.skyIdx !== liveState.idx;
+    LV.skyIdx = liveState.idx;
+    LV.sky.forEach(function(s){
+      s.head.style.left = pct;
+      s.at.style.setProperty('--at', pct);
+      s.past.style.clipPath = 'inset(0 calc(100% - ' + pct + ') 0 0)';
+      s.ahead.style.clipPath = 'inset(0 0 0 ' + pct + ')';
+      if(here) [].forEach.call(s.ahead.querySelectorAll('[data-i]'), function(n){
+        var i = +n.getAttribute('data-i');
+        if(n.tagName === 'text') n.style.display = i > liveState.idx ? '' : 'none';
+        else n.setAttribute('opacity', i === liveState.idx ? 0.46 : 0.24);   // the one you're in stands out
+      });
+    });
     paintTips();
   }
   function liveFrame(ts){
@@ -9020,7 +9029,7 @@
   }
 
   window.addEventListener('resize', layoutLive);
-  if(window.ResizeObserver) [LV.tank, LV.clk, LV.blocks].forEach(function(n){ new ResizeObserver(layoutLive).observe(n); });
+  if(window.ResizeObserver) [LV.tank, LV.clk, LV.sky[0].box].forEach(function(n){ new ResizeObserver(layoutLive).observe(n); });
 
   // ---- workout summary ----
   function computeSummary(samples){
