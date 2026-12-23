@@ -128,7 +128,7 @@
     if(topBar){
       var tbRight = topBar.querySelector('.tb-right');
       var brand = document.createElement('span');
-      brand.className = 'tb-brand'; brand.setAttribute('role', 'img'); brand.setAttribute('aria-label', 'FTP');
+      brand.className = 'tb-brand'; brand.innerHTML = '<i></i><b class="wordmark"></b>'; brand.setAttribute('role', 'img'); brand.setAttribute('aria-label', 'Taaco');
       topBar.insertBefore(brand, topBar.firstChild);
       if(tbPage) tbPage.style.display = 'none';
       topBar.insertBefore(railNav, brand.nextSibling);         // nav keeps its setDeskView handler
@@ -236,7 +236,7 @@
       pop.className = 'df-pop'; pop.hidden = true; pop.id = 'dfPop';
       document.body.appendChild(pop);
 
-      var FACETS = [['zone','Zone'],['duration','Time'],['shape','Shape'],['spice','Spice']];
+      var FACETS = [['zone','Zone'],['duration','Duration'],['shape','Shape'],['spice','Spice']];
       function facetText(key){
         if(key === 'zone')     return filters.zone && filters.zone !== 'test' ? (ZONES[filters.zone] ? ZONES[filters.zone].label : filters.zone) : 'All';
         if(key === 'duration') return filters.duration != null ? (filters.duration + ' min') : 'Any';

@@ -1204,7 +1204,7 @@
       var zs = filterOpts.zones.filter(function(z){ return z !== 'test'; });
       var x = '<span class="pill-x" aria-hidden="true"></span>';
       host.innerHTML = '<button type="button" class="mc-go" data-quick>Quick Pick</button>' +
-        '<button type="button" data-time aria-haspopup="dialog"><span>Time</span>' + x + '</button>' +
+        '<button type="button" data-time aria-haspopup="dialog"><i class="dial"></i><span>Duration</span>' + x + '</button>' +
         // Quick Pick can set these two; they only show while they're on, and a tap clears them.
         ['spice', 'shape'].map(function(k){ return '<button type="button" class="on" data-f="' + k + '" hidden><span></span>' + x + '</button>'; }).join('') +
         zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + x + '</button>'; }).join('') +
@@ -1227,7 +1227,9 @@
     }
     // The tests have fixed lengths, so Time stands down while they're showing.
     var tb = host.querySelector('[data-time]'), timed = filters.duration !== null && filters.zone !== 'test';
-    tb.firstChild.textContent = timed ? filters.duration + ' min' : 'Time';
+    tb.children[1].textContent = timed ? filters.duration + ' min' : 'Duration';
+    // The dial fills to match: 45 min is three quarters, an hour or more is full.
+    tb.firstChild.style.setProperty('--turn', timed ? Math.min(1, filters.duration / 60) : 0.25);
     tb.classList.toggle('on', timed);
     [].forEach.call(host.querySelectorAll('[data-f]'), function(b){
       var k = b.getAttribute('data-f'), v = filters.zone !== 'test' && filters[k];
@@ -1470,7 +1472,7 @@
   var EMPTY_CLEARS = [
     ['shape',       'Clear shape'],
     ['zone',        'Clear zone'],
-    ['duration',    'Clear time'],
+    ['duration',    'Clear duration'],
     ['spice',       'Clear spice'],
     ['search',      'Clear search'],
     ['starredOnly', 'Show all, not just starred']
