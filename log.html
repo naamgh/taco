@@ -3592,6 +3592,10 @@
     padding:26px var(--gr,22px) 24px var(--gl,40px);background:var(--bg-card-hover);color:var(--text-strong);
   }
   .strip.lit{background:var(--z);color:var(--zi);}
+  .strip{position:relative;}
+  .st-x{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:22px;background:none;color:inherit;opacity:.75;cursor:pointer;}
+  .st-x:hover,.st-x:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent);}
+  .st-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
   .st-say h2{margin:0;font:400 52px/1 var(--head);text-wrap:balance;}
   .st-say p{margin:12px 0 0;font-size:16px;line-height:1.45;max-width:46ch;}
   .st-say b{font-weight:600;}
@@ -3634,7 +3638,7 @@
 
   @media(max-width:900px){
     .strip{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px 16px 18px;}
-    .st-say h2{font-size:38px;}
+    .st-say h2{font-size:38px;padding-right:36px;}
     .st-say p{margin-top:8px;font-size:15px;}
     .st-go{justify-self:start;}
     .st-line{height:52px;}
@@ -6287,7 +6291,7 @@
   // further down (or from another tab).
   function scrollToList(){
     var strip = document.getElementById('todayStrip'), pane = els.listPane;
-    if(!strip || strip.hidden || !pane.classList.contains('has-strip')) return;
+    if(!strip || !pane.classList.contains('has-strip')) return;
     var bar = document.getElementById(mqMobile.matches ? 'mChips' : 'listTop');
     var y = pane.scrollTop + bar.getBoundingClientRect().top - pane.getBoundingClientRect().top;
     if(bar.classList.contains('m-chips')) y = strip.offsetHeight + pane.querySelector('.pane-head').offsetHeight;
@@ -8849,7 +8853,7 @@
   }
 
   // The workout along the bottom. Blocks follow the trims in height and colour.
-  // Labels say how long each effort is, or its new watts just after a trim.
+  // They carry no labels, except their new watts for a moment after a trim.
   function drawLiveBlocks(){
     var W = LV.blocks.clientWidth, H = LV.blocks.clientHeight;
     if(!W || !H) return;
@@ -8857,7 +8861,6 @@
     var svg = blockSvg(liveState.flat.map(function(s, i){
       var sf = factorFor(s), z = blockZone(s, sf), text = '';
       if(flash) text = s.pct !== null ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
-      else if(!s.prep && !s.rest && !small && (s.work || s.type === liveState.workout.zone)) text = fmtMin(s.seconds / 60);
       return {len:s.seconds, a:s.pct === null ? null : s.pct * sf, b:s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf,
         zone:ZONES[z] ? z : 'recovery', text:text, i:i};
     }), W, H, small ? 1.5 : 3, small ? 2.5 : 5, Math.min(flash ? (small ? 12 : 17) : 22, H * 0.36));
@@ -12736,9 +12739,26 @@
         '<i style="top:' + y(v[n - 1]) + '%"></i></span>' +
       '<span class="st-num"><span>Form</span><b>' + signed(tsb) + '</b></span></button>';
   }
+  // Dismissing it hides it until tomorrow (this device only).
+  var STRIP_OFF_KEY = 'ftpPlan_stripHidden_v1';
+  function stripDismissed(){
+    if(paintStrip.off === dayKey(Date.now())) return true;
+    try{ return localStorage.getItem(STRIP_OFF_KEY) === dayKey(Date.now()); }catch(e){ return false; }
+  }
+  function dismissStrip(){
+    paintStrip.off = dayKey(Date.now());   // still holds for this visit if storage is blocked
+    try{ localStorage.setItem(STRIP_OFF_KEY, paintStrip.off); }catch(e){}
+    refreshStrip();
+  }
   function paintStrip(all){
     var el = document.getElementById('todayStrip');
     if(!el || LOG_MODE) return;
+    if(stripDismissed()){
+      el.hidden = true; el.innerHTML = '';
+      els.listPane.classList.add('has-strip');   // the page scrolls the same way without it
+      if(typeof alignListChrome === 'function') alignListChrome();
+      return;
+    }
     var acts = all.filter(function(a){ return !a.planned; }), pmc = computePMC(acts), t = null, html, cls = 'strip';
     function plain(v, why, more){ return '<div class="st-say"><h2>' + v + '</h2><p>' + why + '</p></div>' + (more || ''); }
     if(!acts.length){
@@ -12755,7 +12775,8 @@
     }
     el.className = cls;
     el.setAttribute('style', t ? zoneStyle(t.zone) : '');
-    el.innerHTML = html;
+    el.innerHTML = html + '<button type="button" class="st-x" data-strip-x aria-label="Hide for today" title="Hide for today">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     el.hidden = false;
     els.listPane.classList.add('has-strip');
     if(typeof alignListChrome === 'function') alignListChrome();
@@ -12765,6 +12786,7 @@
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && !liveState.active) refreshStrip(); });
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
+    if(e.target.closest('[data-strip-x]')){ dismissStrip(); return; }
     if(e.target.closest('[data-strip-strava]')){ stravaConnect(); return; }
     if(e.target.closest('[data-strip-fitness]')){
       trendsTab = 'summary';
