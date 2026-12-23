@@ -1,7 +1,7 @@
 {
-  "name": "Training Log",
-  "short_name": "Log",
-  "description": "Your ride calendar and fitness charts — the log half of the Indoor Training Console.",
+  "name": "Taaco Log",
+  "short_name": "Taaco Log",
+  "description": "Your ride calendar and fitness charts — the log half of Taaco.",
   "id": "./log.html",
   "start_url": "./log.html",
   "scope": "./",
