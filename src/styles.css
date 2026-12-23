@@ -3579,6 +3579,10 @@
     padding:26px var(--gr,22px) 24px var(--gl,40px);background:var(--bg-card-hover);color:var(--text-strong);
   }
   .strip.lit{background:var(--z);color:var(--zi);}
+  .strip{position:relative;}
+  .st-x{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:22px;background:none;color:inherit;opacity:.75;cursor:pointer;}
+  .st-x:hover,.st-x:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent);}
+  .st-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
   .st-say h2{margin:0;font:400 52px/1 var(--head);text-wrap:balance;}
   .st-say p{margin:12px 0 0;font-size:16px;line-height:1.45;max-width:46ch;}
   .st-say b{font-weight:600;}
@@ -3621,7 +3625,7 @@
 
   @media(max-width:900px){
     .strip{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px 16px 18px;}
-    .st-say h2{font-size:38px;}
+    .st-say h2{font-size:38px;padding-right:36px;}
     .st-say p{margin-top:8px;font-size:15px;}
     .st-go{justify-self:start;}
     .st-line{height:52px;}

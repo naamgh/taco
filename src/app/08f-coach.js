@@ -310,9 +310,26 @@
         '<i style="top:' + y(v[n - 1]) + '%"></i></span>' +
       '<span class="st-num"><span>Form</span><b>' + signed(tsb) + '</b></span></button>';
   }
+  // Dismissing it hides it until tomorrow (this device only).
+  var STRIP_OFF_KEY = 'ftpPlan_stripHidden_v1';
+  function stripDismissed(){
+    if(paintStrip.off === dayKey(Date.now())) return true;
+    try{ return localStorage.getItem(STRIP_OFF_KEY) === dayKey(Date.now()); }catch(e){ return false; }
+  }
+  function dismissStrip(){
+    paintStrip.off = dayKey(Date.now());   // still holds for this visit if storage is blocked
+    try{ localStorage.setItem(STRIP_OFF_KEY, paintStrip.off); }catch(e){}
+    refreshStrip();
+  }
   function paintStrip(all){
     var el = document.getElementById('todayStrip');
     if(!el || LOG_MODE) return;
+    if(stripDismissed()){
+      el.hidden = true; el.innerHTML = '';
+      els.listPane.classList.add('has-strip');   // the page scrolls the same way without it
+      if(typeof alignListChrome === 'function') alignListChrome();
+      return;
+    }
     var acts = all.filter(function(a){ return !a.planned; }), pmc = computePMC(acts), t = null, html, cls = 'strip';
     function plain(v, why, more){ return '<div class="st-say"><h2>' + v + '</h2><p>' + why + '</p></div>' + (more || ''); }
     if(!acts.length){
@@ -329,7 +346,8 @@
     }
     el.className = cls;
     el.setAttribute('style', t ? zoneStyle(t.zone) : '');
-    el.innerHTML = html;
+    el.innerHTML = html + '<button type="button" class="st-x" data-strip-x aria-label="Hide for today" title="Hide for today">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     el.hidden = false;
     els.listPane.classList.add('has-strip');
     if(typeof alignListChrome === 'function') alignListChrome();
@@ -339,6 +357,7 @@
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && !liveState.active) refreshStrip(); });
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
+    if(e.target.closest('[data-strip-x]')){ dismissStrip(); return; }
     if(e.target.closest('[data-strip-strava]')){ stravaConnect(); return; }
     if(e.target.closest('[data-strip-fitness]')){
       trendsTab = 'summary';

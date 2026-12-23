@@ -994,7 +994,7 @@
   }
 
   // The workout along the bottom. Blocks follow the trims in height and colour.
-  // Labels say how long each effort is, or its new watts just after a trim.
+  // They carry no labels, except their new watts for a moment after a trim.
   function drawLiveBlocks(){
     var W = LV.blocks.clientWidth, H = LV.blocks.clientHeight;
     if(!W || !H) return;
@@ -1002,7 +1002,6 @@
     var svg = blockSvg(liveState.flat.map(function(s, i){
       var sf = factorFor(s), z = blockZone(s, sf), text = '';
       if(flash) text = s.pct !== null ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
-      else if(!s.prep && !s.rest && !small && (s.work || s.type === liveState.workout.zone)) text = fmtMin(s.seconds / 60);
       return {len:s.seconds, a:s.pct === null ? null : s.pct * sf, b:s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf,
         zone:ZONES[z] ? z : 'recovery', text:text, i:i};
     }), W, H, small ? 1.5 : 3, small ? 2.5 : 5, Math.min(flash ? (small ? 12 : 17) : 22, H * 0.36));

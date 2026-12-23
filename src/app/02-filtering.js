@@ -1148,7 +1148,7 @@
   // further down (or from another tab).
   function scrollToList(){
     var strip = document.getElementById('todayStrip'), pane = els.listPane;
-    if(!strip || strip.hidden || !pane.classList.contains('has-strip')) return;
+    if(!strip || !pane.classList.contains('has-strip')) return;
     var bar = document.getElementById(mqMobile.matches ? 'mChips' : 'listTop');
     var y = pane.scrollTop + bar.getBoundingClientRect().top - pane.getBoundingClientRect().top;
     if(bar.classList.contains('m-chips')) y = strip.offsetHeight + pane.querySelector('.pane-head').offsetHeight;
