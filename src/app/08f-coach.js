@@ -181,58 +181,55 @@
   // ============================================================
   // TODAY
   // ============================================================
-  function coachToday(all, acts, pmc){
-    if(!pmc.today) return '';
-    var tk = cKey(Date.now()), yk = daysAgoKey(1);
-    var tsb = pmc.today.tsb;
+  // The call for today, as data. The front page strip and the Fitness page both
+  // draw from this, so they always agree.
+  //   level 1–5 = Rest, Easy, Steady, Hard, Very hard (0 = nothing to recommend)
+  //   zone      = the colour of the day
+  var LEVELS = ['Rest', 'Easy', 'Steady', 'Hard', 'Very hard'];
+  var ZONE_LEVEL = {recovery:2, endurance:2, tempo:3, sweetspot:3, threshold:4, vo2:5, anaerobic:5};
+  function escTxt(t){ return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]; }); }
+  function todayCall(all, acts, pmc){
+    if(!pmc.today) return null;
+    var tk = cKey(Date.now()), yk = daysAgoKey(1), tsb = pmc.today.tsb;
     var yLoad = acts.filter(function(a){ return a.day === yk; }).reduce(function(s, a){ return s + effLoad(a); }, 0);
     var hardY = yLoad >= 80;
     var recent = acts.filter(function(a){ return a.key && a.day >= daysAgoKey(14); }).map(function(a){ return a.key; });
     var basis = 'Form ' + signed(tsb);
-    // Verdict, then the readiness gauge as its evidence, then what to ride.
-    function out(colour, verdict, why, picks, note){
-      var noteHTML = note ? '<p class="co-note">' + note + '</p>' : '';
-      return '<div class="co-head"><span class="co-lbl">Today</span><span class="co-basis">' + basis + '</span></div>' +
-        verdictHTML(colour, verdict) + '<p class="co-why">' + why + '</p>' +
-        readinessHTML(pmc.today) +
-        (picks && picks.length
-          ? '<div class="co-blk"><div class="co-head"><span class="co-lbl">Ride today</span></div><div class="co-list">' + picks.map(workoutRow).join('') + '</div>' + noteHTML + '</div>'
-          : noteHTML);
-    }
+    function call(o){ o.basis = basis; o.tsb = tsb; o.picks = o.picks || []; return o; }
 
     // Already ridden today: nothing to suggest.
     var done = acts.filter(function(a){ return a.day === tk; });
     if(done.length){
       var d0 = done[done.length - 1], load = done.reduce(function(s, a){ return s + effLoad(a); }, 0);
-      return out('var(--ok)', 'Done for today',
-        '<b>' + (d0.name || 'Ride') + '</b>' + (load ? ' · TSS ' + Math.round(load) : '') + '. Recover well — tomorrow’s suggestion is here in the morning.');
+      return call({level:0, zone:null, done:true, v:'Done for today',
+        why:'<b>' + escTxt(d0.name || 'Ride') + '</b>' + (load ? ', TSS ' + Math.round(load) : '') + '. Recover well, and check back in the morning for tomorrow’s call.'});
     }
 
-    var fTxt = '<b>' + signed(tsb) + '</b>', yTxt = hardY ? ' and yesterday was hard (<b>TSS ' + Math.round(yLoad) + '</b>)' : '';
     var band;
+    var yTxt = 'Yesterday was hard (<b>TSS ' + Math.round(yLoad) + '</b>). ';
     if(tsb < -30){
-      band = {c:'var(--danger)', v:'Rest or spin easy', zones:['recovery'], max:0,
-        why:'Form is ' + fTxt + '. Another hard day now digs a hole rather than building fitness.', rest:'Or take the day off — it counts as training too.'};
+      band = {level:1, zone:'recovery', v:'Rest, or spin easy', zones:['recovery'], max:0,
+        why:'You’re carrying a lot of fatigue. Another hard day now digs a hole rather than building fitness.', rest:'Or take the day off. It counts as training too.'};
     } else if(tsb < -10){
       band = hardY
-        ? {c:zHex('endurance'), v:'Steady day — endurance or tempo', zones:['endurance', 'tempo'], max:2, why:'Form is ' + fTxt + yTxt + '. Keep it aerobic today.'}
-        : {c:zHex('sweetspot'), v:'Steady day — sweet spot or tempo', zones:['sweetspot', 'tempo'], max:3, why:'Form is ' + fTxt + ': normal mid-build tiredness. You can work — save VO₂ for fresher legs.'};
+        ? {level:2, zone:'endurance', v:'Keep it easy today', zones:['endurance', 'tempo'], max:2, why:yTxt + 'Keep it aerobic and let your legs catch up.'}
+        : {level:3, zone:'sweetspot', v:'Steady work today', zones:['sweetspot', 'tempo'], max:3, why:'This is normal mid-build tiredness. Sweet spot or tempo suits. Save VO2 for fresher legs.'};
     } else if(tsb <= 5){
       band = hardY
-        ? {c:zHex('endurance'), v:'Go steady after yesterday', zones:['endurance', 'tempo'], max:2, why:'Form is ' + fTxt + yTxt + '. An aerobic day sets up the next hard one.'}
-        : {c:zHex('threshold'), v:'Ready for quality work', zones:['threshold', 'sweetspot'], max:4, why:'Form is ' + fTxt + ' — balanced. A good day for threshold or sweet spot.'};
+        ? {level:2, zone:'endurance', v:'Keep it easy today', zones:['endurance', 'tempo'], max:2, why:yTxt + 'An easy day sets up the next hard one.'}
+        : {level:4, zone:'threshold', v:'Ready for quality work', zones:['threshold', 'sweetspot'], max:4, why:'Freshness and fatigue are balanced. A good day for threshold or sweet spot.'};
     } else {
-      band = {c:zHex('vo2'), v:'Go hard today', zones:['vo2', 'threshold'], max:5, why:'Form is ' + fTxt + ' — your legs are fresh. Make the most of it with real intensity.'};
+      band = {level:5, zone:'vo2', v:'Go hard today', zones:['vo2', 'threshold'], max:5, why:'Your legs are fresh. Make the most of it with real intensity.'};
     }
     // Recovery week (from the block card): Today works inside the same TSS
     // cap, whatever Form says. Very low Form already gets the rest band.
     var bs = blockState(acts, pmc);
     if(bs && bs.easy && tsb >= -30){
       var left = Math.max(0, bs.easyTss - bs.weekTss);
-      var wkTxt = 'Recovery week: <b>' + bs.weekTss + ' of ~' + bs.easyTss + ' TSS</b> so far';
+      var wkTxt = '<b>' + bs.weekTss + ' of about ' + bs.easyTss + ' TSS</b>';
       band = left < 20
-        ? {c:zHex('recovery'), v:'Easy week — cap reached', zones:['recovery'], max:0, cap:left, why:wkTxt + '. That’s the week’s riding done — rest, or spin very easy.', rest:'Or take the day off — it counts as training too.'}
-        : {c:zHex('endurance'), v:'Easy week — keep it aerobic', zones:['endurance'], max:2, cap:left, why:wkTxt + ', about <b>' + left + '</b> left. Easy endurance; a few short openers are fine.'};
+        ? {level:1, zone:'recovery', v:'Easy week, all done', zones:['recovery'], max:0, cap:left, why:'You’ve ridden ' + wkTxt + ' for this recovery week. Rest, or spin very easy.', rest:'Or take the day off. It counts as training too.'}
+        : {level:2, zone:'endurance', v:'Easy week, ride easy', zones:['endurance'], max:2, cap:left, why:'It’s a recovery week: ' + wkTxt + ' so far. Easy endurance, with a few short openers if you like.'};
       basis = 'Recovery week';
     }
     var seed = tk, cap = band.cap;
@@ -243,43 +240,111 @@
       basis = 'From your calendar';
       var tgt = plan.plan && plan.plan.target;
       if(tgt === 'rest'){
-        return out('var(--ok)', 'Rest day planned', 'Enjoy it — recovery is when the fitness actually lands. Form is ' + fTxt + '.');
+        return call({level:1, zone:'recovery', v:'Rest day planned', why:'Enjoy it. Recovery is when the fitness actually lands.'});
       }
       if(plan.type === 'indoor' && plan.zone && ZONE_RANK[plan.zone] !== undefined){
         var pz = plan.zone;
         if(ZONE_RANK[pz] <= band.max){
-          return out(zHex(pz), 'On the plan: ' + zLabel(pz), band.why + ' Your planned <b>' + zLabel(pz) + '</b> fits.',
-            pickWorkouts(pz, 2, recent, seed, cap));
+          return call({level:ZONE_LEVEL[pz], zone:pz, v:'On the plan: ' + zLabel(pz), why:'Your calendar and your legs agree. ' + (band.level > ZONE_LEVEL[pz] ? 'You have a bit in hand, so enjoy it.' : 'Go for it.'),
+            picks:pickWorkouts(pz, 2, recent, seed, cap)});
         }
         var alt = band.zones[0];
-        return out('var(--warn)', 'Planned ' + zLabel(pz) + ' — consider easing off',
-          'You planned <b>' + zLabel(pz) + '</b>, but ' + (cap != null
-            ? 'this is your recovery week (<b>' + bs.weekTss + ' of ~' + bs.easyTss + ' TSS</b> so far). Swap to <b>' + zLabel(alt) + '</b> and save the ' + zLabel(pz) + ' for next week.'
-            : 'form is ' + fTxt + yTxt + '. <b>' + zLabel(alt) + '</b> would build more today.'),
-          pickWorkouts(alt, 1, recent, seed, cap).concat(pickWorkouts(pz, 1, recent, seed)));
+        return call({level:band.level, zone:band.zone, v:'Ease off today',
+          why:'You planned <b>' + zLabel(pz) + '</b>, but ' + (cap != null
+            ? 'this is your recovery week (' + wkTxt + ' so far). Ride <b>' + zLabel(alt) + '</b> and save it for next week.'
+            : 'your form is <b>' + signed(tsb) + '</b>' + (hardY ? ' and yesterday was hard' : '') + '. ' + (band.level === 1 ? 'Rest will do more for you today.' : '<b>' + zLabel(alt) + '</b> would build more today.')),
+          picks:pickWorkouts(alt, 1, recent, seed, cap).concat(pickWorkouts(pz, 1, recent, seed))});
       }
       // A run, gym session or outdoor ride: say so, and steer any extra riding.
-      return out(band.c, 'On the plan: ' + (plan.name || 'Session'), band.why + (band.max <= 2 ? ' If you ride as well, keep it easy.' : ''));
+      return call({level:band.level, zone:band.zone, v:'On the plan: ' + escTxt(plan.name || 'Session'), why:band.why + (band.max <= 2 ? ' If you ride as well, keep it easy.' : '')});
     }
 
     var picks = [];
     var per = band.zones.length === 1 ? 2 : 1;   // one zone → two choices from it
     band.zones.forEach(function(z){ picks = picks.concat(pickWorkouts(z, per, recent, seed, cap)); });
-    return out(band.c, band.v, band.why, picks, band.rest);
+    return call({level:band.level, zone:band.zone, v:band.v, why:band.why, picks:picks, note:band.rest});
+  }
+  // Five blocks, taller is harder, like every other block in the app.
+  function intensityHTML(level){
+    if(!level) return '';
+    return '<div class="rx"><p class="rx-t">Recommended intensity</p><div class="rx-b" role="img" aria-label="Recommended intensity: ' + LEVELS[level - 1] + '">' +
+      LEVELS.map(function(l, i){ return '<span' + (i + 1 === level ? ' class="on"' : '') + '><i></i>' + l + '</span>'; }).join('') + '</div></div>';
+  }
+  function zoneStyle(zone){ return zone ? '--z:var(--c-' + zone + ');--zi:var(--on-' + zone + ')' : ''; }
+
+  function coachToday(all, acts, pmc){
+    var t = todayCall(all, acts, pmc);
+    if(!t) return '';
+    if(pmc.series.length < STRIP_MIN_DAYS){   // same rule as the strip: too early to call
+      return '<div class="co-head"><span class="co-lbl">Today</span></div>' + verdictHTML('var(--text-faint)', 'Getting to know you') +
+        '<p class="co-why">After about two weeks of rides, this will show how hard to go each day.</p>';
+    }
+    var noteHTML = t.note ? '<p class="co-note">' + t.note + '</p>' : '';
+    return '<div class="co-head"><span class="co-lbl">Today</span><span class="co-basis">' + t.basis + '</span></div>' +
+      verdictHTML(t.zone ? zHex(t.zone) : 'var(--ok)', t.v) + '<p class="co-why">' + t.why + '</p>' +
+      (t.level ? '<div class="co-blk" style="' + zoneStyle(t.zone) + '">' + intensityHTML(t.level) + '</div>' : '') +
+      (t.picks.length
+        ? '<div class="co-blk"><div class="co-head"><span class="co-lbl">Ride today</span></div><div class="co-list">' + t.picks.map(workoutRow).join('') + '</div>' + noteHTML + '</div>'
+        : noteHTML);
   }
 
-  // Readiness: Form on the Overloaded → Fresh gauge, plus the three numbers.
-  function readinessHTML(t){
-    var pos = (Math.max(0, Math.min(1, (t.tsb + 45) / 75)) * 100).toFixed(1);
-    return '<div class="co-blk co-ready"><div class="co-head"><span class="co-lbl">Readiness</span><span class="co-rword">' + formWord(t.tsb) + '</span></div>' +
-      '<div class="rc-grad"><span class="rc-thumb" style="left:' + pos + '%"></span></div>' +
-      '<div class="rc-ends"><span>Overloaded</span><span>Fresh</span></div>' +
-      '<div class="co-nums">' +
-        '<div><b>' + t.ctl + '</b><span>Fitness</span></div>' +
-        '<div><b>' + signed(t.tsb) + '</b><span>Form</span></div>' +
-        '<div><b>' + t.atl + '</b><span>Fatigue</span></div>' +
-      '</div></div>';
+  // ============================================================
+  // FRONT PAGE STRIP
+  // ============================================================
+  // Sits above the workout list in the colour of today's recommended effort:
+  // the call, six weeks of Form (tap it for Fitness) and the intensity blocks.
+  // Under two weeks of history Form is mostly noise, so it says so instead.
+  var STRIP_DAYS = 42, STRIP_MIN_DAYS = 14;
+  function formLineHTML(series, tsb){
+    var v = series.slice(-STRIP_DAYS).map(function(d){ return d.tsb; }), n = v.length;
+    var hi = Math.max.apply(null, v.concat([8])), lo = Math.min.apply(null, v.concat([-8])), r = hi - lo;
+    function x(i){ return +(i / (n - 1) * 100).toFixed(2); }
+    function y(q){ return +(6 + (hi - q) / r * 88).toFixed(2); }
+    var d = 'M0 ' + y(v[0]);
+    for(var i = 1; i < n - 1; i++) d += 'Q' + x(i) + ' ' + y(v[i]) + ' ' + ((x(i) + x(i + 1)) / 2).toFixed(2) + ' ' + ((y(v[i]) + y(v[i + 1])) / 2).toFixed(2);
+    d += 'L100 ' + y(v[n - 1]);
+    return '<button type="button" class="st-form" data-strip-fitness aria-label="Form ' + signed(tsb) + '. Open Fitness">' +
+      '<span class="st-line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path d="M0 ' + y(0) + 'H100" stroke="currentColor" stroke-width="1" opacity=".3" vector-effect="non-scaling-stroke"/>' +
+        '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' +
+        '<i style="top:' + y(v[n - 1]) + '%"></i></span>' +
+      '<span class="st-num"><span>Form</span><b>' + signed(tsb) + '</b></span></button>';
   }
+  function paintStrip(all){
+    var el = document.getElementById('todayStrip');
+    if(!el || LOG_MODE) return;
+    var acts = all.filter(function(a){ return !a.planned; }), pmc = computePMC(acts), t = null, html, cls = 'strip';
+    function plain(v, why, more){ return '<div class="st-say"><h2>' + v + '</h2><p>' + why + '</p></div>' + (more || ''); }
+    if(!acts.length){
+      html = stravaOn()
+        ? plain('How hard should you ride today?', 'Once your rides are in, this shows how fresh you are and how hard to go.')
+        : plain('How hard should you ride today?', 'Connect Strava and Taco will read your recent training, show how fresh you are, and suggest how hard to go.',
+            '<button type="button" class="lv-pill st-go" data-strip-strava>Connect Strava</button>');
+    } else if(pmc.series.length < STRIP_MIN_DAYS){
+      html = plain('Getting to know you', 'After about two weeks of rides, this will show how fresh you are and how hard to go.');
+    } else {
+      t = todayCall(all, acts, pmc);
+      if(t.zone) cls += ' lit';
+      html = plain(t.v, t.why, '<div class="st-side">' + formLineHTML(pmc.series, t.tsb) + intensityHTML(t.level) + '</div>');
+    }
+    el.className = cls;
+    el.setAttribute('style', t ? zoneStyle(t.zone) : '');
+    el.innerHTML = html;
+    el.hidden = false;
+    els.listPane.classList.add('has-strip');
+    if(typeof alignListChrome === 'function') alignListChrome();
+  }
+  function refreshStrip(){ return rideAll().then(paintStrip).catch(function(e){ console.log('strip skipped:', e && e.message); }); }
+  // A tab left open overnight should wake up to the new day's call.
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && !liveState.active) refreshStrip(); });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    if(e.target.closest('[data-strip-strava]')){ stravaConnect(); return; }
+    if(e.target.closest('[data-strip-fitness]')){
+      trendsTab = 'summary';
+      if(!mqMobile.matches && logDeskView) logDeskView('fitness'); else openTrends();
+    }
+  });
 
   // ============================================================
   // NEXT 4 WEEKS
@@ -324,7 +389,7 @@
     var head = '<div class="co-head"><span class="co-lbl">Next 4 weeks</span><span class="co-basis">' + (bs ? 'Ramp ' + signed(bs.ramp) + ' / wk' : '') + '</span></div>';
     if(!bs){
       return head + verdictHTML('var(--text-faint)', 'Building your picture') +
-        '<p class="co-why">The block view needs about three weeks of rides. Keep logging — it fills in on its own.</p>' +
+        '<p class="co-why">The block view needs about three weeks of rides. Keep logging and it fills in on its own.</p>' +
         weekBlocksHTML(acts, null);
     }
     var last = s[s.length - 1], back = bs.back;
@@ -345,7 +410,7 @@
     var buildTss = bs.buildTss, easyTss = bs.easyTss;
     var c, v, why, plan;
     if(ramp > 7){
-      c = 'var(--danger)'; v = 'Building too fast — back off';
+      c = 'var(--danger)'; v = 'Building too fast, back off';
       why = 'Fitness has jumped <b>+' + ramp + '/week</b>, past the ~7/week most riders can absorb. The risk now is illness or burnout, not under-training.';
       plan = '<b>Take a recovery week now:</b> about <b>' + easyTss + ' TSS</b>, nothing above tempo. You’ll come out of it fitter.';
     } else if(streak >= 3){
@@ -355,20 +420,20 @@
     } else if(ramp < -1){
       var drop = back.ctl > 0 ? Math.round((back.ctl - last.ctl) / back.ctl * 100) : 0;
       c = 'var(--warn)'; v = 'Fitness is slipping';
-      why = 'Fitness is down <b>' + drop + '%</b> over 4 weeks (<b>' + Math.round(back.ctl) + ' → ' + Math.round(last.ctl) + '</b>) — <b>' + rides28 + '</b> ride' + (rides28 === 1 ? '' : 's') + ' in that time vs ' + rides56 + ' the 4 weeks before.';
+      why = 'Fitness is down <b>' + drop + '%</b> over 4 weeks (<b>' + Math.round(back.ctl) + ' → ' + Math.round(last.ctl) + '</b>), with <b>' + rides28 + '</b> ride' + (rides28 === 1 ? '' : 's') + ' in that time vs ' + rides56 + ' the 4 weeks before.';
       plan = '<b>Rebuild gently:</b> 3 rides a week, mostly endurance, for 2 weeks before adding hard intervals back in.';
     } else if(ramp < 2){
-      c = 'var(--text-dim)'; v = pmc.today.tsb > 5 ? 'Fresh — time to build' : 'Holding steady';
+      c = 'var(--text-dim)'; v = pmc.today.tsb > 5 ? 'Fresh, time to build' : 'Holding steady';
       why = 'Fitness is flat (<b>' + signed(ramp) + '/week</b>). Fine for maintaining; to improve, the weekly load has to rise.';
-      plan = '<b>To build:</b> about <b>' + buildTss + ' TSS a week</b> — add a session or extend your longest ride.';
+      plan = '<b>To build:</b> about <b>' + buildTss + ' TSS a week</b>. Add a session or extend your longest ride.';
     } else {
-      c = 'var(--ok)'; v = 'Productive build — keep going';
-      why = 'Fitness is climbing <b>+' + ramp + '/week</b> — a healthy rate you’re absorbing.';
+      c = 'var(--ok)'; v = 'Productive build, keep going';
+      why = 'Fitness is climbing <b>+' + ramp + '/week</b>, a healthy rate you’re absorbing.';
       plan = streak === 2
         ? '<b>One more build week</b> at about <b>' + buildTss + ' TSS</b>, then a recovery week.'
         : '<b>Keep about ' + buildTss + ' TSS a week.</b> Plan a lighter week after your third build week.';
     }
-    if(mixPct && mixPct[0] < 50 && ramp <= 7) plan += ' Most of your time is moderate-to-hard — make one ride a week easy endurance.';
+    if(mixPct && mixPct[0] < 50 && ramp <= 7) plan += ' Most of your time is moderate-to-hard, so make one ride a week easy endurance.';
 
     // The plan reads straight on from the verdict; the ramp and intensity mix
     // sit under the 12-week bars (which show the build streak themselves).
@@ -763,10 +828,13 @@
   }
   // Background refresh (boot, Strava sync, saves): recompute the check for the chip.
   function refreshCoach(){
-    if(typeof rideAll !== 'function') return;
+    if(typeof rideAll !== 'function' || !WORKOUTS.length) return;   // boot calls this once the library is in
     effortBackfill();   // no-op once done (or until the library has loaded)
     outdoorBackfill();  // once per open, when Strava can be read
-    rideAll().then(function(all){ paintFtpHint(ftpCheck(all.filter(function(a){ return !a.planned; }))); }).catch(function(){});
+    rideAll().then(function(all){
+      paintStrip(all);
+      paintFtpHint(ftpCheck(all.filter(function(a){ return !a.planned; })));
+    }).catch(function(e){ console.log('coach refresh skipped:', e && e.message); });
   }
 
   // "View" on a suggestion: open it in the Workouts list so the rider sees the

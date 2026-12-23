@@ -206,19 +206,17 @@
         // (meta under FTP), instead of running to the viewport edge on wide screens.
         var topbar = document.querySelector('.topbar');
         var padR = topbar ? parseFloat(getComputedStyle(topbar).paddingRight) || 22 : 22;
+        // Whatever scrolls loses its scrollbar's width, which the top bar doesn't.
+        // Trim the right gutter by it so everything still ends under FTP.
+        var pane = els.listPane, strip = pane.classList.contains('has-strip'), scroller = strip ? pane : document.querySelector('.list-body');
+        var trimmed = Math.max(0, padR - Math.max(0, scroller.offsetWidth - scroller.clientWidth)) + 'px';
         var ph = document.querySelector('.list-pane .list-top .pane-head');
-        if(ph){ ph.style.paddingLeft = left; ph.style.paddingRight = padR + 'px'; }
+        if(ph){ ph.style.paddingLeft = left; ph.style.paddingRight = strip ? trimmed : padR + 'px'; }
         var idx = document.getElementById('workoutCards');   // line the index up too
-        if(idx){
-          idx.style.paddingLeft = left;
-          // The list scrolls, so its scrollbar steals width the (non-scrolling)
-          // top bar + filter row don't lose. Trim the index's right gutter by the
-          // scrollbar width so the meta's right edge still meets FTP / sort.
-          var listBody = document.querySelector('.list-body');
-          var sb = listBody ? Math.max(0, listBody.offsetWidth - listBody.clientWidth) : 0;
-          idx.style.paddingRight = Math.max(0, padR - sb) + 'px';
-        }
+        if(idx){ idx.style.paddingLeft = left; idx.style.paddingRight = trimmed; }
+        pane.style.setProperty('--gl', left); pane.style.setProperty('--gr', trimmed);
       }
+      alignListChrome = alignFilterRow;
       function reflowChrome(){ moveUnderline(); alignFilterRow(); }
       requestAnimationFrame(function(){ requestAnimationFrame(reflowChrome); });
       window.addEventListener('load', reflowChrome);

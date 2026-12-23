@@ -11,7 +11,11 @@
   // calendar shows the whole week, not just what happened on the trainer.
   var RIDE_DB = 'ftpPlanRides', RIDE_STORE = 'rides';
   var rideDbPromise = null;
+  // Modules run top to bottom, and a few earlier ones refresh the coach as they
+  // start. Before the names above are set this would open a stray, empty database
+  // and report "no rides", so refuse until they are.
   function rideDb(){
+    if(!RIDE_DB) return Promise.reject(new Error('ride log not ready yet'));
     if(rideDbPromise) return rideDbPromise;
     rideDbPromise = new Promise(function(resolve, reject){
       if(!window.indexedDB){ reject(new Error('IndexedDB unavailable')); return; }

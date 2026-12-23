@@ -524,30 +524,18 @@
     document.addEventListener('keydown', function(e){ if(!els.findModal.hidden && e.key === 'Escape') closeFindAndBrowse(); });
   }
 
-  // ---- list zero-state ----
-  // Until the rider searches or filters, the whole list sits blurred behind a
-  // single "Find a workout" call, so the library isn't a wall on open. Engaging
-  // (a pick, or "browse all") clears it for the session; Reset brings it back.
-  var browseAll = false, findLandingDone = LOG_MODE;   // the log page never lands on Quick Pick
+  // ---- opening screen ----
+  // The app opens on the list, under the Today strip. Quick Pick is a button,
+  // never something to dismiss first.
+  var browseAll = true;
   function isZeroQuery(){
     return filters.duration === null && filters.zone === null && filters.spice === null &&
            filters.shape === null && !filters.starredOnly && !(filters.search && filters.search.trim());
   }
-  // The opening screen is now Quick Pick itself: on a fresh zero-state the Find
-  // modal opens over the list (its own scrim dims it), instead of a blurred veil
-  // with a prompt card. Dismissing it (any way) reveals the full list.
   function updateListZero(){
     if(!els.listZero || !els.listPane) return;
-    var show = isZeroQuery() && !browseAll && WORKOUTS.length > 0;
-    els.listPane.classList.remove('zero-on');   // no blurred veil any more
+    els.listPane.classList.remove('zero-on');
     els.listZero.hidden = true;
-    if(show && !findLandingDone && els.findModal){
-      var intro = document.getElementById('introModal');
-      if(!(intro && intro.style.display !== 'none')){   // let the first-run FTP intro go first
-        findLandingDone = true;
-        openFindModal();
-      }
-    }
   }
   if(els.listZeroGo) els.listZeroGo.addEventListener('click', openFindModal);
   // The Quick Pick button in the filter row (the old result-count slot). Opens
@@ -561,8 +549,15 @@
     var body = document.querySelector('.list-body');
     var top = document.getElementById('listTop');
     if(!body || !top) return;
-    var sync = function(){ top.classList.toggle('is-stuck', body.scrollTop > 2); };
+    // With the Today strip up, the whole pane scrolls and the row sticks once
+    // the strip has gone by.
+    var pane = els.listPane;
+    var sync = function(){
+      var strip = document.getElementById('todayStrip');
+      top.classList.toggle('is-stuck', pane.classList.contains('has-strip') ? pane.scrollTop > strip.offsetHeight + 2 : body.scrollTop > 2);
+    };
     body.addEventListener('scroll', sync, {passive:true});
+    pane.addEventListener('scroll', sync, {passive:true});
     sync();
   })();
   if(els.listZeroBrowse) els.listZeroBrowse.addEventListener('click', function(){

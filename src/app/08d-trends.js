@@ -145,8 +145,8 @@
   // on rather than snapped in. Honours prefers-reduced-motion.
   var fitAnim = null;
   function drawFitness(cv, series, rangeDays, noAnim){
-    var W = cv.clientWidth || 720, H = 210, ctx = setupCanvas(cv, W, H);
-    var padL = 38, padR = 14, padT = 12, padB = 24;
+    var W = cv.clientWidth || 720, H = W < 600 ? 200 : 260, ctx = setupCanvas(cv, W, H);
+    var padL = 34, padR = 12, padT = 12, padB = 26, thick = W < 600 ? 3.5 : 4.5;
     var accent = cssVar('--accent') || '#6E8BFF';
     var faint = cssVar('--text-faint') || '#7E869E', grid = gridColor();
     var freshFill = tint('--ok', 0.34), fatigFill = tint('--danger', 0.30);
@@ -160,16 +160,16 @@
     function line(key, colour, width){
       ctx.beginPath();
       view.forEach(function(d, i){ var px = x(d.t), py = y(d[key]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
     }
     // Draw one frame at reveal fraction p (0..1): axes full, data clipped in.
     function frame(p){
       ctx.clearRect(0, 0, W, H);
-      ctx.font = '10px ' + IMG_MONO; ctx.textBaseline = 'middle';
-      for(var g = 0; g <= 4; g++){
-        var lv = vMax * g / 4, gy = y(lv);
+      ctx.font = '500 12px ' + IMG_MONO; ctx.textBaseline = 'middle';
+      for(var g = 0; g <= 2; g++){
+        var lv = vMax * g / 2, gy = y(lv);
         ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
-        ctx.fillStyle = faint; ctx.textAlign = 'right'; ctx.fillText(Math.round(lv), padL - 6, gy);
+        ctx.fillStyle = faint; ctx.textAlign = 'left'; ctx.fillText(Math.round(lv), 0, gy);
       }
       ctx.save();
       ctx.beginPath(); ctx.rect(padL, 0, Math.max(0, (W - padL - padR) * p), H); ctx.clip();
@@ -183,9 +183,13 @@
         ctx.fill();
       }
       // no Fatigue line: the band's outer edge is Fatigue, its colour says which leads
-      line('ctl', accent, 2.6);                                               // fitness, solid ink
+      line('ctl', accent, thick);                                             // fitness, solid ink
       monthTicks(ctx, view, x, H, faint);
       ctx.restore();
+      if(p >= 1){   // today
+        var e = view[view.length - 1];
+        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x(e.t), y(e.ctl), thick * 1.6, 0, Math.PI * 2); ctx.fill();
+      }
     }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce || noAnim){ frame(1); return; }   // static when drawn on a tab switch (the reveal can stall if the pane isn't painting)
@@ -197,56 +201,6 @@
       fitAnim = (p < 1) ? requestAnimationFrame(stepFrame) : null;
     }
     fitAnim = requestAnimationFrame(stepFrame);
-  }
-
-  // Form (TSB = Fitness − Fatigue) on its own zero-centred axis, coloured by
-  // sign: green above the line (fresh), red below (fatigued).
-  function drawForm(cv, series, rangeDays){
-    var W = cv.clientWidth || 720, H = cv.clientHeight || 168, ctx = setupCanvas(cv, W, H);
-    var padL = 34, padR = 62, padT = 12, padB = 24;
-    var accent = cssVar('--accent') || '#444';
-    var faint = cssVar('--text-faint') || '#7E869E', grid = gridColor();
-    ctx.clearRect(0, 0, W, H);
-    if(series.length < 2){ ctx.fillStyle = faint; ctx.font = '13px ' + IMG_SANS; ctx.textAlign = 'center'; ctx.fillText('Not enough history yet', W/2, H/2); return; }
-    var view = rangeView(series, rangeDays);
-    var t0 = view[0].t, t1 = view[view.length - 1].t, span = Math.max(1, t1 - t0);
-    // Floor at 35 so the productive (−10 to −30) and overreach bands stay on chart.
-    var tsbAbs = Math.max(35, Math.max.apply(null, view.map(function(d){ return Math.abs(d.tsb); })) || 35);
-    function x(t){ return padL + (t - t0) / span * (W - padL - padR); }
-    function y(v){ return padT + (tsbAbs - v) / (2 * tsbAbs) * (H - padT - padB); }
-    // target-zone bands (clamped to the visible range)
-    function band(lo, hi, fill){
-      var yt = y(Math.min(hi, tsbAbs)), yb = y(Math.max(lo, -tsbAbs));
-      ctx.fillStyle = fill; ctx.fillRect(padL, yt, W - padL - padR, yb - yt);
-    }
-    // Monotone: no loud zone bands — the right-margin labels and the zero line
-    // carry the meaning, in keeping with the typographic style.
-    ctx.font = '9px ' + IMG_MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = faint;
-    ctx.fillText('Fresh', W - padR + 6, y(15));
-    ctx.fillText('Maintain', W - padR + 6, y(-2.5));
-    ctx.fillText('Productive', W - padR + 6, y(-20));
-    ctx.fillText('Overreach', W - padR + 6, y(Math.min(-38, (-30 - tsbAbs) / 2)));
-    ctx.font = '10px ' + IMG_MONO; ctx.textBaseline = 'middle';
-    var zeroLine = 'rgba(' + (cssVar('--ink-rgb') || '128,128,128') + ',0.22)';
-    [tsbAbs, 0, -tsbAbs].forEach(function(lv){
-      var gy = y(lv);
-      ctx.strokeStyle = (lv === 0) ? zeroLine : grid; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
-      ctx.fillStyle = faint; ctx.textAlign = 'right'; ctx.fillText((lv > 0 ? '+' : '') + Math.round(lv), padL - 6, gy);
-    });
-    // fill each segment down to the zero line, coloured by sign
-    for(var i = 1; i < view.length; i++){
-      var a = view[i-1], b = view[i], pos = b.tsb >= 0;
-      ctx.beginPath();
-      ctx.moveTo(x(a.t), y(a.tsb)); ctx.lineTo(x(b.t), y(b.tsb));
-      ctx.lineTo(x(b.t), y(0)); ctx.lineTo(x(a.t), y(0)); ctx.closePath();
-      ctx.fillStyle = tint('--accent', 0.07);
-      ctx.fill();
-      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.tsb)); ctx.lineTo(x(b.t), y(b.tsb));
-      ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
-    }
-    monthTicks(ctx, view, x, H, faint);
   }
 
   // Tall, narrow bar chart: one horizontal bar per duration, shortest (15s) at
@@ -296,7 +250,7 @@
   try{ var _wm = localStorage.getItem(WEEKMETRIC_KEY); if(_wm === 'hours' || _wm === 'tss') weekMetric = _wm; }catch(e){}
   var lastActs = null;    // kept so the trend toggle can redraw without recomputing
   var lastPmc = null;     // kept so a sub-tab switch can redraw its charts
-  var trendsTab = 'summary';   // Fitness sub-tab: 'summary' | 'performance' | 'power'
+  var trendsTab = 'summary';   // Fitness sub-tab: 'summary' | 'power' | 'beta'
   function fmtHrs(sec){ var h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h ? h + 'h ' + (m<10?'0':'') + m + 'm' : m + 'm'; }
 
   // ---- 12-week trend (weekly TSS or hours) — a line chart ----
@@ -343,7 +297,7 @@
       var h = v > 0 ? Math.max(2, y(0) - y(v)) : 0; if(!h) return;
       ctx.globalAlpha = (hoverIdx != null && hoverIdx !== i) ? 0.5 : 1;
       ctx.fillStyle = i === n - 1 ? nowC : info.light[i] ? lightC : buildC;
-      roundRect(ctx, bx(i), y(0) - h, bw, h, 2); ctx.fill();
+      roundRect(ctx, bx(i), y(0) - h, bw, h, 5); ctx.fill();
     });
     ctx.globalAlpha = 1;
     if(cap){   // this week's ceiling, dashed
@@ -521,10 +475,10 @@
       lastActs = acts;
 
       // Split into sub-tabs so each view breathes (Form was getting squished and
-      // the page scrolled too far): Summary (today + this week), Performance
-      // (fitness/fatigue + form), Power (records), Beta (charts on trial, 08g).
+      // the page scrolled too far): Summary (fitness and fatigue, today, the
+      // weeks), Power (records), Beta (charts on trial, 08g).
       var subNav = '<div class="tr-subtabs"><div class="tr-subtab-list">' +
-        [['summary','Summary'],['performance','Performance'],['power','Power'],['beta','Beta']].map(function(t){
+        [['summary','Summary'],['power','Power'],['beta','Beta']].map(function(t){
           return '<button type="button" class="tr-subtab' + (trendsTab===t[0]?' on':'') + '" data-pane="' + t[0] + '">' + t[1] + '</button>';
         }).join('') + '<span class="tr-subunderline"></span></div></div>';
 
@@ -532,21 +486,19 @@
       // to ride) and the weeks (block verdict, this week, 12-week bars). The
       // week is shown plain — no "vs last week": beating last week every week
       // isn't the goal; in a recovery week it's measured against a ceiling.
-      var summaryPane = '<section class="tr-tab' + (trendsTab==='summary'?' on':'') + '" data-pane="summary">' +
-        (today ? coachSummaryHTML(all, acts, pmc, chk) : '<div class="tr-status tr-status-empty"><p>Log a ride to see your fitness.</p></div>') +
-      '</section>';
-
-      var perfPane = '<section class="tr-tab' + (trendsTab==='performance'?' on':'') + '" data-pane="performance">' +
-        '<div class="tr-card tr-perf">' +
-          '<div class="tr-card-head"><h3>Fitness &amp; Fatigue' +
-            '<span class="tr-help"><button class="help-dot" type="button" aria-label="About Fitness and Fatigue">?</button>' +
-              '<span class="tr-help-tip">Fitness (the line) is a 42-day load average, Fatigue a 7-day. The shaded band runs from Fitness to Fatigue: green when you&#39;re fresh, red when fatigue leads.</span></span></h3>' +
+      // The chart leads: it's the most useful thing on the page.
+      var fitTop = today ? '<div class="fit-top">' +
+          '<div class="fit-nums">' +
+            '<div class="lv-num"><span>Fitness</span><b>' + today.ctl + '</b><small>42-day load</small></div>' +
+            '<div class="lv-num"><span>Form <button class="help-dot" id="formHelp" type="button" aria-label="What the Form zones mean">?</button></span><b>' + signed(today.tsb) + '</b><small>' + formWord(today.tsb) + '</small></div>' +
+            '<div class="lv-num"><span>Fatigue</span><b>' + today.atl + '</b><small>7-day load</small></div>' +
+          '</div>' +
+          '<div class="fit-chart"><canvas class="tr-canvas" id="fitCanvas"></canvas>' +
             '<div class="tr-legend"><span class="k ctl">Fitness</span><span class="k fresh fill">Fresh</span><span class="k fatig fill">Fatigued</span></div></div>' +
-          '<canvas class="tr-canvas" id="fitCanvas"></canvas>' +
-          '<div class="tr-form-strip"><div class="tr-card-head"><h3>Form</h3>' +
-            '<button class="help-dot" id="formHelp" type="button" aria-label="What the Form zones mean">?</button></div>' +
-            '<canvas class="tr-canvas tr-form-canvas" id="formCanvas"></canvas></div>' +
-        '</div>' +
+        '</div>' : '';
+
+      var summaryPane = '<section class="tr-tab' + (trendsTab==='summary'?' on':'') + '" data-pane="summary">' +
+        fitTop + (today ? coachSummaryHTML(all, acts, pmc, chk) : '<div class="tr-status tr-status-empty"><p>Log a ride to see your fitness.</p></div>') +
       '</section>';
 
       var powerPane = '<section class="tr-tab' + (trendsTab==='power'?' on':'') + '" data-pane="power">' +
@@ -560,7 +512,7 @@
         '</div>' +
       '</section>';
 
-      els.trendsBody.innerHTML = subNav + summaryPane + perfPane + powerPane + betaPaneHTML(acts, trendsTab === 'beta');
+      els.trendsBody.innerHTML = subNav + summaryPane + powerPane + betaPaneHTML(acts, trendsTab === 'beta');
       // Range selector moves inline with the sub-tabs (right side).
       var subtabsRow = els.trendsBody.querySelector('.tr-subtabs');
       if(subtabsRow && els.trendsRange) subtabsRow.appendChild(els.trendsRange);
@@ -576,8 +528,11 @@
   // Draw only the charts in the active sub-tab — hidden canvases size to 0, so
   // each is (re)drawn when its tab becomes visible.
   function drawTab(t){
-    if(t === 'summary'){ if(lastActs) drawWeeklyTrend(lastActs); }
-    else if(t === 'performance'){ if(lastPmc){ drawFitness(document.getElementById('fitCanvas'), lastPmc.series, trendsRange, true); drawForm(document.getElementById('formCanvas'), lastPmc.series, trendsRange); } }
+    if(t === 'summary'){
+      var fc = document.getElementById('fitCanvas');
+      if(fc && lastPmc) drawFitness(fc, lastPmc.series, trendsRange, true);
+      if(lastActs) drawWeeklyTrend(lastActs);
+    }
     else if(t === 'power'){
       if(lastCurve) drawPowerCurve(document.getElementById('pcCanvas'), lastCurve, pcUnit);
       if(lastHistActs) drawFtpHistory(document.getElementById('ftpHistCanvas'), lastHistActs);
@@ -613,10 +568,9 @@
   function paintRangeButtons(){
     els.trendsRange.innerHTML = RANGES.map(function(r){ return '<button type="button" class="tr-range-btn' + (r[0] === trendsRange ? ' on' : '') + '" data-days="' + r[0] + '">' + r[1] + '</button>'; }).join('');
   }
-  // The range only scales the Fitness/Fatigue + Form charts, so it lives with
-  // the Performance tab and hides on Summary and Power.
+  // The range only scales the Fitness and Fatigue chart, so it hides elsewhere.
   function updateRangeVisibility(){
-    if(els.trendsRange) els.trendsRange.style.display = (trendsTab === 'performance') ? '' : 'none';
+    if(els.trendsRange) els.trendsRange.style.display = (trendsTab === 'summary') ? '' : 'none';
   }
   els.trendsRange.addEventListener('click', function(e){
     var b = e.target.closest('[data-days]'); if(!b) return;

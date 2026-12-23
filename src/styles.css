@@ -2952,10 +2952,7 @@
 
   /* 2 · Performance: the Fitness/Fatigue chart with the Form chart beneath it,
      each now with room to breathe (its own tab). */
-  .tr-perf #fitCanvas{height:230px;}
-  .tr-form-strip{margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);}
   .tr-fs-head{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;}
-  .tr-form-canvas{height:170px;}
 
   /* 3 · This week (Summary tab) + Power (own tab). */
   .tr-wk-stats{display:flex;gap:9px;margin-bottom:14px;}
@@ -3675,3 +3672,67 @@
   /* Fixed-width digits only where numbers tick or line up. On whole pages they
      also stretch the hyphens in ordinary words. */
   .lv-strip,.lv-num,.lv-g,.lv-trim b,.log-entry b,.log-week b,.watt-cell,.pct-cell,.wc-val,.tl-scrub-t,.dv-row b,.card-dur,.wk-meta{font-variant-numeric:tabular-nums;}
+
+  /* ---------- TODAY STRIP ----------
+     A band in the colour of today's recommended effort. It scrolls away with
+     the list; the filter row sticks. */
+  .strip[hidden]{display:none;}
+  .strip{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:0 56px;align-items:center;flex:none;
+    padding:26px var(--gr,22px) 24px var(--gl,40px);background:var(--bg-card-hover);color:var(--text-strong);
+  }
+  .strip.lit{background:var(--z);color:var(--zi);}
+  .st-say h2{margin:0;font:400 52px/1 var(--head);text-wrap:balance;}
+  .st-say p{margin:12px 0 0;font-size:16px;line-height:1.45;max-width:46ch;}
+  .st-say b{font-weight:600;}
+  .st-go{justify-self:end;}
+  .st-side{min-width:0;}
+  .st-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+  .st-form:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:6px;}
+  .st-line{position:relative;display:block;height:70px;}
+  .st-line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  .st-line i{position:absolute;right:-7px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:currentColor;}
+  .st-num{min-width:78px;}
+  .st-num span{display:block;font-size:14px;font-weight:500;}
+  .st-num b{display:block;font:400 56px/1 var(--head);}
+  /* Recommended intensity: five blocks, taller is harder. */
+  .rx-t{margin:0 0 6px;font-size:14px;font-weight:500;}
+  .strip .rx{margin-top:14px;}
+  .rx-b{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end;}
+  .rx-b span{display:block;font-size:12px;white-space:nowrap;opacity:.72;}
+  .rx-b span.on{font-weight:600;opacity:1;}
+  .rx-b i{display:block;border-radius:5px;margin-bottom:6px;background:currentColor;opacity:.28;height:10px;}
+  .rx-b span:nth-child(2) i{height:16px;}.rx-b span:nth-child(3) i{height:23px;}.rx-b span:nth-child(4) i{height:31px;}.rx-b span:nth-child(5) i{height:40px;}
+  .rx-b span.on i{opacity:1;}
+  .co-blk .rx-b span.on i{background:var(--z);}
+  .co-blk .rx-b i{opacity:.14;}
+  .list-pane.has-strip{overflow-y:auto;overflow-x:hidden;display:block;}
+  .has-strip .list-body{overflow:visible;}
+  .has-strip .list-top{position:sticky;top:0;z-index:4;}
+
+  /* ---------- FITNESS: the chart leads ---------- */
+  .fit-top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 44px;align-items:center;margin:26px 0 34px;padding-bottom:30px;border-bottom:1px solid var(--border-soft);}
+  .fit-nums{display:flex;flex-direction:column;gap:14px;color:var(--text-strong);}
+  .fit-nums .lv-num b{font-size:56px;}
+  .fit-nums .help-dot{vertical-align:middle;margin-left:4px;}
+  .fit-chart .tr-legend{justify-content:flex-start;margin-top:10px;padding-left:34px;}
+  .fit-chart .tr-canvas{display:block;width:100%;}
+  .co-sum .co-verdict{font-size:32px;line-height:1.05;}
+  .co-sum .co-verdict .co-pip{margin-top:.36em;}
+  .co-sum .co-why{font-size:14px;line-height:1.6;}
+  .co-nums b{font:400 40px/1 var(--head);}
+
+  @media(max-width:900px){
+    .strip{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px 16px 18px;}
+    .st-say h2{font-size:38px;}
+    .st-say p{margin-top:8px;font-size:15px;}
+    .st-go{justify-self:start;}
+    .st-line{height:52px;}
+    .st-num b{font-size:46px;}
+    #appShell[data-tab="workouts"] .list-pane.has-strip{display:block;overflow-y:auto;overflow-x:hidden;}
+    .fit-top{grid-template-columns:minmax(0,1fr);gap:18px;margin:18px 0 26px;padding-bottom:24px;}
+    .fit-nums{flex-direction:row;justify-content:space-between;}
+    .fit-nums .lv-num b{font-size:46px;}
+    .co-sum .co-verdict{font-size:28px;}
+    .co-nums b{font-size:34px;}
+  }

@@ -10,7 +10,6 @@
     filters.search = ''; filters.starredOnly = false;   // sort is a preference; it survives a reset
     els.searchBox.value = '';
     els.sortMenu.style.display = 'none';
-    browseAll = false;   // Reset returns to the guided zero-state
     renderSortMenu();
     updateStarFilterUI();
     render();   // recommendations on/off is a preference, not a filter — it stays

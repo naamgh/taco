@@ -18,6 +18,7 @@
   // <html> with data-mode="log" and data-app-url (where the full app lives).
   var LOG_MODE = document.documentElement.getAttribute('data-mode') === 'log';
   var APP_URL = document.documentElement.getAttribute('data-app-url') || './';
+  var alignListChrome = null;   // set by the desktop nav (10): lines the strip, filters and list up
   var logDeskView = null;   // set by the desktop nav (10) so log mode (11) can open a view
 
   // Populated from library.json at startup.
