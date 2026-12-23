@@ -243,7 +243,6 @@
     trPower: document.getElementById('trPower'),
     trHr: document.getElementById('trHr'),
     trTarget: document.getElementById('trTarget'),
-    trIntensity: document.getElementById('trIntensity'),
     liveIntensity: document.getElementById('liveIntensity'),
     intMinus: document.getElementById('intMinus'),
     intPlus: document.getElementById('intPlus'),

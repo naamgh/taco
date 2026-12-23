@@ -828,10 +828,9 @@
     LV.inner = LV.tank.parentNode;
     LV.wet = wet;
     LV.clk = document.getElementById('lvClk');
-    LV.blocks = document.getElementById('lvBlocks');
-    LV.past = document.getElementById('lvPast');
-    LV.ahead = document.getElementById('lvAhead');
-    LV.head = document.getElementById('lvHead');
+    LV.sky = [].map.call(LV.tank.querySelectorAll('.lv-sky'), function(n){
+      return {box:n, past:n.querySelector('.lv-past'), ahead:n.querySelector('.lv-ahead'), head:n.querySelector('u'), at:n.querySelector('em')};
+    });
     LV.f = {};
     [].forEach.call(LV.tank.querySelectorAll('[data-f]'), function(n){
       var k = n.getAttribute('data-f'); (LV.f[k] = LV.f[k] || []).push(n);
@@ -889,7 +888,7 @@
     lvPut('seg', soon ? 'Get ready' : legName(step));
     var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
     lvPut('next', next
-      ? (soon ? '' : 'Next: ') + legName(next) + ', ' + fmtMin(next.seconds / 60) + (nextW !== null ? ' at ' + nextW + ' W' : '')
+      ? (soon ? '' : 'Next: ') + legName(next) + ', ' + fmtMin(next.seconds / 60) + (nextW !== null ? ' at ' + nextW + '\u00a0W' : '')
       : 'Last one, then you\u2019re done');
 
     var clock = clockText(liveState.remaining);
@@ -900,19 +899,22 @@
       });
       if(LV.clockLen !== clock.length){ LV.clockLen = clock.length; sizeClock(); }
     }
-    els.trTotalTime.textContent = clockText(liveState.elapsedTotal);
-    var totalEl = document.getElementById('lvTotal');
-    totalEl.textContent = clockText(liveState.totalSeconds);
+    var gone = clockText(liveState.elapsedTotal), whole = 'of ' + clockText(liveState.totalSeconds);
+    lvPut('el', gone);
+    lvPut('total', whole);
+    lvPut('at', gone + ' ' + whole);   // phone: rides along above the skyline
 
     var intLocked = intensityLocked();
     var tw = hasFtp() ? targetWatts(step) : null;   // no FTP, no made-up target
     if(step.pct === null) lvPut('tgt', 'Max');
     else lvNum('tgt', tw);
-    // A ramp also says where it is heading.
-    lvPut('tgtNote', step.pct !== null && isRamp(step) && hasFtp() ? 'to ' + Math.round(watts(step.pctEnd) * factorFor(step)) + ' W' : '');
+    // A ramp also says where it is heading, and a trimmed ride by how much.
+    var note = [];
+    if(step.pct !== null && isRamp(step) && hasFtp()) note.push('to ' + Math.round(watts(step.pctEnd) * factorFor(step)) + ' W');
+    if(!intLocked && Math.round(liveState.workFactor * 100) !== 100) note.push('at ' + Math.round(liveState.workFactor * 100) + '%');
+    lvPut('tgtNote', note.join(', '));
     lvShow('test', step.pct === null ? els.liveTestNote.textContent : '');
 
-    lvPut('effort', intLocked ? 'locked' : Math.round(liveState.workFactor * 100) + '%');
     lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked || step.pct === null); });
 
     var cue = step.pct === null ? '' : (step.cue || '');
@@ -993,22 +995,35 @@
     if(!LV.raf) LV.raf = requestAnimationFrame(liveFrame);
   }
 
-  // The workout along the bottom. Blocks follow the trims in height and colour.
-  // They carry no labels, except their new watts for a moment after a trim.
+  // The workout as a skyline, edge to edge along the bottom of the liquid and
+  // drawn as shades of whatever colour is behind it, so it can never vanish into
+  // a block's own colour. Heights follow the trims. No labels, except each
+  // effort's new watts for a moment after a trim.
   function drawLiveBlocks(){
-    var W = LV.blocks.clientWidth, H = LV.blocks.clientHeight;
-    if(!W || !H) return;
+    var W = LV.sky[0].box.clientWidth, H = LV.sky[0].box.clientHeight, total = liveState.totalSeconds;
+    if(!W || !H || !total) return;
     var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
-    var svg = blockSvg(liveState.flat.map(function(s, i){
-      var sf = factorFor(s), z = blockZone(s, sf), text = '';
-      if(flash) text = s.pct !== null ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
-      return {len:s.seconds, a:s.pct === null ? null : s.pct * sf, b:s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf,
-        zone:ZONES[z] ? z : 'recovery', text:text, i:i};
-    }), W, H, small ? 1.5 : 3, small ? 2.5 : 5, Math.min(flash ? (small ? 12 : 17) : 22, H * 0.36));
-    LV.past.innerHTML = svg;
-    LV.ahead.innerHTML = svg;
-    LV.labels = [].slice.call(LV.ahead.querySelectorAll('text'));
-    LV.labelIdx = null;
+    var gap = small ? 1.5 : 3, radius = small ? 3 : 6, px = small ? 13 : 20, at = 0, out = '', labels = '';
+    liveState.flat.forEach(function(s, i){
+      var sf = factorFor(s), a = s.pct === null ? null : s.pct * sf, b = s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf;
+      var x0 = at / total * W + gap / 2; at += s.seconds;
+      var x1 = at / total * W - gap / 2;
+      if(x1 < x0 + 0.8){ var m = (x0 + x1) / 2; x0 = m - 0.4; x1 = m + 0.4; }
+      var q = Math.min(radius, (x1 - x0) / 2), yA = H - blockFrac(a) * H, yB = H - blockFrac(b) * H;
+      function f(v){ return v.toFixed(2); }
+      // Runs past the bottom edge, so only the top corners are round.
+      out += '<path data-i="' + i + '" d="M' + f(x0 + q) + ' ' + (H + 10) + 'L' + f(x0 + q) + ' ' + f(yA + q) + 'L' + f(x1 - q) + ' ' + f(yB + q) + 'L' + f(x1 - q) + ' ' + (H + 10) + 'Z"' +
+        ' fill="currentColor" stroke="currentColor" stroke-width="' + f(q * 2) + '" stroke-linejoin="round"/>';
+      if(flash && s.pct !== null){
+        var w = '' + Math.round(watts(Math.max(s.pct, isRamp(s) ? s.pctEnd : s.pct)) * sf);
+        if(x1 - x0 > w.length * px * 0.44 + 8) labels += '<text data-i="' + i + '" x="' + f((x0 + x1) / 2) + '" y="' + f(Math.min(H - 7, Math.max(yA, yB) + px + 3)) + '" text-anchor="middle" font-size="' + px + '" fill="currentColor">' + w + '</text>';
+      }
+    });
+    LV.sky.forEach(function(s){
+      s.past.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><g opacity=".12">' + out + '</g></svg>';
+      s.ahead.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + labels + '</svg>';
+    });
+    LV.skyIdx = null;
   }
 
   // The plots show the whole ride so far. The line grows across for the first
@@ -1116,13 +1131,19 @@
     LV.wet.style.clipPath = 'path("' + d + 'L' + W + ' ' + H + 'Z")';
 
     var pct = Math.min(100, t / liveState.totalSeconds * 100).toFixed(3) + '%';
-    LV.head.style.left = pct;
-    LV.ahead.style.clipPath = 'inset(0 0 0 ' + pct + ')';
-    // The block being ridden drops its label: the countdown says it better.
-    if(LV.labels && LV.labelIdx !== liveState.idx){
-      LV.labelIdx = liveState.idx;
-      LV.labels.forEach(function(n){ n.style.display = +n.getAttribute('data-i') > liveState.idx ? '' : 'none'; });
-    }
+    var here = LV.skyIdx !== liveState.idx;
+    LV.skyIdx = liveState.idx;
+    LV.sky.forEach(function(s){
+      s.head.style.left = pct;
+      s.at.style.setProperty('--at', pct);
+      s.past.style.clipPath = 'inset(0 calc(100% - ' + pct + ') 0 0)';
+      s.ahead.style.clipPath = 'inset(0 0 0 ' + pct + ')';
+      if(here) [].forEach.call(s.ahead.querySelectorAll('[data-i]'), function(n){
+        var i = +n.getAttribute('data-i');
+        if(n.tagName === 'text') n.style.display = i > liveState.idx ? '' : 'none';
+        else n.setAttribute('opacity', i === liveState.idx ? 0.46 : 0.24);   // the one you're in stands out
+      });
+    });
     paintTips();
   }
   function liveFrame(ts){
@@ -1164,7 +1185,7 @@
   }
 
   window.addEventListener('resize', layoutLive);
-  if(window.ResizeObserver) [LV.tank, LV.clk, LV.blocks].forEach(function(n){ new ResizeObserver(layoutLive).observe(n); });
+  if(window.ResizeObserver) [LV.tank, LV.clk, LV.sky[0].box].forEach(function(n){ new ResizeObserver(layoutLive).observe(n); });
 
   // ---- workout summary ----
   function computeSummary(samples){

@@ -34,6 +34,13 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   entries are blocks: colour = zone (`entryColor`), height = load.
 - Page gutters come from the nav via `--gl` / `--gr` / `--gp` (10-desktop-nav.js).
 
+## Ride screen
+- The liquid fills the whole screen; `drawLiveBlocks` draws the workout as a skyline along
+  its bottom edge in shades of `currentColor`. No block times.
+- Heart rate and cadence plots show the whole ride so far.
+- Down/up arrows beside Target trim the whole ride. Number boxes have fixed widths so the
+  arrows never move under a finger.
+
 ## Phone layout
 - Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No
   pop-ups or Close buttons for these; `#sideMenu` moves into the You page on phones.
