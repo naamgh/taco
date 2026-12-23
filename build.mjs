@@ -47,7 +47,7 @@ const html =
 function logPage(appUrl) {
   const swaps = [
     ['<html lang="en">', '<html lang="en" data-mode="log" data-app-url="' + appUrl + '">'],
-    ['<title>Indoor Training Console</title>', '<title>Training Log</title>'],
+    ['<title>Taaco</title>', '<title>Taaco Log</title>'],
     ['href="manifest.webmanifest"', 'href="log.webmanifest"'],
   ];
   let out = html;

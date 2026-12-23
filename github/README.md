@@ -1,4 +1,4 @@
-# Indoor Training Console
+# Taaco
 
 A single-page indoor cycling app: a library of 500+ structured workouts, ERG control of a
 smart trainer over Web Bluetooth, live power / heart rate / cadence, auto-pause, ramp and
@@ -40,7 +40,7 @@ press **Start Workout**. The Guide button at the bottom of the filter panel has 
 version of everything, including keyboard shortcuts.
 
 **Install as an app:** in Chrome, the install icon in the address bar (or menu → *Install
-Indoor Training Console*) gives you a frameless window and an icon in the Start menu.
+Taaco*) gives you a frameless window and an icon in the Start menu.
 
 ## Uploading straight to Strava
 

@@ -238,21 +238,26 @@
 
       var FACETS = [['zone','Zone'],['duration','Time'],['shape','Shape'],['spice','Spice']];
       function facetText(key){
-        if(key === 'zone')     return filters.zone ? (ZONES[filters.zone] ? ZONES[filters.zone].label : filters.zone) : 'All';
+        if(key === 'zone')     return filters.zone && filters.zone !== 'test' ? (ZONES[filters.zone] ? ZONES[filters.zone].label : filters.zone) : 'All';
         if(key === 'duration') return filters.duration != null ? (filters.duration + ' min') : 'Any';
         if(key === 'shape')    return filters.shape ? shapeLabel(filters.shape) : 'Any';
         if(key === 'spice')    return filters.spice ? (SPICE_LABEL[filters.spice] || filters.spice) : 'Any';
         return '';
       }
-      function facetSet(key){ return key === 'duration' ? filters.duration != null : !!filters[key]; }
+      // The tests have a button of their own, so they don't light up Zone too.
+      function facetSet(key){ return key === 'duration' ? filters.duration != null : !!filters[key] && filters[key] !== 'test'; }
       var built = false;
       function buildFacets(){
         if(!facets || !filterOpts) return;
         facets.innerHTML = FACETS.map(function(p){
-          return '<button class="df" type="button" data-facet="' + p[0] + '"><span class="df-k">' + p[1] + '</span> <b class="df-v"></b></button>';
+          return '<button class="df" type="button" data-facet="' + p[0] + '"><span class="df-k">' + p[1] + '</span> <b class="df-v"></b><span class="pill-x" aria-hidden="true"></span></button>';
         }).join('') + '<button class="df-reset" type="button" hidden>Reset</button>';
         [].forEach.call(facets.querySelectorAll('.df'), function(b){
-          b.addEventListener('click', function(e){ e.stopPropagation(); openFacet(b.getAttribute('data-facet'), b); });
+          b.addEventListener('click', function(e){
+            e.stopPropagation();
+            if(e.target.closest('.pill-x')){ closePop(); filters[b.getAttribute('data-facet')] = null; renderFilters(); renderWorkoutCards(); return; }
+            openFacet(b.getAttribute('data-facet'), b);
+          });
         });
         var rb = facets.querySelector('.df-reset');
         if(rb) rb.addEventListener('click', function(e){
@@ -276,7 +281,7 @@
       function facetOptions(key){
         var opts = [{val:null, label:(key === 'zone' ? 'All' : 'Any')}];
         if(!filterOpts) return opts;
-        if(key === 'zone')          filterOpts.zones.forEach(function(z){ opts.push({val:z, label:(ZONES[z] ? ZONES[z].label : z), dot:(ZONES[z] ? ZONES[z].color : null)}); });
+        if(key === 'zone')          filterOpts.zones.forEach(function(z){ if(z !== 'test') opts.push({val:z, label:(ZONES[z] ? ZONES[z].label : z), dot:(ZONES[z] ? ZONES[z].color : null)}); });
         else if(key === 'duration') filterOpts.durations.forEach(function(d){ opts.push({val:d, label:d + ' min'}); });
         else if(key === 'shape')    filterOpts.shapes.forEach(function(k2){ opts.push({val:k2, label:shapeLabel(k2)}); });
         else if(key === 'spice')    SPICE_ORDER.forEach(function(g){ opts.push({val:g, label:SPICE_LABEL[g]}); });

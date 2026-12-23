@@ -19,7 +19,7 @@
            desktop (connections move to the top bar). -->
       <span class="rail-brand">
         <span class="rail-logo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l4-7 4 3 4-8 4 5"/></svg></span>
-        <span class="rail-name">Indoor Console</span>
+        <span class="rail-name">Taaco</span>
       </span>
     </div>
 
@@ -199,11 +199,12 @@
          quick refining while scrolling. -->
     <div class="list-top" id="listTop">
     <div class="pane-head">
+      <span class="m-brand"><i aria-hidden="true"></i>Taaco</span>   <!-- phone only; the desktop logo is in the top bar -->
       <!-- Quick Pick re-entry: replaces the old result counter. Opens the Find
            modal, which pre-fills itself from any filters already set. Keeps the
            id="resultCount" so boot's loading text still has a home. -->
       <button class="qp-btn" id="resultCount" type="button" aria-label="Quick Pick — choose duration, effort and feel">Quick Pick</button>
-      <button class="tests-btn" type="button" data-show-tests>Fitness tests</button>
+      <button class="tests-btn" type="button" data-show-tests>Fitness tests<span class="pill-x" aria-hidden="true"></span></button>
       <div class="list-actions">
         <input type="search" id="searchBox" class="search-box" placeholder="Search…" aria-label="Search workouts">
         <button class="icon-btn" id="searchBtn" title="Search" aria-label="Search workouts">
@@ -233,8 +234,9 @@
         </div>
       </div>
     </div>
-    <!-- Phone: zones as chips. Sticks to the top while the list scrolls. -->
-    <div class="m-chips" id="mChips" role="group" aria-label="Zone"></div>
+    <!-- Phone: Quick Pick, Time, tests and zones in one row that sticks to the
+         top while the list scrolls. -->
+    <div class="m-chips" id="mChips" role="group" aria-label="Filters"></div>
     <!-- Mobile host for the relocated filter sliders (stays empty on desktop). -->
     <div class="list-filters" id="listFilters"></div>
     </div>
@@ -285,6 +287,14 @@
   <div class="sheet-panel">
     <div class="sheet-head"><h3>More filters</h3><button class="sheet-done" type="button" data-close>Done</button></div>
     <div class="sheet-body" id="filterSheetBody"></div>
+  </div>
+</div>
+<!-- Phone: how long have you got? One tap picks and closes. -->
+<div class="sheet time-sheet" id="timeSheet" role="dialog" aria-modal="true" aria-label="Workout time" hidden>
+  <div class="sheet-scrim" data-close></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>How long have you got?</h3></div>
+    <div class="time-grid" id="timeGrid"></div>
   </div>
 </div>
 <!-- Find a workout: a centred modal of big buttons. Pick duration / effort /

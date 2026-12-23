@@ -1,6 +1,6 @@
 {
-  "name": "Indoor Training Console",
-  "short_name": "Training",
+  "name": "Taaco",
+  "short_name": "Taaco",
   "description": "Structured indoor cycling workouts with smart-trainer control, live power/HR, and Strava export.",
   "start_url": "./",
   "scope": "./",

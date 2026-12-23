@@ -335,7 +335,7 @@
     if(!acts.length){
       html = stravaOn()
         ? plain('How hard should you ride today?', 'Once your rides are in, this shows how fresh you are and how hard to go.')
-        : plain('How hard should you ride today?', 'Connect Strava and Taco will read your recent training, show how fresh you are, and suggest how hard to go.',
+        : plain('How hard should you ride today?', 'Connect Strava and Taaco will read your recent training, show how fresh you are, and suggest how hard to go.',
             '<button type="button" class="lv-pill st-go" data-strip-strava>Connect Strava</button>');
     } else if(pmc.series.length < STRIP_MIN_DAYS){
       html = plain('Getting to know you', 'After about two weeks of rides, this will show how fresh you are and how hard to go.');

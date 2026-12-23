@@ -1,4 +1,4 @@
-# Indoor Training Console — notes for Claude
+# Taaco (two a's; was Indoor Training Console) - notes for Claude
 
 Local-first indoor cycling app: smart-trainer control (Web Bluetooth ERG), a
 structured workout library, a ride-log calendar, Strava import/upload, .fit
@@ -60,6 +60,11 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   numbers; the bolt pulses with cadence, the heart with heart rate (`--bolt`, `--beat`).
 - Disconnecting takes a second tap, so a stray tap can't drop the trainer.
 - Phone: no Test your FTP button on You. The Fitness tests chip on Ride covers it.
+
+## Filter row
+- Phone: logo and tools on top, then one sticky row: Quick Pick, Time, Fitness tests, zones. Time must
+  stay one tap away; it opens `#timeSheet`.
+- Any filter that is on carries a corner X (`.pill-x`) that clears just that filter, on phone and desktop.
 
 ## Phone layout
 - Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No

@@ -1201,24 +1201,60 @@
     if(!host || !filterOpts) return;
     if(!host.firstChild){
       var zs = filterOpts.zones.filter(function(z){ return z !== 'test'; });
-      host.innerHTML = '<button type="button" data-z="">All</button>' +
-        (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests</button>' : '') +
-        zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + '</button>'; }).join('');
+      var x = '<span class="pill-x" aria-hidden="true"></span>';
+      host.innerHTML = '<button type="button" class="mc-go" data-quick>Quick Pick</button>' +
+        '<button type="button" data-time aria-haspopup="dialog"><span>Time</span>' + x + '</button>' +
+        (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests' + x + '</button>' : '') +
+        zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + x + '</button>'; }).join('');
       host.addEventListener('click', function(e){
+        if(e.target.closest('[data-quick]')){ openFindModal(); return; }
+        if(e.target.closest('[data-time]')){
+          if(filters.duration !== null && e.target.closest('.pill-x')) pickTime(null); else openTimeSheet();
+          return;
+        }
         var b = e.target.closest('[data-z]'); if(!b) return;
         var stuck = els.listPane.scrollTop > host.offsetTop + 2 || document.getElementById('listTop').classList.contains('is-stuck');
-        filters.zone = b.getAttribute('data-z') || null;
+        var z = b.getAttribute('data-z');
+        filters.zone = filters.zone === z ? null : z;   // tapping the one that's on clears it
         renderFilters(); renderWorkoutCards();
         if(stuck) scrollToList();
       });
     }
-    [].forEach.call(host.children, function(b){
-      var on = (b.getAttribute('data-z') || null) === filters.zone;
+    // The tests have fixed lengths, so Time stands down while they're showing.
+    var tb = host.querySelector('[data-time]'), timed = filters.duration !== null && filters.zone !== 'test';
+    tb.firstChild.textContent = timed ? filters.duration + ' min' : 'Time';
+    tb.classList.toggle('on', timed);
+    [].forEach.call(host.querySelectorAll('[data-z]'), function(b){
+      var on = b.getAttribute('data-z') === filters.zone;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if(on && host.scrollWidth > host.clientWidth) host.scrollTo({left:b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2, behavior:'smooth'});
+      if(on && (b.offsetLeft < host.scrollLeft + 12 || b.offsetLeft + b.offsetWidth > host.scrollLeft + host.clientWidth - 12)) host.scrollTo({left:b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2, behavior:'smooth'});
     });
   }
+
+  // ---- how long have you got (phone) ----
+  function pickTime(min){
+    var stuck = document.getElementById('listTop').classList.contains('is-stuck');
+    filters.duration = min;
+    if(min !== null && filters.zone === 'test') filters.zone = null;   // a time means a ride, not a test
+    renderFilters(); renderWorkoutCards();
+    if(stuck) scrollToList();
+  }
+  function openTimeSheet(){
+    if(!filterOpts) return;
+    var cur = filters.zone === 'test' ? null : filters.duration;
+    document.getElementById('timeGrid').innerHTML = filterOpts.durations.map(function(d){
+      var f = probeFilters('duration', d); if(f.zone === 'test') f.zone = null;
+      var dead = d !== cur && !anyMatch(f);
+      return '<button type="button" data-min="' + d + '"' + (d === cur ? ' class="on" aria-pressed="true"' : '') + (dead ? ' disabled' : '') + '><b>' + d + '</b><span>min</span></button>';
+    }).join('') + '<button type="button" class="any" data-min="">Any length</button>';
+    openSheet(document.getElementById('timeSheet'));
+  }
+  document.getElementById('timeSheet').addEventListener('click', function(e){
+    var b = e.target.closest('[data-min]');
+    if(b) pickTime(b.getAttribute('data-min') ? +b.getAttribute('data-min') : null);
+    if(b || e.target.closest('[data-close]')) closeSheet(this);
+  });
 
   // ---- the More filters sheet ----
   function openSheet(sheet){ if(!sheet) return; sheet.hidden = false; void sheet.offsetHeight; sheet.classList.add('open'); }
@@ -1239,11 +1275,10 @@
     if(mqMobile.matches && !isShown(els.livePlayer)) closeDetailMobile();
   });
 
-  // The Filters button carries a count of what's narrowed besides the zone,
-  // which the chips already show.
+  // The Filters button counts what's narrowed out of sight. Zone and time show
+  // in the row itself.
   function activeFilterCount(){
     var n = 0;
-    if(filters.duration !== null) n++;
     if(filters.shape !== null) n++;
     if(filters.spice !== null) n++;
     return n;
