@@ -426,7 +426,6 @@
     }
     // Mobile: the Menu tab wears a red dot when a ride device (trainer or HR)
     // isn't paired, so "not connected" is loud without a status bar.
-    if(els.menuTabBadge) els.menuTabBadge.hidden = trainerState.connected && hrState.connected;
     refreshWaitingOverlay();
   }
 

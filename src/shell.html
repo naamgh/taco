@@ -84,6 +84,7 @@
         </div>
       </div>
       <div class="menu-wkg" id="menuWkg" hidden></div>
+      <button class="menu-test" type="button" data-show-tests>Test your FTP</button>
       </section>
 
       <section class="menu-sec menu-sec-conns">
@@ -238,6 +239,7 @@
            modal, which pre-fills itself from any filters already set. Keeps the
            id="resultCount" so boot's loading text still has a home. -->
       <button class="qp-btn" id="resultCount" type="button" aria-label="Quick Pick — choose duration, effort and feel">Quick Pick</button>
+      <button class="tests-btn" type="button" data-show-tests>Fitness tests</button>
       <div class="list-actions">
         <input type="search" id="searchBox" class="search-box" placeholder="Search…" aria-label="Search workouts">
         <button class="icon-btn" id="searchBtn" title="Search" aria-label="Search workouts">
@@ -252,6 +254,10 @@
                   fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
           </svg>
         </button>
+        <button class="icon-btn filters-fab" id="filtersFab" type="button" aria-haspopup="dialog" aria-label="More filters">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          <span class="fab-badge" id="filtersFabBadge" hidden></span>
+        </button>
         <div class="sort-wrap">
           <button class="icon-btn" id="sortBtn" title="Sort" aria-label="Sort workouts" aria-haspopup="true">
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
@@ -263,6 +269,8 @@
         </div>
       </div>
     </div>
+    <!-- Phone: zones as chips. Sticks to the top while the list scrolls. -->
+    <div class="m-chips" id="mChips" role="group" aria-label="Zone"></div>
     <!-- Mobile host for the relocated filter sliders (stays empty on desktop). -->
     <div class="list-filters" id="listFilters"></div>
     </div>
@@ -270,12 +278,6 @@
       <div id="workoutCards"></div>
       <p class="no-results" id="noResults" style="display:none;">Nothing matches those filters. Try widening one.</p>
     </div>
-    <!-- Mobile only: opens the filter sheet from the bottom. -->
-    <button class="filters-fab" id="filtersFab" type="button" aria-haspopup="dialog" aria-label="Filters">
-      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-      <span>Filters</span>
-      <span class="fab-badge" id="filtersFabBadge" hidden></span>
-    </button>
     <!-- Zero-state: until the rider searches or filters, the full list sits
          blurred behind a single call, so the library isn't a wall on open.
          "Browse all" waves it off; Reset brings it back. -->
@@ -287,94 +289,40 @@
     </div>
   </main>
 
-  <section class="detail-pane" id="detailPane" aria-live="polite">
-    <!-- On mobile the back-arrow and the Start Workout action share one sticky
-         row (topbar is display:contents on desktop, so nothing changes there). -->
-    <div class="detail-topbar">
-      <button class="detail-back" id="detailBack" type="button">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Workouts</span>
-      </button>
-      <div class="pane-head" id="detailHead"></div>
+  <!-- Phone: the workout page. It slides over the list; the track holds the
+       previous, current and next workouts so it can be swiped. -->
+  <section class="detail-pane" id="detailPane" aria-label="Workout">
+    <div class="wp-nav">
+      <button id="detailBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+      <span>
+        <button id="viewPrev" type="button" aria-label="Previous workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button id="viewNext" type="button" aria-label="Next workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </span>
     </div>
-    <div class="detail-body" id="detailBody"></div>
-    <!-- Mobile-only: floating action pills above the connection bar, so Start
-         is always in the thumb zone and you can flick prev/next through the
-         list without going back to it. Hidden on desktop. -->
-    <div class="view-nav" id="viewNav">
-      <button class="vn-btn vn-side" id="viewPrev" type="button" aria-label="Previous workout">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Prev</span>
-      </button>
-      <button class="vn-btn vn-start" id="viewStart" type="button">&#9654; Start Workout</button>
-      <button class="vn-btn vn-side" id="viewNext" type="button" aria-label="Next workout">
-        <span>Next</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
+    <div class="wp-track" id="detailBody"></div>
+    <div class="wp-go"><button class="wp-start" id="viewStart" type="button">Start</button></div>
   </section>
 
-  <!-- Mobile-only bottom tab bar. Desktop keeps the 3-column layout.
-       (Connection status lives in the Menu's Connections section on mobile,
-       with a red dot on the Menu tab when a ride device isn't paired.) -->
+  <!-- Phone: the You tab. The menu block moves in here (02-filtering). -->
+  <section class="you-pane" id="youPane" aria-label="You"><h1>You</h1><div id="youBody"></div></section>
+
+  <!-- Phone: the tab bar. -->
   <nav class="mtabs" id="mTabs" aria-label="Sections">
-    <button class="mtab" type="button" data-tab="workouts" aria-selected="true">
-      <span class="mtab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
-      <span>Workouts</span>
-    </button>
-    <button class="mtab" type="button" data-tab="view">
-      <span class="mtab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5L8 8h2v5h4V8h2l5 10.5Z" fill="currentColor"/></svg></span>
-      <span>View</span>
-    </button>
-    <button class="mtab" type="button" data-tab="training">
-      <span class="mtab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11M9.3 19V6M14.7 19v-5M20 19V9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
-      <span>Training</span>
-    </button>
-    <button class="mtab" type="button" data-tab="menu">
-      <span class="mtab-ic">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span class="mtab-badge" id="menuTabBadge" title="A device isn't connected" hidden></span>
-      </span>
-      <span>Menu</span>
-    </button>
+    <button class="mtab" type="button" data-tab="workouts"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M4 20v-6h4v6M10 20V8h4v12M16 20v-9h4v9"/></svg><span>Ride</span></button>
+    <button class="mtab" type="button" data-tab="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/></svg><span>Calendar</span></button>
+    <button class="mtab" type="button" data-tab="fitness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l5-6 4 4 8-9"/><circle class="fl" cx="20" cy="5" r="1.6"/></svg><span>Fitness</span></button>
+    <button class="mtab" type="button" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fl" cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 4-6.5 8-6.5s7.4 2.1 8 6.5"/></svg><span>You</span></button>
   </nav>
 </div>
 
-<!-- Mobile-only bottom sheets (animated). Filters holds the relocated sliders;
-     Training is the Calendar/Charts chooser the Training tab pops up. -->
+<!-- Phone: the relocated filter sliders. -->
 <div class="sheet" id="filterSheet" role="dialog" aria-modal="true" aria-label="Filters" hidden>
   <div class="sheet-scrim" data-close></div>
   <div class="sheet-panel">
-    <div class="sheet-head"><h3>Filters</h3><button class="sheet-done" type="button" data-close>Close</button></div>
+    <div class="sheet-head"><h3>More filters</h3><button class="sheet-done" type="button" data-close>Done</button></div>
     <div class="sheet-body" id="filterSheetBody"></div>
   </div>
 </div>
-<div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <div class="sheet-panel">
-    <div class="sheet-head"><h3>Menu</h3><button class="sheet-done" type="button" data-close>Close</button></div>
-    <div class="sheet-body" id="menuSheetBody"></div>
-  </div>
-</div>
-<div class="sheet" id="trainingSheet" role="dialog" aria-modal="true" aria-label="Training" hidden>
-  <div class="sheet-scrim" data-close></div>
-  <div class="sheet-panel">
-    <div class="sheet-head"><h3>Training</h3><button class="sheet-done" type="button" data-close>Close</button></div>
-    <div class="training-hub">
-      <button class="hub-btn" id="hubCalendarBtn" type="button">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="7" y="12.5" width="3" height="3" rx=".7" fill="currentColor"/><rect x="12.5" y="12.5" width="3" height="3" rx=".7" fill="currentColor"/></svg>
-        <span class="hub-text"><span class="hub-title">Calendar</span><span class="hub-sub">Your ride log, month by month</span></span>
-        <svg class="hub-go" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button class="hub-btn" id="hubChartsBtn" type="button">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4v15.5a1 1 0 0 0 1 1h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="hub-text"><span class="hub-title">Fitness</span><span class="hub-sub">Fitness, form and your power curve</span></span>
-        <svg class="hub-go" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-  </div>
-</div>
-
 <!-- Find a workout: a centred modal of big buttons. Pick duration / effort /
      intensity (each optional), see the live match count, and Show workouts
      applies them to the list. Rows are built from the library in JS. -->
@@ -404,6 +352,7 @@
         <div class="find-opts find-seg" id="findSpice"></div>
       </div>
     </div>
+    <button class="find-tests" type="button" data-show-tests>Not sure of your FTP? Take a fitness test</button>
     <button class="find-apply" id="findApply" type="button">Show workouts</button>
     <button class="find-browse-all" id="findBrowseAll" type="button">Close &amp; browse all workouts</button>
   </div>
@@ -485,7 +434,7 @@
       <ol>
         <li>Wake the trainer and strap, then click the <b>bike</b> and <b>heart</b> tiles and pick them from the list. Click a connected tile to disconnect.</li>
         <li><b>Log in</b> to Strava once and rides can be uploaded straight from the summary.</li>
-        <li>Set your <b>FTP</b> and <b>max HR</b> in the Rider box at the bottom (type, or nudge with ▲▼) — every target scales from FTP.</li>
+        <li>Set your <b>FTP</b> and <b>max HR</b> from the FTP button, or the You tab on a phone (Fitness tests can find your FTP for you) — every target scales from FTP.</li>
         <li>Filter by time, zone, spice or shape; ★ marks favourites.</li>
         <li><b>Start Workout</b>, then pedal — the clock starts after a 3-2-1.</li>
       </ol>
@@ -493,13 +442,13 @@
       <ul>
         <li>Stop pedalling and it pauses itself; pedal to resume, or <b>Resume now</b>.</li>
         <li><b>Skip</b> jumps to the next segment. <b>End</b> finishes early.</li>
-        <li>Beeps count 3-2-1 into each segment. Blocks are the plan; yellow is your power, red heart rate, purple cadence.</li>
+        <li>Beeps count 3-2-1 into each segment. The colour drains as each interval runs out, and the blocks along the bottom are the whole workout.</li>
       </ul>
       <h4>After</h4>
       <ul>
         <li><b>Sync to Strava</b> sends the ride with laps matching the intervals; <b>Download .fit</b> if you'd rather upload by hand.</li>
         <li><b>Download Timeline Image</b> gives a 4:3 summary to attach as a photo.</li>
-        <li>Two pies show time in <b>power zones</b> (focus zone pushed out) and <b>heart-rate zones</b> — the HR one needs your max HR in the Rider box.</li>
+        <li>Two pies show time in <b>power zones</b> (focus zone pushed out) and <b>heart-rate zones</b> — the HR one needs your max HR.</li>
         <li>Ramp and 20-min tests offer an FTP estimate with a <b>Set</b> button.</li>
       </ul>
     </div>
@@ -629,18 +578,12 @@
             <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
             <div class="lv-num"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
           </div>
-          <!-- ERG holds the plan; these scale it. Effort scales the whole ride,
-               Rest is an extra trim on the recoveries between efforts. -->
+          <!-- ERG holds the plan; this scales the whole ride. -->
           <div class="lv-trims">
             <div class="lv-trim" id="liveIntensity" data-c="effort">
               <button class="lv-pill" id="intMinus" type="button" aria-label="Decrease effort">&#8722;</button>
               <span>Effort <b id="trIntensity" data-f="effort">100%</b></span>
               <button class="lv-pill" id="intPlus" type="button" aria-label="Increase effort">+</button>
-            </div>
-            <div class="lv-trim" id="liveRest" data-c="rest">
-              <button class="lv-pill" id="restMinus" type="button" aria-label="Decrease recovery effort">&#8722;</button>
-              <span>Rest <b id="trRest" data-f="rest">100%</b></span>
-              <button class="lv-pill" id="restPlus" type="button" aria-label="Increase recovery effort">+</button>
             </div>
           </div>
           <div class="lv-ctl">

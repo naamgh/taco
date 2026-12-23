@@ -342,7 +342,7 @@
     if(e.target.closest('[data-strip-strava]')){ stravaConnect(); return; }
     if(e.target.closest('[data-strip-fitness]')){
       trendsTab = 'summary';
-      if(!mqMobile.matches && logDeskView) logDeskView('fitness'); else openTrends();
+      if(mqMobile.matches) setMobileTab('fitness'); else if(logDeskView) logDeskView('fitness'); else openTrends();
     }
   });
 
@@ -852,7 +852,7 @@
     closeFindModal();
     renderFilters(); renderWorkoutCards();
     updateStarFilterUI();
-    if(mqMobile.matches){ selectWorkout(key, {scrollIntoView:true}); openDetailMobile(); return; }
+    if(mqMobile.matches){ setMobileTab('workouts'); selectWorkout(key, {scrollIntoView:true}); openDetailMobile(); return; }
     selectWorkout(key);
     var row = document.getElementById('workout-' + key);
     if(row && row.scrollIntoView) row.scrollIntoView({block:'start'});   // the opened card reads down from the top
@@ -887,6 +887,7 @@
       if(!ramp) return;
       if(LOG_MODE){ viewWorkout(ramp.key); return; }
       closeTrends();
+      setMobileTab('workouts');
       if(typeof selectWorkout === 'function') selectWorkout(ramp.key, {scrollIntoView:true});
       startWorkout(ramp.key);
     }

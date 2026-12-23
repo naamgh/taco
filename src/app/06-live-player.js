@@ -12,19 +12,13 @@
     // Actual segment boundaries as ridden, in elapsed seconds. Recorded live
     // rather than derived from the plan, because skipping a segment moves them.
     laps:[], lapStartSec:0,
-    // Rider-adjustable workout intensity, 1.0 = as written. Two independent
-    // trims: workFactor scales the whole ride (Overall), restFactor is an
-    // extra multiplier applied only to the recovery legs between work sets, so
-    // you can lift the recoveries without touching the efforts. Targets only —
-    // recorded power is untouched, so TSS/.fit stay true to what was ridden.
-    workFactor:1, restFactor:1, hasRest:false,
+    // Rider-adjustable workout intensity, 1.0 = as written. Targets only:
+    // recorded power is untouched, so TSS and .fit stay true to what was ridden.
+    workFactor:1, 
     lastErgWatts:null
   };
 
   var INTENSITY_MIN = 50, INTENSITY_MAX = 150;
-  // Rest trim is deliberately wide — a recovery can be lifted past the efforts
-  // if that's what the rider wants — with just a sane floor, not a tight cap.
-  var REST_MIN = 50, REST_MAX = 250;
 
   // The FTP and max HR a ride is judged against are the ones it was ridden
   // at, snapshotted onto liveState at the start and restored with a saved
@@ -123,7 +117,7 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  // Tag the recovery legs for the Rest trim. Rule: any leg sitting between the
+  // Tag the recovery legs. Rule: any leg sitting between the
   // first and last work leg that isn't itself a work leg is a recovery — even
   // a steady or endurance block dropped between intervals counts, whatever its
   // own zone. Warm-up (before the first work leg) and cool-down (after the
@@ -139,12 +133,13 @@
   function startWorkout(key){
     var wo = byKey(key);
     if(!wo) return;
+    els.liveWaiting.style.setProperty('--wz', 'var(--c-' + wo.zone + ')');   // the phone's start screen wears the workout's colour
+    els.liveWaiting.style.setProperty('--wi', 'var(--on-' + wo.zone + ')');
     var flat = expandBlocks(wo.blocks).map(function(s){
       // Rounded: a 20 s leg is stored as 1/3 min and 1/3 * 60 isn't exact.
       return {type:s.type, min:s.min, pct:s.pct, pctEnd:s.pctEnd, label:s.label, seconds:Math.round(s.min * 60), prep:s.prep, work:s.work, rep:s.rep, reps:s.reps, cue:s.cue};
     });
     tagRestLegs(flat);
-    liveState.hasRest = flat.some(function(s){ return s.rest; });
     liveState.workout = wo;
     liveState.flat = flat;
     liveState.idx = 0;
@@ -169,7 +164,6 @@
     liveState.laps = [];
     liveState.lapStartSec = 0;
     liveState.workFactor = 1;
-    liveState.restFactor = 1;
     liveState.rampBelow = 0;
     liveState.rampFailedAtStep = null;
     liveState.idleSec = 0;
@@ -218,7 +212,7 @@
     liveState.armReason = reason;
     els.liveWaiting.style.display = 'flex';
     els.liveWaiting.style.opacity = '';            // belt and braces after a dissolve
-    els.liveWaiting.classList.remove('dissolving');
+    els.liveWaiting.classList.remove('dissolving', 'counting');
     els.waitingReadouts.style.visibility = '';
     els.waitingIcon.style.display = '';
     els.waitingIcon.classList.add('pulsing');
@@ -368,6 +362,7 @@
 
     var step = liveState.flat[liveState.idx] || liveState.flat[0];
     els.waitingIcon.style.display = 'none';
+    els.liveWaiting.classList.add('counting');
     // The readouts stay through the countdown: they're the rider's own live
     // numbers, and they're what flies into the player when it starts.
     els.waitingDevices.style.display = 'none';
@@ -521,13 +516,8 @@
     return (step.seconds - liveState.remaining) / step.seconds;
   }
 
-  // The intensity multiplier for a given leg: Overall everywhere, times the
-  // Rest trim on the recovery legs only.
-  function factorFor(step){
-    var f = liveState.workFactor;
-    if(step && step.rest) f *= liveState.restFactor;
-    return f;
-  }
+  // The intensity multiplier: one trim for the whole ride.
+  function factorFor(){ return liveState.workFactor; }
 
   // The training zone a %FTP target falls in — bands follow the app's own zone
   // palette (sweet spot included), not the Coggan power pies. Monotonic so a
@@ -543,7 +533,7 @@
     return 'anaerobic';
   }
   // Which zone colour a live block should use. Keeps the planned colour at 100%,
-  // but when the Overall/Rest trims push the leg into a different zone it recolours
+  // but when the Effort trim pushes the leg into a different zone it recolours
   // to match — a rest lifted from recovery into endurance turns blue, a sweet-spot
   // block pushed past threshold turns red, and so on.
   function blockZone(step, sf){
@@ -603,22 +593,7 @@
     liveState.workFactor = next / 100;
     applyCurrentTarget();
     renderLivePlayer();
-    flashBlockWatts('all');
-  }
-
-  // Rest trim — an extra multiplier on the recovery legs only. If the current
-  // leg is a recovery the ERG target moves right away; otherwise it lands on
-  // the next recovery.
-  function adjustRest(deltaPct){
-    if(!liveState.active || liveState.phase !== 'running') return;
-    if(intensityLocked()) return;
-    var next = Math.round(liveState.restFactor * 100) + deltaPct;
-    next = Math.max(REST_MIN, Math.min(REST_MAX, next));
-    if(next === Math.round(liveState.restFactor * 100)) return;
-    liveState.restFactor = next / 100;
-    applyCurrentTarget();
-    renderLivePlayer();
-    flashBlockWatts('rest');
+    flashBlockWatts();
   }
 
   document.addEventListener('keydown', function(e){
@@ -632,8 +607,6 @@
   // Overall control).
   if(els.intMinus) els.intMinus.addEventListener('click', function(){ adjustOverall(-1); });
   if(els.intPlus) els.intPlus.addEventListener('click', function(){ adjustOverall(1); });
-  if(els.restMinus) els.restMinus.addEventListener('click', function(){ adjustRest(-1); });
-  if(els.restPlus) els.restPlus.addEventListener('click', function(){ adjustRest(1); });
 
   // Full-screen toggle for the ride screen (the player element itself, so the
   // chart + readouts fill the display). Falls back silently if unsupported.
@@ -941,9 +914,6 @@
 
     lvPut('effort', intLocked ? 'locked' : Math.round(liveState.workFactor * 100) + '%');
     lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked || step.pct === null); });
-    // Rest only shows when the workout has recoveries to trim.
-    lvPut('rest', intLocked ? 'locked' : Math.round(liveState.restFactor * 100) + '%');
-    lvEach(LV.c.rest, function(n){ n.style.display = liveState.hasRest ? '' : 'none'; n.classList.toggle('locked', intLocked); });
 
     var cue = step.pct === null ? '' : (step.cue || '');
     if(cue !== liveState.shownCue){
@@ -1029,10 +999,9 @@
     var W = LV.blocks.clientWidth, H = LV.blocks.clientHeight;
     if(!W || !H) return;
     var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
-    var restOnly = liveState.wattsFlashScope === 'rest';
     var svg = blockSvg(liveState.flat.map(function(s, i){
       var sf = factorFor(s), z = blockZone(s, sf), text = '';
-      if(flash) text = s.pct !== null && (!restOnly || s.rest) ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
+      if(flash) text = s.pct !== null ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
       else if(!s.prep && !s.rest && !small && (s.work || s.type === liveState.workout.zone)) text = fmtMin(s.seconds / 60);
       return {len:s.seconds, a:s.pct === null ? null : s.pct * sf, b:s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf,
         zone:ZONES[z] ? z : 'recovery', text:text, i:i};
@@ -1176,8 +1145,7 @@
 
   // Blocks show their new watts for a beat after the last trim, then go back.
   var wattsFlashTimer = null;
-  function flashBlockWatts(scope){
-    liveState.wattsFlashScope = scope || 'all';   // 'rest' labels only the recovery legs
+  function flashBlockWatts(){
     liveState.wattsFlashUntil = Date.now() + 1600;
     if(wattsFlashTimer) clearTimeout(wattsFlashTimer);
     drawLiveBlocks();
@@ -1526,8 +1494,6 @@
     liveState.savedId = s.savedId || null;   // already in the log; don't save it twice
     liveState.stravaActivityId = null;
     liveState.workFactor = 1;
-    liveState.restFactor = 1;
-    liveState.hasRest = false;
     liveState.elapsedTotal = liveState.totalSeconds;
     liveState.active = false;
     showSummary();

@@ -26,6 +26,14 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   changed in `github/`) to the GitHub Pages repo.
 - Source files mix CRLF and LF; keep each file's existing line endings.
 
+## Phone layout
+- Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No
+  pop-ups or Close buttons for these; `#sideMenu` moves into the You page on phones.
+- A workout opens as a full page that swipes to the next/previous one; swipe from the
+  left edge or the phone's Back closes it. Start grows the colour band into the ride.
+- No double-tap zoom (`touch-action:manipulation`) and 16px inputs; keep both.
+- One Effort trim during a ride. The Rest trim was removed on purpose.
+
 ## Services
 - Strava OAuth via Cloudflare Worker `strava-proxy.nomtron.workers.dev` (source
   `github/cloudflare-worker.js`; Strava app id 248261; the client secret lives

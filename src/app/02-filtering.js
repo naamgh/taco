@@ -296,6 +296,7 @@
       g.title = testsOnly ? 'Not applied while Fitness test is selected' : '';
     });
     if(onFiltersRendered) onFiltersRendered();   // mirror into the desktop top bar
+    renderChips();
   }
 
   // The readout is also the clear control: "Any" while nothing is picked, the
@@ -551,10 +552,10 @@
     if(!body || !top) return;
     // With the Today strip up, the whole pane scrolls and the row sticks once
     // the strip has gone by.
-    var pane = els.listPane;
+    var pane = els.listPane, chips = document.getElementById('mChips');
     var sync = function(){
-      var strip = document.getElementById('todayStrip');
-      top.classList.toggle('is-stuck', pane.classList.contains('has-strip') ? pane.scrollTop > strip.offsetHeight + 2 : body.scrollTop > 2);
+      var strip = document.getElementById('todayStrip'), above = strip.offsetHeight + (chips.offsetHeight ? chips.previousElementSibling.offsetHeight : 0);
+      top.classList.toggle('is-stuck', pane.classList.contains('has-strip') ? pane.scrollTop > above + 2 : body.scrollTop > 2);
     };
     body.addEventListener('scroll', sync, {passive:true});
     pane.addEventListener('scroll', sync, {passive:true});
@@ -794,38 +795,20 @@
     card.id = 'workout-' + wo.key;
     card.setAttribute('data-card', wo.key);
 
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
     card.innerHTML =
-      // Left: thumbnail centred over its (small) zone tag or TEST marker.
-      '<div class="card-kind">' +
-        '<div class="card-thumb">' + thumbSvg(wo) + '</div>' +
-        (wo.test
-          ? '<span class="test-tag">TEST</span>'
-          : '<span class="zone-tag" style="--zc:' + z.color + '">' + z.label + '</span>') +
-      '</div>' +
-      // Middle: name, then structure (in watts), then a TSS + spice meta row.
       '<div class="wc-body">' +
-        '<h3 class="wc-name">' + wo.name + recPill(wo) + '</h3>' +
-        '<span class="wc-struct">' + shortLabel(wo) + '</span>' +
-        (wo.test ? '' :
-          '<div class="wc-meta">' +
-            '<span class="tss-tag">TSS ' + wo.tss + '</span>' +
-            chillies(wo.spice) +
-          '</div>') +
+        '<h3 class="wc-name">' + wo.name + (isFav(wo.key) ? '<span class="wc-fav" aria-label="Favourite">' + starSvg() + '</span>' : '') + recPill(wo) + '</h3>' +
+        '<span class="wc-struct">' + shortLabel(wo).replace(' — ', ', ').replace(/(\d+)w\b/g, '$1 W') + '</span>' +
       '</div>' +
-      // Right: duration + favourite, aligned to the title row.
       '<div class="wc-side">' +
-        '<span class="card-dur">' + wo.durationMin + ' min</span>' +
-        '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" ' +
-          'title="' + (isFav(wo.key) ? 'Remove from favourites' : 'Add to favourites') + '" ' +
-          'aria-label="Toggle favourite">' + starSvg() + '</button>' +
+        '<div class="card-thumb">' + thumbSvg(wo, 116, 40) + '</div>' +
+        '<span class="card-dur">' + (wo.test ? 'Test \u00b7 ' : '') + wo.durationMin + ' min</span>' +
       '</div>';
 
-    card.addEventListener('click', function(e){
-      selectWorkout(wo.key);
-      // A real tap on a card opens the detail (mobile slide-over); tapping the
-      // star just favourites without pushing the panel over the list.
-      if(!e.target.closest('.star-btn')) openDetailMobile();
-    });
+    card.addEventListener('click', function(){ selectWorkout(wo.key); openDetailMobile(); });
+    card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); this.click(); } });
     return card;
   }
 
@@ -860,14 +843,14 @@
   // Factual one-liners describing what each focus zone trains — used as the
   // opened card's lead line when a workout carries no prose of its own.
   var ZONE_BLURB = {
-    recovery:  'Easy recovery spin — keep it genuinely light and let the legs clear.',
-    endurance: 'Aerobic base — steady, conversational riding that builds the engine.',
-    tempo:     'Sustained tempo — aerobic strength held at a hard-but-steady pace.',
-    sweetspot: 'Sweet spot — the most fitness per minute, sitting just under threshold.',
-    threshold: 'Threshold work — hold the effort and lift the ceiling you can sustain.',
-    vo2:       'VO2 max — short, sharp efforts at the ceiling of your aerobic power.',
-    anaerobic: 'Anaerobic — all-out neuromuscular bursts with full recoveries.',
-    test:      'A fitness test to measure your FTP — pace it evenly and push.'
+    recovery:  'Easy recovery spin. Keep it genuinely light and let the legs clear.',
+    endurance: 'Aerobic base. Steady, conversational riding that builds the engine.',
+    tempo:     'Sustained tempo. Aerobic strength held at a hard-but-steady pace.',
+    sweetspot: 'The most fitness per minute. It sits just under threshold.',
+    threshold: 'Threshold work. Hold the effort and lift the ceiling you can sustain.',
+    vo2:       'VO2 max. Short, sharp efforts at the ceiling of your aerobic power.',
+    anaerobic: 'All-out neuromuscular bursts with full recoveries.',
+    test:      'A fitness test to measure your FTP. Pace it evenly and push.'
   };
   function desktopExpandInner(wo){
     var z = ZONES[wo.zone] || ZONES.endurance, pp = planPower(wo);
@@ -942,125 +925,299 @@
     }
   }
 
-  // ---- mobile: detail as a slide-over, filters as a collapsible sheet ----
-  // On a phone the three desktop columns can't coexist. The detail rides in
-  // over the list only on an explicit card tap (never on the default/guided
-  // selection, which would re-bury the list on load), and the filter sliders
-  // collapse behind a toggle so the list sits right under the devices.
+  // ---- phone: four tabs and a workout page ----
+  // Ride, Calendar, Fitness and You are real screens above one tab bar.
+  // Calendar and Fitness are the desktop views docked in place, so there is
+  // nothing to close. Tapping a workout slides its own page over everything.
   var mqMobile = window.matchMedia('(max-width:900px)');
-  // On mobile the desktop columns become bottom tabs (Workouts / View / Menu),
-  // one pane at a time via #appShell[data-tab]. Tapping a card jumps to View;
-  // the detail back-arrow (and Esc) returns to Workouts. Training and Filters
-  // are animated bottom sheets that pop up over the tabs instead of being panes.
-  var MOBILE_TABS = {workouts:1, view:1};
-  function markActiveTab(name){
-    if(!els.mTabs) return;
-    Array.prototype.forEach.call(els.mTabs.querySelectorAll('.mtab'), function(b){
-      var on = b.getAttribute('data-tab') === name;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-  }
-  // The pill highlights whatever the rider is looking at: an open Training or
-  // Menu sheet, else the current pane (Workouts / View). A Filters sheet leaves
-  // the underlying pane highlighted.
-  function syncMTabHighlight(){
-    var open = document.querySelector('.sheet.open');
-    var name = open === els.trainingSheet ? 'training'
-             : open === els.menuSheet ? 'menu'
-             : (els.appShell.getAttribute('data-tab') || 'workouts');
-    markActiveTab(name);
-  }
+  var MOBILE_TABS = {workouts:1, calendar:1, fitness:1, you:1};
+  function isShown(m){ return !!m && m.style.display !== 'none'; }
   function setMobileTab(name){
     if(!MOBILE_TABS[name]) name = 'workouts';
     els.appShell.setAttribute('data-tab', name);
-    markActiveTab(name);
+    if(els.mTabs) Array.prototype.forEach.call(els.mTabs.querySelectorAll('.mtab'), function(b){
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if(!mqMobile.matches || LOG_MODE) return;
+    if(name !== 'calendar' && isShown(els.logModal)) closeLog();
+    if(name !== 'fitness' && isShown(els.trendsModal)) closeTrends();
+    if(name === 'calendar' && !isShown(els.logModal)) openLog();
+    if(name === 'fitness' && !isShown(els.trendsModal)) openTrends();
   }
-  function openDetailMobile(){ if(mqMobile.matches) setMobileTab('view'); }
-  function closeDetailMobile(){ if(mqMobile.matches) setMobileTab('workouts'); }
+  if(els.mTabs) els.mTabs.addEventListener('click', function(e){
+    var b = e.target.closest('.mtab'); if(!b) return;
+    var t = b.getAttribute('data-tab');
+    closeSheet(document.querySelector('.sheet.open'));
+    if(t === els.appShell.getAttribute('data-tab')){   // the tab you're on: back to the top
+      var sc = t === 'workouts' ? els.listPane : t === 'you' ? document.getElementById('youPane') : t === 'fitness' ? els.trendsBody : null;
+      if(sc) sc.scrollTo({top:0, behavior:'smooth'});
+      if(t === 'calendar') openLog();                  // and back to this month
+      return;
+    }
+    setMobileTab(t);
+  });
+
+  // ---- the workout page ----
+  // Opening it adds a history step, so the phone's own back gesture or button
+  // returns to the list instead of leaving the app.
+  function detailIsOpen(){ return !!els.detailPane && els.detailPane.classList.contains('open'); }
+  function openDetailMobile(){
+    if(!mqMobile.matches || !selectedKey) return;
+    var was = detailIsOpen();
+    els.detailPane.classList.remove('snap');
+    els.detailPane.classList.add('open');
+    renderDetail();
+    if(!was) try{ history.pushState({wp:1}, ''); }catch(e){}
+  }
+  function hideDetail(instantly){
+    els.detailPane.classList.toggle('snap', !!instantly);
+    els.detailPane.classList.remove('open', 'drag');
+    els.detailPane.style.transform = '';
+  }
+  function closeDetailMobile(){
+    if(!detailIsOpen()) return;
+    hideDetail(false);
+    if(history.state && history.state.wp) history.back();
+  }
+  window.addEventListener('popstate', function(){ if(detailIsOpen()) hideDetail(true); });
   if(els.detailBack) els.detailBack.addEventListener('click', closeDetailMobile);
 
-  // Mobile View-tab action pills: flick prev/next through the visible list
-  // (staying on the detail) and start the current workout. Reuses the same
-  // visibleKeys/selectWorkout path as the desktop arrow keys.
-  function viewNavGo(dir){
-    if(!visibleKeys.length) return;
-    var i = visibleKeys.indexOf(selectedKey);
-    i = i < 0 ? 0 : Math.max(0, Math.min(visibleKeys.length - 1, i + dir));
-    selectWorkout(visibleKeys[i], {scrollIntoView:true});
-  }
+  function neighbour(d){ var i = visibleKeys.indexOf(selectedKey); return i < 0 ? null : (visibleKeys[i + d] || null); }
   function updateViewNav(){
     if(!els.viewPrev) return;
-    var i = visibleKeys.indexOf(selectedKey);
-    els.viewPrev.disabled = i <= 0;
-    els.viewNext.disabled = i < 0 || i >= visibleKeys.length - 1;
-    if(els.viewStart) els.viewStart.disabled = !selectedKey;
+    els.viewPrev.disabled = !neighbour(-1);
+    els.viewNext.disabled = !neighbour(1);
+  }
+
+  // "6 × 6 min" big, "at 233 W" beside it. Structures that don't split that way
+  // are shown whole in the smaller line.
+  function headline(wo){
+    var s = shortLabel(wo).replace(/(\d+)w\b/g, '$1 W'), m;
+    if(wo.test || /[(\u2192]/.test(s)) return ['', s];
+    if((m = s.match(/^(.+?) \u2014 (.+)$/))) return [m[1], m[2]];
+    if((m = s.match(/^([^@]+)@ ?([^@\/]+)(\/.*)?$/))) return [m[1].trim(), 'at ' + m[2].trim()];
+    return [s, ''];
+  }
+  // The workout in the order you ride it: warm up, each set, cool down.
+  function rideOrder(wo){
+    var out = [];
+    wo.blocks.forEach(function(b){
+      var rep = b.kind === 'repeat', x = rep ? b.work : b, last = out[out.length - 1];
+      var mins = rep ? b.reps * b.work.min + (b.rest ? (b.reps - (b.trailingRest ? 0 : 1)) * b.rest.min : 0) : b.min;
+      var easy = b.prep || x.prep || (!rep && b.pct !== null && b.pct < 70 && b.zone !== wo.zone);
+      if(easy){ if(last && last.easy) last.min += mins; else out.push({easy:true, min:mins}); return; }
+      if(/^Step \d/.test(x.label || '')){   // the ramp test's ladder reads as one line
+        if(last && last.steps && last.each === x.min){ last.steps++; last.to = x.pct; return; }
+        out.push({steps:1, each:x.min, from:x.pct, to:x.pct, zone:x.zone}); return;
+      }
+      out.push({n:rep ? b.reps : 1, min:x.min, from:x.pct, to:isRamp(x) ? x.pctEnd : x.pct, zone:x.zone, rest:rep && b.rest ? b.rest.min : 0, restPct:rep && b.rest ? b.rest.pct : 0});
+    });
+    function power(s){
+      if(s.from === null || s.from === undefined) return 'All out';
+      var a = hasFtp() ? watts(s.from) : s.from, b = hasFtp() ? watts(s.to) : s.to, u = hasFtp() ? ' W' : '%';
+      return a === b ? a + u : a + ' to ' + b + u;
+    }
+    return '<ul class="wp-list">' + out.map(function(s, i){
+      if(s.easy) return '<li style="--z:var(--c-recovery)"><i></i><span>' + (i === 0 ? 'Warm up' : i === out.length - 1 ? 'Cool down' : 'Easy') + '</span><span>' + fmtMin(s.min) + '</span></li>';
+      var what = s.steps ? s.steps + ' \u00d7 ' + fmtMin(s.each) : (s.n > 1 ? s.n + ' \u00d7 ' : '') + fmtMin(s.min);
+      return '<li class="set" style="--z:' + ZONES[s.zone].color + '"><i></i><span><b>' + what + '</b>' +
+        (s.rest ? '<em>' + (s.restPct >= 70 ? 'then ' + fmtMin(s.rest) + ' at ' + power({from:s.restPct, to:s.restPct}) : fmtMin(s.rest) + ' easy between') + '</em>' : s.steps ? '<em>Go until you can\u2019t hold it</em>' : '') + '</span><b>' + power(s) + '</b></li>';
+    }).join('') + '</ul>';
+  }
+  function workoutPage(key, cls){
+    var wo = key ? byKey(key) : null;
+    if(!wo) return '';
+    var h = headline(wo), pp = planPower(wo);
+    function fact(label, v, unit){ return '<div><span>' + label + '</span><b>' + v + (unit ? '<small>' + unit + '</small>' : '') + '</b></div>'; }
+    var say = wo.test ? (wo.test === 'ramp' ? 'Your FTP is 75% of your best minute.' : 'Your FTP is 95% of your 20-minute average.')
+      : wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
+    return '<div class="wp ' + cls + '" style="--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')"' + (cls === 'cu' ? '' : ' aria-hidden="true" inert') + '>' +
+      '<div class="wp-band"><h1>' + wo.name + '</h1><p>' + (h[0] ? '<b>' + h[0] + '</b>' : '') + (h[1] ? '<span>' + h[1] + '</span>' : '') + '</p>' +
+        '<button class="star-btn' + (isFav(key) ? ' on' : '') + '" data-star="' + key + '" aria-label="Favourite">' + starSvg() + '</button></div>' +
+      '<div class="wp-graph">' + renderTimeline(wo, 170) + '</div>' +
+      '<div class="wp-facts">' + fact('Duration', wo.durationMin, 'min') +
+        (wo.test ? '' : fact('Training stress', wo.tss) + fact('Average power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '')) + '</div>' +
+      rideOrder(wo) +
+      (say ? '<p class="wp-say">' + say + '</p>' : '') + (wo.test ? '' : '<p class="wp-spice"><span>Spice</span>' + chillies(wo.spice) + '</p>') +
+    '</div>';
+  }
+  function renderDetail(){
+    segFocusRi = false;
+    updateViewNav();
+    if(!detailIsOpen()) return;   // built when it's opened, not on every filter change
+    var wo = selectedKey ? byKey(selectedKey) : null;
+    if(!wo){ hideDetail(true); return; }
+    els.detailPane.setAttribute('style', '--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')');
+    els.detailBody.innerHTML = workoutPage(neighbour(-1), 'pv') + workoutPage(selectedKey, 'cu') + workoutPage(neighbour(1), 'nx');
+    placePages(0, false);
+    wireWorkoutButtons(els.detailBody);
+  }
+  function placePages(dx, animate){
+    [['pv', -100], ['cu', 0], ['nx', 100]].forEach(function(p){
+      var n = els.detailBody.querySelector('.wp.' + p[0]); if(!n) return;
+      n.style.transition = animate ? 'transform .26s cubic-bezier(.3,.8,.3,1)' : 'none';
+      n.style.transform = 'translateX(calc(' + p[1] + '% + ' + dx + 'px))';
+    });
+  }
+  var pageTurning = false;
+  function viewNavGo(d){
+    var to = neighbour(d);
+    if(pageTurning) return;
+    if(!to){ placePages(0, true); return; }
+    pageTurning = true;
+    placePages(-d * els.detailBody.clientWidth, true);
+    setTimeout(function(){
+      pageTurning = false;
+      selectWorkout(to, {scrollIntoView:true});   // the list behind keeps up, so Back lands in the right place
+    }, 265);
   }
   if(els.viewPrev) els.viewPrev.addEventListener('click', function(){ viewNavGo(-1); });
   if(els.viewNext) els.viewNext.addEventListener('click', function(){ viewNavGo(1); });
+
+  // Sideways turns the page; from the left edge it goes back. Up and down stays
+  // with the browser (touch-action: pan-y), so scrolling is never hijacked.
+  (function(){
+    var track = els.detailBody, d = null;
+    if(!track) return;
+    track.addEventListener('pointerdown', function(e){
+      if(pageTurning || !e.isPrimary || (e.pointerType === 'mouse' && e.button) || e.target.closest('button')) return;
+      d = {x:e.clientX, y:e.clientY, dx:0, edge:e.clientX < 26, on:false};
+    });
+    track.addEventListener('pointermove', function(e){
+      if(!d || !e.isPrimary) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if(!d.on){
+        if(Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx)){ d = null; return; }
+        if(Math.abs(dx) < 9) return;
+        d.on = true;
+        try{ track.setPointerCapture(e.pointerId); }catch(x){}
+      }
+      d.dx = dx;
+      if(d.edge){ els.detailPane.classList.add('drag'); els.detailPane.style.transform = 'translateX(' + Math.max(0, dx) + 'px)'; }
+      else placePages((dx > 0 && !neighbour(-1)) || (dx < 0 && !neighbour(1)) ? dx * 0.25 : dx, false);
+    });
+    // Once it's our swipe, say so: otherwise Chrome also reads it as a scroll
+    // fling and swallows the next tap.
+    track.addEventListener('touchmove', function(e){ if(d && d.on && e.cancelable) e.preventDefault(); }, {passive:false});
+    function end(){
+      if(!d) return;
+      var g = d; d = null;
+      if(!g.on) return;
+      if(g.edge){
+        els.detailPane.classList.remove('drag');
+        void els.detailPane.offsetWidth;
+        els.detailPane.style.transform = '';
+        if(g.dx > 90) closeDetailMobile();
+      } else if(Math.abs(g.dx) > 70) viewNavGo(g.dx < 0 ? 1 : -1);
+      else placePages(0, true);
+    }
+    track.addEventListener('pointerup', end);
+    // The browser took the gesture over: put things back, don't turn the page.
+    track.addEventListener('pointercancel', function(){ if(d) d.dx = 0; end(); });
+  })();
+
+  // Start: the colour band grows until it is the start screen.
   if(els.viewStart) els.viewStart.addEventListener('click', function(){
-    if(selectedKey && typeof startWorkout === 'function') startWorkout(selectedKey);
+    if(!selectedKey) return;
+    var band = els.detailBody.querySelector('.wp.cu .wp-band');
+    var from = band ? Math.max(0, band.getBoundingClientRect().bottom) : 0;
+    startWorkout(selectedKey);
+    if(els.livePlayer.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      els.livePlayer.animate([{clipPath:'inset(0 0 ' + Math.max(0, window.innerHeight - from) + 'px 0)'}, {clipPath:'inset(0 0 0 0)'}],
+        {duration:420, easing:'cubic-bezier(.4,0,.1,1)'});
+    }
   });
 
-  // ---- bottom sheets (Filters, Training) ----
-  function openSheet(sheet){ if(!sheet) return; sheet.hidden = false; void sheet.offsetHeight; sheet.classList.add('open'); syncMTabHighlight(); }
+  // ---- fitness tests, one tap from anywhere ----
+  function showTests(){
+    if(LOG_MODE){ location.href = APP_URL + '#browse=test,,'; return; }
+    var on = filters.zone === 'test';
+    filters.duration = filters.spice = filters.shape = null;
+    filters.search = ''; filters.starredOnly = false; filters.zone = 'test';
+    if(els.searchBox) els.searchBox.value = '';
+    closeFindModal();
+    if(mqMobile.matches){ hideDetail(true); setMobileTab('workouts'); }
+    else {
+      if(els.sideMenu) els.sideMenu.hidden = true;
+      if(logDeskView) logDeskView('workouts');
+    }
+    renderFilters(); renderWorkoutCards();
+    if(typeof updateStarFilterUI === 'function') updateStarFilterUI();
+    if(!on) scrollToList();
+  }
+  // Bring the first result up under the sticky row when a filter changes from
+  // further down (or from another tab).
+  function scrollToList(){
+    var strip = document.getElementById('todayStrip'), pane = els.listPane;
+    if(!strip || strip.hidden || !pane.classList.contains('has-strip')) return;
+    var bar = document.getElementById(mqMobile.matches ? 'mChips' : 'listTop');
+    var y = pane.scrollTop + bar.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    if(bar.classList.contains('m-chips')) y = strip.offsetHeight + pane.querySelector('.pane-head').offsetHeight;
+    pane.scrollTop = Math.round(y);
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-show-tests]'); if(!b) return;
+    if(b.classList.contains('on')){ filters.zone = null; renderFilters(); renderWorkoutCards(); return; }   // the desktop button toggles
+    showTests();
+  });
+
+  // Zones as a row of chips that sticks while the list scrolls (phone).
+  function renderChips(){
+    [].forEach.call(document.querySelectorAll('.tests-btn'), function(b){ b.classList.toggle('on', filters.zone === 'test'); });
+    var host = document.getElementById('mChips');
+    if(!host || !filterOpts) return;
+    if(!host.firstChild){
+      var zs = filterOpts.zones.filter(function(z){ return z !== 'test'; });
+      host.innerHTML = '<button type="button" data-z="">All</button>' +
+        (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests</button>' : '') +
+        zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + '</button>'; }).join('');
+      host.addEventListener('click', function(e){
+        var b = e.target.closest('[data-z]'); if(!b) return;
+        var stuck = els.listPane.scrollTop > host.offsetTop + 2 || document.getElementById('listTop').classList.contains('is-stuck');
+        filters.zone = b.getAttribute('data-z') || null;
+        renderFilters(); renderWorkoutCards();
+        if(stuck) scrollToList();
+      });
+    }
+    [].forEach.call(host.children, function(b){
+      var on = (b.getAttribute('data-z') || null) === filters.zone;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if(on && host.scrollWidth > host.clientWidth) host.scrollTo({left:b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2, behavior:'smooth'});
+    });
+  }
+
+  // ---- the More filters sheet ----
+  function openSheet(sheet){ if(!sheet) return; sheet.hidden = false; void sheet.offsetHeight; sheet.classList.add('open'); }
   function closeSheet(sheet){
     if(!sheet || !sheet.classList.contains('open')) return;
     sheet.classList.remove('open');
     var done = function(){ sheet.hidden = true; sheet.removeEventListener('transitionend', done); clearTimeout(t); };
     var t = setTimeout(done, 360);
     sheet.addEventListener('transitionend', done);
-    syncMTabHighlight();   // highlight reverts to the underlying pane as it closes
   }
-  [els.filterSheet, els.trainingSheet, els.menuSheet].forEach(function(sheet){
-    if(sheet) sheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(sheet); });
-  });
-
-  // Training and Menu are sheet-launchers, not panes. The tab bar stays live
-  // while a sheet is open: tapping another tab closes it and switches (or opens
-  // that tab's sheet); tapping the same sheet-tab again closes it (toggle).
-  var TAB_SHEETS = {training: els.trainingSheet, menu: els.menuSheet};
-  if(els.mTabs) els.mTabs.addEventListener('click', function(e){
-    var b = e.target.closest('.mtab'); if(!b) return;
-    var t = b.getAttribute('data-tab');
-    var open = document.querySelector('.sheet.open');
-    var target = TAB_SHEETS[t] || null;
-    if(open) closeSheet(open);
-    if(target){ if(target !== open) openSheet(target); return; }
-    setMobileTab(t);
-  });
+  if(els.filterSheet) els.filterSheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(els.filterSheet); });
   if(els.filtersFab) els.filtersFab.addEventListener('click', function(){ openSheet(els.filterSheet); });
 
-  // The header connection indicator is a shortcut into the Menu: the menu sheet
-  // on mobile, the hamburger dropdown (via its button) on desktop.
   if(els.connStatus) els.connStatus.addEventListener('click', function(e){
     e.stopPropagation();
-    if(mqMobile.matches){
-      var open = document.querySelector('.sheet.open');
-      if(open) closeSheet(open);
-      if(!open || open !== els.menuSheet) openSheet(els.menuSheet);
-    } else if(els.menuBtn){
-      els.menuBtn.click();
-    }
+    if(mqMobile.matches) setMobileTab('you');
+    else if(els.menuBtn) els.menuBtn.click();
   });
-
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     var open = document.querySelector('.sheet.open');
     if(open){ closeSheet(open); return; }
-    if(mqMobile.matches && els.appShell.getAttribute('data-tab') === 'view') setMobileTab('workouts');
+    if(mqMobile.matches && !isShown(els.livePlayer)) closeDetailMobile();
   });
 
-  // Training sheet buttons open the existing Calendar / Charts modals.
-  var hubCal = document.getElementById('hubCalendarBtn'), hubCharts = document.getElementById('hubChartsBtn');
-  if(hubCal && els.logBtn) hubCal.addEventListener('click', function(){ closeSheet(els.trainingSheet); els.logBtn.click(); });
-  if(hubCharts && els.trendsBtn) hubCharts.addEventListener('click', function(){ closeSheet(els.trainingSheet); els.trendsBtn.click(); });
-
-  // The Filters button shows a badge with how many sliders are off "Any".
+  // The Filters button carries a count of what's narrowed besides the zone,
+  // which the chips already show.
   function activeFilterCount(){
     var n = 0;
     if(filters.duration !== null) n++;
-    if(filters.zone !== null) n++;
     if(filters.shape !== null) n++;
     if(filters.spice !== null) n++;
     return n;
@@ -1070,9 +1227,8 @@
     var n = activeFilterCount();
     els.filtersFabBadge.hidden = n === 0;
     els.filtersFabBadge.textContent = n ? String(n) : '';
-    if(els.filtersFab) els.filtersFab.classList.toggle('active', n > 0);
   }
-  setMobileTab(els.appShell.getAttribute('data-tab') || 'workouts');
+  setMobileTab('workouts');
 
   // The filter controls live in the sidebar on desktop; on mobile they relocate
   // into the Filters bottom sheet. appendChild moves the built sliders (with
@@ -1089,33 +1245,24 @@
   }
   syncFilterLocation();
 
-  // Same relocation for the Menu: the whole #sideMenu block (Your numbers /
-  // Devices / About) moves into the Menu sheet on mobile, and back to its
-  // sidebar home on desktop.
+  // The menu block (numbers, connections, settings) is the You tab on a phone
+  // and a dropdown on <body> on desktop.
   var sideMenuEl = els.sideMenu;
-  var sideMenuHome = sideMenuEl ? {p: sideMenuEl.parentNode, n: sideMenuEl.nextElementSibling} : null;
   function syncMenuLocation(){
-    if(!els.menuSheetBody || !sideMenuEl) return;
-    if(mqMobile.matches){
-      if(sideMenuEl.parentNode !== els.menuSheetBody) els.menuSheetBody.appendChild(sideMenuEl);
-    } else {
-      // Desktop: the sidebar is retired on the Workouts page, so the menu
-      // dropdown lives on <body> (it's position:fixed anyway) rather than inside
-      // the hidden sidebar, which would hide it too.
-      if(sideMenuEl.parentNode !== document.body) document.body.appendChild(sideMenuEl);
-    }
+    var host = mqMobile.matches ? document.getElementById('youBody') : document.body;
+    if(sideMenuEl && host && sideMenuEl.parentNode !== host) host.appendChild(sideMenuEl);
   }
-  void sideMenuHome;   // retained for reference; desktop home is now <body>
   syncMenuLocation();
-
-  // The connection indicator lives in the sidebar head on desktop/tablet only;
-  // on mobile the sidebar is hidden, so it simply doesn't show — mobile reads
-  // device state from the Menu's Connections section + the Menu-tab red dot.
 
   // Returning to a wide viewport puts the filters back in the sidebar and drops
   // any open sheet, so desktop is clean.
   var mqHandler = function(e){
-    if(!e.matches){ closeDetailMobile(); var s = document.querySelector('.sheet.open'); if(s) closeSheet(s); }
+    if(!LOG_MODE){
+      hideDetail(true);
+      closeSheet(document.querySelector('.sheet.open'));
+      if(!e.matches){ if(isShown(els.logModal)) closeLog(); if(isShown(els.trendsModal)) closeTrends(); }
+      setMobileTab('workouts');
+    }
     syncFilterLocation();
     syncMenuLocation();
     // The card list and the index are different markup, so rebuild for the
@@ -1226,52 +1373,6 @@
     });
   });
 
-  function renderDetail(){
-    segFocusRi = false;   // the DOM below is about to be replaced
-    var wo = selectedKey ? byKey(selectedKey) : null;
-    updateViewNav();      // keep the mobile prev/next/start pills in sync
-    if(!wo){
-      els.detailHead.innerHTML = '<span class="pane-label">Workout</span>';
-      els.detailBody.innerHTML = '<p class="detail-empty">Pick a workout from the list.</p>';
-      return;
-    }
-    var z = ZONES[wo.zone] || ZONES.endurance;
-
-    // Header is the action bar, left-aligned with the body's content edge;
-    // the title itself leads the body.
-    els.detailHead.innerHTML =
-      '<button class="action-btn start-btn" data-live="' + wo.key + '">\u25b6 Start Workout</button>';
-
-    var pp = planPower(wo);
-    els.detailBody.innerHTML =
-      '<div class="detail-title">' +
-        '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" ' +
-          'aria-label="Toggle favourite">' + starSvg() + '</button>' +
-        '<h1>' + wo.name + '</h1>' + recPill(wo) +
-      '</div>' +
-      '<div class="detail-line">' +
-        '<span class="structure-chip' + (wo.test ? ' is-test' : '') + '" style="--seg:' + z.color + '">' + shortLabel(wo) + '</span>' +
-        (wo.test ? '' : chillies(wo.spice)) +
-      '</div>' +
-      // The pill says *that*; this says *why*, in the curator's words.
-      (showRec && typeof wo.recommended === 'string' ? '<p class="rec-why">' + wo.recommended + '</p>' : '') +
-      (wo.test
-        ? '<div class="plan-stats">' + planStat('Duration', wo.durationMin, 'min') + '</div>' +
-          '<p class="plan-note">' + (wo.test === 'ramp' ? 'FTP = 75% of your best 1-minute power.' : 'FTP = 95% of your 20-minute average.') + '</p>'
-        : '<div class="plan-stats">' +
-            planStat('Duration', wo.durationMin, 'min') +
-            planStat('Time in zone', wo.workMin, 'min') +
-            planStat('TSS', wo.tss) +
-            planStat('Est. avg power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '') +
-            planStat('Normalised', pp.np !== null ? pp.np : '\u2014', pp.np !== null ? 'W' : '') +
-          '</div>') +
-      (wo.purpose ? '<p class="purpose">' + wo.purpose + '</p>' : '') +
-      '<div class="detail-graph">' + renderTimeline(wo, 230) + '</div>' +
-      renderIntervalTable(wo);
-
-    wireWorkoutButtons(els.detailHead);
-    wireWorkoutButtons(els.detailBody);
-  }
 
   // Star / start / export behave the same wherever they appear.
   function wireWorkoutButtons(root){
@@ -1377,21 +1478,14 @@
     wireWorkoutButtons(els.workoutCards);
     updateListZero();   // blur-and-prompt when nothing's been searched yet
 
-    // In the fresh zero-state (nothing searched yet) the list is blurred behind
-    // the Quick Pick prompt, so nothing is opened. Once the rider engages (Quick
-    // Pick or browse all): on mobile the detail pane falls back to the first
-    // result; on desktop the index keeps whatever row was open but never auto-
-    // opens one (the index reads as a table of contents, all closed).
-    if(list.length && isZeroQuery() && !browseAll){
-      selectedKey = null;
-      if(desktop) openDesktopExpand(null); else renderDetail();
-    } else if(list.length){
+    // The index keeps whatever row was open but never opens one by itself. On a
+    // phone nothing is selected until it's tapped.
+    if(list.length){
       if(desktop){
         if(visibleKeys.indexOf(selectedKey) >= 0) openDesktopExpand(selectedKey);
         else { selectedKey = null; openDesktopExpand(null); }
-      } else if(visibleKeys.indexOf(selectedKey) < 0){
-        selectWorkout(list[0].key);
       } else {
+        if(visibleKeys.indexOf(selectedKey) < 0 && !detailIsOpen()) selectedKey = null;
         renderDetail();
       }
     } else {

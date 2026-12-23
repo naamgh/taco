@@ -502,6 +502,7 @@
       '</section>';
 
       var powerPane = '<section class="tr-tab' + (trendsTab==='power'?' on':'') + '" data-pane="power">' +
+        '<button type="button" class="fit-test" data-show-tests><span><b>Test your FTP</b><small>A ramp or a 20-minute test. Every target in the app comes from this number.</small></span><em>Choose a test</em></button>' +
         ftpCheckHTML(chk) +
         ftpHistoryHTML() +
         '<div class="tr-card tr-power">' +
@@ -612,5 +613,5 @@
   });
   els.trendsBtn.addEventListener('click', openTrends);
   els.trendsCloseBtn.addEventListener('click', closeTrends);
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && els.trendsModal.style.display !== 'none') closeTrends(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && els.trendsModal.style.display !== 'none' && !mqMobile.matches) closeTrends(); });
   window.addEventListener('resize', function(){ if(els.trendsModal.style.display !== 'none') renderTrends(); });

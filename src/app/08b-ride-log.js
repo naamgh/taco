@@ -161,8 +161,6 @@
       liveState.zone = r.zone || (wo && wo.zone) || null;   // share-image accent fallback when the workout's gone
       liveState.stravaActivityId = r.stravaActivityId || null;
       liveState.workFactor = 1;
-      liveState.restFactor = 1;
-      liveState.hasRest = false;
       liveState.elapsedTotal = liveState.totalSeconds;
       liveState.active = false;
       els.logModal.style.display = 'none';
@@ -461,13 +459,18 @@
   function defaultDockDay(y, m, todayKey){
     return todayKey.slice(0, 7) === monthKey(y, m) ? todayKey : monthKey(y, m) + '-01';
   }
-  function dotsFor(list){
+  // A day as blocks: colour is the zone (or the kind of activity when there's
+  // no zone), height is the load, outlined means planned.
+  function dayBlocks(list){
     if(!list.length) return '';
-    var max = 3, out = list.slice(0, max).map(function(r){
-      return '<span class="log-dot' + (r.planned ? ' ring' : '') + '" style="--c:' + entryColor(r) + '"></span>';
+    var items = list.slice(0, 3).map(function(r){
+      var load = r.planned ? 45 : effLoad(r);
+      return {c:r.type === 'indoor' && r.zone && ZONES[r.zone] ? ZONES[r.zone].color : entryColor(r), h:9 + Math.min(1, load / 120) * 31, plan:r.planned};
+    });
+    var room = 40 - (items.length - 1) * 2, total = items.reduce(function(s, x){ return s + x.h; }, 0), k = Math.min(1, room / total);
+    return items.map(function(x){
+      return '<i' + (x.plan ? ' class="plan"' : '') + ' style="--c:' + x.c + ';height:' + Math.max(6, x.h * k).toFixed(1) + 'px"></i>';
     }).join('');
-    if(list.length > max) out += '<span class="log-dot-more">+' + (list.length - max) + '</span>';
-    return out;
   }
 
   function renderLog(){
@@ -499,8 +502,8 @@
           var sel = mobile && k === dockDay;
           cells += '<div class="log-day' + (out ? ' out' : '') + (i >= 5 ? ' weekend' : '') + (k === todayKey ? ' today' : '') + (sel ? ' sel' : '') + '" data-day="' + k + '">' +
             '<span class="log-date">' + d.getDate() + '</span>' +
-            // Mobile: just colour dots — the day's detail lives in the dock below.
-            (mobile ? '<span class="log-dots">' + dotsFor(list) + '</span>' :
+            // Phone: a block a day. The day's detail lives in the dock below.
+            (mobile ? '<span class="log-blocks">' + dayBlocks(list) + '</span>' :
             list.map(function(r){
               var det = entryDetail(r);
               // An activity feeds Fitness/Fatigue/Form only through TSS, or failing
@@ -545,7 +548,7 @@
     return typeSpec(r.type).label;
   }
   function dockThumb(r){
-    if(r.type === 'indoor' && r.key && typeof byKey === 'function'){ var wo = byKey(r.key); if(wo && typeof thumbSvg === 'function') return thumbSvg(wo, 62, 42); }
+    if(r.type === 'indoor' && r.key && typeof byKey === 'function'){ var wo = byKey(r.key); if(wo && typeof thumbSvg === 'function') return thumbSvg(wo, 116, 40); }
     if(r.route && typeof routeSvg === 'function') return routeSvg(decodePolyline(r.route), 64, 42);
     return '';
   }
@@ -569,14 +572,14 @@
   }
   function dockPlannedCard(r){
     return '<button type="button" class="dock-card planned" data-id="' + r.id + '">' +
-      '<span class="dock-pl-dot" style="--c:' + entryColor(r) + '"></span>' +
+      '<span class="dock-pl-dot" style="--c:' + (r.type === 'indoor' && r.zone && ZONES[r.zone] ? ZONES[r.zone].color : entryColor(r)) + '"></span>' +
       '<span class="dock-cbody">' +
         '<span class="dock-crow"><span class="dock-cname">' + entryName(r) + '</span><span class="dock-chev">&#8250;</span></span>' +
         '<span class="dock-cmeta"><span class="dock-sub">Planned &middot; ' + zoneLabel(r) + '</span></span>' +
       '</span></button>';
   }
   function dockPlanPrompt(another){
-    return '<div class="dock-plan"><p class="dock-plan-lead">' + (another ? 'Add another &mdash; pick a type' : 'Nothing planned.') + '</p>' +
+    return '<div class="dock-plan"><p class="dock-plan-lead">' + (another ? 'Add another &mdash; pick a type' : 'Nothing planned. Add something?') + '</p>' +
       '<div class="dock-chips">' + PLAN_CATS.map(function(c){
         return '<button type="button" class="dock-chip" data-dock-cat="' + c.key + '"><i style="background:' + entryColor({type:c.type}) + '"></i>' + c.label + '</button>';
       }).join('') + '</div></div>';
@@ -1012,7 +1015,7 @@
     filters.search = ''; filters.starredOnly = false;
     if(els.searchBox) els.searchBox.value = '';
     renderFilters(); renderWorkoutCards();
-    hideSide(); closeLog();
+    hideSide(); closeLog(); setMobileTab('workouts');
   }
   function showDetail(rec){
     if(rec.planned){ showPlanDetail(rec); return; }
@@ -1412,5 +1415,5 @@
   els.logPrev.addEventListener('click', function(){ shiftLogMonth(-1); });
   els.logNext.addEventListener('click', function(){ shiftLogMonth(1); });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && els.logModal.style.display !== 'none') closeLog();
+    if(e.key === 'Escape' && els.logModal.style.display !== 'none' && !mqMobile.matches) closeLog();   // on a phone it's a tab, not a window
   });

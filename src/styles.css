@@ -553,7 +553,6 @@
     background:color-mix(in srgb, var(--bg-list) 55%, transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   }
   .list-zero[hidden]{display:none;}
-  .list-pane.zero-on .filters-fab{display:none;}
   .lz-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:13px;max-width:300px;}
   .lz-icon{color:var(--text-dim);display:flex;}
   .lz-sub{font-size:13px;color:var(--text-dim);line-height:1.5;margin-bottom:2px;}
@@ -652,27 +651,11 @@
      button. Hidden on desktop; the max-width:900px block reveals them. */
   .filters-toggle{display:none;}
   .detail-back{display:none;}
-  /* Wrapper for the mobile back-arrow + Start Workout row; invisible on desktop
-     so #detailHead stays the plain action bar. */
-  .detail-topbar{display:contents;}
   /* The bottom tab bar, Filters button, and bottom sheets are mobile-only; the
      desktop grid keeps its 3 columns and the sidebar footer Cal/Charts. */
   .mtabs{display:none;}
-  .filters-fab{display:none;}
   /* The sidebar-head connection indicator stays icon + dot (no names). */
   .conn-name{display:none;}
-  .training-hub{display:flex;flex-direction:column;gap:12px;padding:16px 14px;}
-  .hub-btn{
-    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
-    padding:16px;border-radius:14px;border:1px solid var(--border);
-    background:var(--bg-card);color:var(--text);cursor:pointer;font:inherit;
-  }
-  .hub-btn:hover{background:var(--bg-card-hover);}
-  .hub-btn > svg:first-child{flex:none;color:var(--text-dim);}
-  .hub-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
-  .hub-title{font-size:16px;font-weight:700;color:var(--text-strong);}
-  .hub-sub{font-size:12.5px;color:var(--text-dim);}
-  .hub-go{flex:none;margin-left:auto;color:var(--text-faint);}
   /* On desktop the filter host is empty (filters live in the sidebar). */
   .list-filters:empty{display:none;}
   .detail-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;}
@@ -890,7 +873,6 @@
       background:var(--bg);border:none;min-width:0;
     }
     #appShell[data-tab="workouts"] .list-pane{display:flex;}
-    #appShell[data-tab="view"] .detail-pane{display:flex;}
     /* These two scroll via their inner body, not the pane, so the sticky
        header / back-arrow stay pinned. */
     .list-pane,.detail-pane{overflow:hidden;}
@@ -913,19 +895,6 @@
     .filters-toggle{display:none;}
     .list-filters{display:none;}
 
-    /* Filters button, pinned bottom-right of the Workouts tab above the bar. */
-    .filters-fab{
-      display:flex;align-items:center;gap:7px;position:fixed;right:14px;
-      bottom:calc(var(--mtab-h) + 12px);z-index:46;padding:11px 16px;border-radius:999px;
-      background:var(--accent);color:var(--on-accent);border:0;cursor:pointer;
-      font:inherit;font-size:13.5px;font-weight:650;box-shadow:0 6px 20px rgba(0,0,0,.22);
-    }
-    .filters-fab .fab-badge{
-      min-width:18px;height:18px;padding:0 5px;border-radius:9px;
-      background:var(--on-accent);color:var(--accent);font-size:11px;font-weight:700;
-      display:flex;align-items:center;justify-content:center;
-    }
-    .filters-fab .fab-badge[hidden]{display:none;}
 
     /* Bottom sheets: a scrim + a panel that slides up, seated ABOVE the tab bar
        (inset bottom = --mtab-h) so the tabs stay visible and tappable while a
@@ -951,26 +920,12 @@
     #filterSheetBody{display:flex;flex-direction:column;gap:16px;}
     #filterSheetBody .side-group-first{border-top:none;padding-top:0;}
 
-    /* The View-tab top row is now just the back-to-list arrow; Start moved to
-       the floating pills at the bottom (thumb zone). */
-    .detail-topbar{
-      display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;
-      background:var(--bg);border-bottom:1px solid var(--border-soft);padding:8px 14px;
-    }
     .detail-back{
       display:flex;align-items:center;gap:6px;flex:none;padding:8px 6px 8px 2px;
       background:none;border:0;color:var(--text-dim);font:inherit;font-size:14px;font-weight:600;cursor:pointer;
     }
     .detail-back:hover{color:var(--text);}
-    .detail-topbar #detailHead{margin-left:auto;padding:0;flex:none;}
-    .detail-topbar .start-btn{display:none;}
 
-    /* Floating action pills: Prev / Start / Next, only on the View tab, riding
-       just above the tab bar so Start is always in the thumb zone. */
-    #appShell[data-tab="view"] .view-nav{
-      display:flex;gap:8px;position:fixed;left:0;right:0;z-index:44;padding:0 14px;
-      bottom:calc(var(--mtab-h) + 14px);
-    }
     /* Tighter body gutters on a phone; the stats pill stays on ONE line and
        scrolls sideways if it must. Extra bottom room clears the pills. */
     .detail-body{padding:16px 15px 94px;}
@@ -995,20 +950,6 @@
     }
     .mtab svg{width:23px;height:23px;}
     .mtab.on{color:var(--text-strong);font-weight:700;}
-    .mtab:active .mtab-ic{transform:scale(.92);}
-    /* Active tab: a soft ink capsule behind the icon (plus the ink icon + bold
-       label) so "you are here" is obvious at a glance. */
-    .mtab-ic{
-      position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;
-      width:48px;height:28px;border-radius:15px;transition:background .16s ease,transform .1s ease;
-    }
-    .mtab.on .mtab-ic{background:rgba(var(--ink-rgb),0.16);}
-    /* Menu tab carries a loud red dot when a ride device isn't paired. */
-    .mtab-badge{
-      position:absolute;top:0;right:7px;width:9px;height:9px;border-radius:50%;
-      background:var(--danger);border:2px solid var(--bg);box-sizing:content-box;
-    }
-    .mtab-badge[hidden]{display:none;}
 
     /* Keypad becomes a bottom sheet: full width, seated at the bottom, sliding
        up. Bigger keys for thumbs. */
@@ -1295,28 +1236,6 @@
   }
   .find-browse-all:hover{color:var(--text);background:var(--bg-card-hover);}
 
-  /* Mobile View-tab action pills (shown only on that tab via the mobile block
-     below). Floating row: Prev / Start / Next. */
-  .view-nav{display:none;}
-  .vn-btn{
-    height:46px;border-radius:23px;border:1px solid var(--border);background:var(--bg-card);
-    color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:4px;
-    box-shadow:0 8px 24px -8px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.16);
-  }
-  .vn-side{flex:0 0 auto;padding:0 15px;}
-  .vn-side svg{opacity:.8;}
-  .vn-side:hover{border-color:var(--accent);color:var(--text-strong);}
-  .vn-start{flex:1 1 auto;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-size:15px;font-weight:650;}
-  .vn-start:hover{background:var(--accent-hover);}
-  .vn-btn:active{transform:scale(.97);}
-  /* Disabled reads as flat and receded, not just faded, so an enabled Prev is
-     never mistaken for a dead one. */
-  .vn-btn:disabled{
-    color:var(--text-faint);border-color:var(--border-soft);background:var(--bg-list);
-    box-shadow:none;pointer-events:none;
-  }
-  .vn-btn:disabled svg{opacity:.5;}
 
   .icon-btn{
     background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim);
@@ -2609,10 +2528,6 @@
     .log-day{min-height:50px;padding:6px 3px;border-radius:9px;gap:5px;align-items:center;}
     .log-date{font-size:11px;padding:0;}
     .log-day.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--bg-card);}
-    .log-dots{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;min-height:9px;}
-    .log-dot{width:8px;height:8px;border-radius:50%;background:var(--c);}
-    .log-dot.ring{background:transparent;border:2px solid var(--c);box-sizing:border-box;}
-    .log-dot-more{font-family:var(--mono);font-size:8.5px;color:var(--text-faint);line-height:8px;}
 
     /* Detail / form / import panel: a full overlay over the calendar, sliding up. */
     .log-body{flex-direction:column;min-height:0;}
@@ -3105,22 +3020,13 @@
     .tss-tag{font-family:var(--display);font-size:11px;color:var(--text-faint);}
     .card-dur{font-family:var(--display);font-size:12.5px;font-weight:500;color:var(--text);letter-spacing:.02em;}
 
-    /* Filters FAB -> ink pill, small text. */
-    .filters-fab{
-      background:var(--text-strong);color:var(--bg);font-family:var(--display);
-      font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;
-      border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.22);
-    }
-    .filters-fab .fab-badge{background:var(--bg);color:var(--text-strong);}
 
     /* Bottom tabs -> small text labels, quiet ink capsule. */
     .mtab{font-family:var(--display);font-size:9px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;}
     .mtab.on{font-weight:500;color:var(--text-strong);}
-    .mtab.on .mtab-ic{background:rgba(var(--ink-rgb),0.13);}
 
     /* ---------- Workout detail (View tab) ---------- */
     .detail-pane,.detail-body{font-family:var(--display);}
-    .detail-topbar{background:var(--bg);border-bottom:1px solid var(--border-soft);}
     .detail-back{font-family:var(--display);color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;font-size:12px;font-weight:400;}
     .detail-back:hover{color:var(--text);}
     .detail-title h1{font-family:var(--display);font-weight:500;letter-spacing:-.01em;font-size:27px;color:var(--text-strong);}
@@ -3149,11 +3055,6 @@
     .detail-body table.interval-table th{font-family:var(--display);font-weight:400;letter-spacing:.05em;color:var(--text-faint);border-bottom:1px solid var(--border);}
     .detail-body table.interval-table td{border-bottom:1px solid var(--border-soft);}
 
-    /* Prev / Start / Next pills -> small text; Start is ink. */
-    .vn-btn{font-family:var(--display);font-size:13px;font-weight:500;letter-spacing:.04em;background:var(--bg-card);border-color:var(--border);}
-    .vn-start{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);text-transform:uppercase;letter-spacing:.05em;font-size:12.5px;}
-    .vn-start:hover{background:var(--text-strong);}
-    .vn-side:hover{border-color:var(--text-strong);color:var(--text-strong);}
 
     /* ---------- Calendar (ride log) ---------- */
     #logModal{font-family:var(--display);}
@@ -3262,10 +3163,6 @@
     .sheet-head h3{font-family:var(--display);font-size:14px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-strong);}
     .sheet-done{background:none;border:1px solid var(--text-strong);color:var(--text-strong);font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-weight:500;}
     .sheet-done:hover{background:var(--text-strong);color:var(--bg);}
-    .hub-btn{font-family:var(--display);}
-    .hub-btn > svg:first-child{color:var(--text-dim);}
-    .hub-title{font-family:var(--display);font-weight:500;letter-spacing:.01em;}
-    .hub-sub{font-family:var(--display);}
 
     /* Connections (the relocated #sideMenu in the Menu sheet) — same flat
        hairline rows + ghost icons as desktop. */
@@ -3735,4 +3632,231 @@
     .fit-nums .lv-num b{font-size:46px;}
     .co-sum .co-verdict{font-size:28px;}
     .co-nums b{font-size:34px;}
+  }
+  .filters-fab{display:none;}
+
+  /* ---------- TAPS ----------
+     Quick repeated taps (Effort + + +) must never zoom the page. Pinch still
+     works. Fields are 16px on a phone because iOS zooms into anything smaller. */
+  html,body,button,a,label,input,select,[role="button"],#livePlayer,#livePlayer *{touch-action:manipulation;}
+  #livePlayer{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+
+  /* ---------- FITNESS TESTS ---------- */
+  .tests-btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;margin-left:8px;border:1px solid var(--border);border-radius:8px;background:none;color:var(--text);font:500 12.5px var(--sans);cursor:pointer;white-space:nowrap;}
+  .tests-btn:hover{border-color:var(--text-strong);}
+  .tests-btn.on{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);}
+  .menu-test{align-self:stretch;height:44px;border-radius:22px;border:1.5px solid var(--text-strong);background:none;color:var(--text-strong);font:600 14px var(--sans);cursor:pointer;margin-top:6px;}
+  .menu-test:hover{background:var(--text-strong);color:var(--bg);}
+  .find-tests{display:block;width:100%;padding:12px 18px 4px;background:none;border:0;color:var(--text);font:500 14px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .fit-test{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;margin:26px 0 24px;padding:0 0 22px;border:0;border-bottom:1px solid var(--border-soft);background:none;color:var(--text-strong);font:inherit;text-align:left;cursor:pointer;}
+  .fit-test b{display:block;font:400 28px/1.1 var(--head);}
+  .fit-test small{display:block;margin-top:4px;font-size:14px;color:var(--text-dim);line-height:1.45;}
+  .fit-test em{flex:none;font:600 14px var(--sans);height:44px;display:flex;align-items:center;padding:0 18px;border:1.5px solid currentColor;border-radius:22px;}
+  .m-chips,.you-pane{display:none;}
+  .wc-fav svg{width:15px;height:15px;margin-left:7px;color:var(--star);fill:currentColor;vertical-align:1px;}
+  .wc-fav svg path{fill:currentColor;}
+
+  /* ---------- PHONE ---------- */
+  @media(max-width:900px){
+    body{--mtab-h:calc(64px + env(safe-area-inset-bottom));}
+    #searchBox,.lf-unit input,.log-form input,.intro-field input,#wdFtpInput{font-size:16px!important;}
+    .tests-btn{display:none;}
+
+    /* tab bar */
+    .mtabs{display:grid;grid-template-columns:repeat(4,1fr);z-index:45;padding:7px 6px env(safe-area-inset-bottom);}
+    .mtab{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:3px 0 0;font:500 12px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-faint);}
+    .mtab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+    .mtab.on{color:var(--text-strong);font-weight:600;}
+    .mtab.on .fl{fill:currentColor;}
+    html[data-mode="log"] .mtabs{display:none;}
+
+    /* Ride: Quick Pick and tools scroll away, the zone chips stick */
+    .has-strip .list-top,.list-top{display:contents;}
+    .list-pane .pane-head{padding:14px 14px 4px 20px;border-bottom:0!important;background:var(--bg)!important;min-height:0;}
+    .list-pane{background:var(--bg);}
+    .list-pane .pane-head #resultCount{height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--text-strong);color:var(--bg);font:600 15px var(--sans);letter-spacing:0;}
+    .list-pane .pane-head #resultCount::before{color:var(--bg);}
+    .list-actions .icon-btn{width:44px;height:44px;}
+    .list-actions .icon-btn svg{width:21px;height:21px;}
+    .pane-head:has(.list-actions.searching) #resultCount{display:none;}
+    .list-actions.searching{flex:1;}
+    .list-actions.searching>button:not(#searchBtn){display:none;}
+    .list-actions.searching .search-box{flex:1;width:auto;min-width:0;height:40px;border-radius:20px;padding:0 18px;}
+    .list-actions.searching .search-box:focus{outline-offset:-2px;box-shadow:none;}
+    .filters-fab{display:flex;position:relative;inset:auto;box-shadow:none;border-radius:8px;padding:0;align-items:center;justify-content:center;background:none!important;color:var(--text-faint)!important;}
+    .filters-fab .fab-badge{position:absolute;top:4px;right:2px;min-width:17px;height:17px;border-radius:9px;background:var(--text-strong);color:var(--bg);font:600 11px/17px var(--sans);text-align:center;padding:0 4px;}
+    .filters-fab .fab-badge[hidden]{display:none;}
+    .m-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 12px;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none;}
+    .m-chips::-webkit-scrollbar{display:none;}
+    .m-chips button{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);font:500 14px var(--sans);cursor:pointer;touch-action:manipulation;}
+    .m-chips button.on{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);font-weight:600;}
+    .m-chips i{width:10px;height:10px;border-radius:3px;}
+    .list-body{padding:0 0 24px;}
+    .workout-card{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:4px 16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);cursor:pointer;}
+    .workout-card:active{background:var(--bg-card-hover);}
+    .workout-card.selected .wc-name{text-decoration:none;}
+    .wc-body,.wc-side{display:contents;}
+    .wc-name{grid-area:1/1;font-size:27px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;}
+    .wc-struct{grid-area:2/1;font-size:14px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .card-thumb{grid-area:1/2;width:116px;height:40px;}
+    .card-dur{grid-area:2/2;text-align:right;font-size:13px;font-weight:400;color:var(--text-faint);}
+
+    /* the workout page */
+    .app-shell>.detail-pane{
+      display:block;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:hidden;visibility:hidden;
+      transform:translateX(102%);transition:transform .32s cubic-bezier(.3,.8,.3,1),visibility 0s .32s;
+    }
+    .app-shell>.detail-pane.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.3,.8,.3,1);}
+    .app-shell>.detail-pane.drag,.app-shell>.detail-pane.snap{transition:none;}
+    .wp-track{position:absolute;inset:0 0 calc(86px + env(safe-area-inset-bottom));padding:0;overflow:hidden;touch-action:pan-y;}
+    .wp-track *{touch-action:pan-y;}
+    .wp-track button{touch-action:manipulation;}
+    .wp{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);scrollbar-width:none;will-change:transform;}
+    .wp::-webkit-scrollbar{display:none;}
+    .wp-band{position:relative;background:var(--z);color:var(--zi);padding:calc(env(safe-area-inset-top) + 66px) 20px 22px;}
+    .wp-band h1{margin:0;font:400 48px/1 var(--head);text-wrap:balance;padding-right:48px;}
+    .wp-band p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 0;font-size:18px;font-weight:500;}
+    .wp-band p b{font:400 34px/1.05 var(--head);}
+    .wp-band .star-btn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 66px);width:46px;height:46px;color:inherit!important;display:flex;align-items:center;justify-content:center;background:none;border:0;}
+    .wp-band .star-btn svg{width:26px;height:26px;}
+    .wp-band .star-btn.on svg path{fill:currentColor;}
+    .wp-graph{padding:14px 20px 0;}
+    .wp-graph .timeline-graph{overflow:visible;}
+    .wp-facts{display:flex;justify-content:space-between;gap:14px;padding:18px 20px 0;color:var(--text-strong);}
+    .wp-facts span{display:block;font-size:13px;color:var(--text-faint);}
+    .wp-facts b{font:400 34px/1.1 var(--head);}
+    .wp-facts small{font:500 14px var(--sans);margin-left:4px;}
+    .wp-list{list-style:none;margin:20px 20px 0;padding:0;border-top:1px solid var(--border);color:var(--text-strong);}
+    .wp-list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);font-size:15px;color:var(--text-dim);}
+    .wp-list i{width:14px;height:14px;border-radius:4px;background:var(--z);}
+    .wp-list b{font:400 28px/1.1 var(--head);color:var(--text-strong);}
+    .wp-list em{display:block;font-style:normal;font-size:14px;}
+    .wp-say{margin:18px 20px 0;font-size:15px;line-height:1.55;color:var(--text-dim);}
+    .wp-spice{display:flex;align-items:center;gap:10px;margin:12px 20px 26px;font-size:14px;color:var(--text-faint);}
+    .wp-nav{position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:3;display:flex;justify-content:space-between;padding:10px 12px 0;color:var(--zi);pointer-events:none;}
+    .wp-nav>span{display:flex;}
+    .wp-nav button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;height:46px;min-width:46px;background:none;border:0;color:inherit;font:600 16px var(--sans);cursor:pointer;}
+    .wp-nav button:disabled{opacity:.3;}
+    .wp-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+    .wp-go{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border);}
+    .wp-start{width:100%;height:58px;border:0;border-radius:29px;background:var(--text-strong);color:var(--bg);font:600 18px var(--sans);cursor:pointer;}
+    .wp-start:active{transform:scale(.98);}
+
+    /* the start screen, in the workout's colour */
+    #liveWaiting{
+      --bg-card:var(--wz);--bg-elev:transparent;--text-strong:var(--wi);--text:var(--wi);--text-dim:var(--wi);--text-faint:var(--wi);--danger:var(--wi);--ok:var(--wi);--ok-soft:transparent;--ok-line:var(--wi);
+      --border:color-mix(in srgb,var(--wi) 34%,transparent);--border-soft:color-mix(in srgb,var(--wi) 34%,transparent);
+      background:var(--wz)!important;color:var(--wi);align-items:stretch!important;text-align:left;justify-content:flex-start!important;overflow-y:auto;
+      padding:calc(env(safe-area-inset-top) + 66px) 20px calc(20px + env(safe-area-inset-bottom))!important;
+    }
+    #liveWaiting .waiting-head{align-items:flex-start;gap:8px;margin:0;}
+    #liveWaiting .waiting-wk{font-size:48px!important;line-height:1!important;}
+    #liveWaiting .waiting-meta{text-transform:none;letter-spacing:0;font-size:16px;font-weight:500;}
+    #liveWaiting .waiting-sw{display:none;}
+    #liveWaiting .waiting-title{order:2;margin-top:26px;text-transform:none;letter-spacing:0;font:400 30px/1.05 var(--head);text-align:left;}
+    #liveWaiting .waiting-sub{order:3;margin:6px 0 0;font-size:16px;text-align:left;}
+    #liveWaiting .waiting-readouts{order:4;margin:auto 0 18px;max-width:none;flex-direction:row;gap:12px;}
+    #liveWaiting .waiting-chip{max-width:none;align-items:flex-start;padding:14px 16px;border-width:1.5px;}
+    #liveWaiting .waiting-chip .wc-label,#liveWaiting .wc-stat{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;}
+    #liveWaiting .waiting-chip.met{background:var(--wi);box-shadow:none;}
+    #liveWaiting .waiting-chip.met *{color:var(--wz);}
+    #liveWaiting .waiting-chip.met .wc-stat .sdot{background:var(--wz);}
+    #liveWaiting .waiting-devices{order:5;margin:auto 0 0;max-width:none;}
+    #liveWaiting .waiting-readouts[style*="flex"] ~ .waiting-devices{margin-top:0;}
+    #liveWaiting .wd-warn{display:none;}
+    #liveWaiting .wd-tile,#liveWaiting .wd-ftp{font-size:16px;font-weight:500;padding:14px 0;}
+    #liveWaiting .wd-tile::after{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;content:"Connect";padding:9px 16px;border:1.5px solid currentColor;border-radius:19px;}
+    #liveWaiting .wd-ftp{order:6;max-width:none;margin:0;}
+    #liveWaiting .wd-ftp .device-dot{display:none;}
+    #liveWaiting .wd-ftp-input{background:none;border:1.5px solid var(--border);color:var(--wi);width:96px;text-align:right;}
+    #liveWaiting .waiting-actions{order:8;display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:20px;}
+    #liveWaiting .waiting-btn{order:2;height:58px;border-radius:29px;padding:0 22px;border:1.5px solid var(--wi);text-transform:none;letter-spacing:0;font:600 17px var(--sans);background:var(--wi)!important;color:var(--wz)!important;}
+    #liveWaiting .waiting-btn.ghost{order:1;background:none!important;color:var(--wi)!important;border-color:var(--wi);}
+    #liveWaiting.counting{justify-content:center!important;align-items:center!important;}
+    #liveWaiting.counting>*:not(.waiting-countdown){display:none!important;}
+    #liveWaiting.counting .waiting-countdown{margin:0;font-size:min(96vw,56vh)!important;line-height:.86!important;}
+
+    /* ride: one trim, bigger targets */
+    .lv-trims .lv-pill{width:52px;height:52px;border-radius:26px;font-size:22px;}
+    .lv-trim>span{display:flex;flex-direction:column;min-width:62px;line-height:1.25;}
+
+    /* Calendar and Fitness, docked as tabs */
+    html:not([data-mode="log"]) #logModal,html:not([data-mode="log"]) #trendsModal{inset:0 0 var(--mtab-h) 0;z-index:40;padding:0;background:var(--bg);backdrop-filter:none;align-items:stretch;}
+    html:not([data-mode="log"]) :is(#logModal,#trendsModal) .live-inner{max-width:none;width:100%;height:100%;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:calc(env(safe-area-inset-top) + 18px) 20px 0;}
+    html:not([data-mode="log"]) :is(#logCloseBtn,#trendsCloseBtn){display:none!important;}
+    #logModal .log-month,#trendsModal .trends-title,.you-pane h1{font:400 40px/1.05 var(--head)!important;text-transform:none!important;letter-spacing:0!important;color:var(--text-strong);margin:0!important;}
+    #logModal .log-head{display:flex;flex-wrap:wrap;gap:6px 4px;border:0;padding:0 0 12px;}
+    #logModal .log-month{order:1;flex:1 1 60%;min-width:0;text-align:left;}
+    #logModal #logPrev{order:2;}#logModal #logNext{order:3;}
+    #logModal .log-head .icon-btn{width:44px;height:44px;font-size:28px;line-height:1;color:var(--text-strong);}
+    #logModal .log-import-btn{order:4;margin:0;}
+    #logModal .cloud-status{order:5;}
+    #logModal .log-spacer{display:none;}
+    #trendsModal .trends-head{border:0;padding:0;}
+    #trendsModal .tr-subtabs{background:var(--bg);padding-top:8px;}
+    #trendsModal .tr-subtab{font-size:15px;font-weight:500;text-transform:none;letter-spacing:0;padding:12px 0;}
+    #trendsModal .trends-scroll{padding-bottom:28px;}
+    #trendsModal .tr-card{background:none;border:0;border-radius:0;padding:0;}
+
+    /* You */
+    .you-pane{position:fixed;inset:0 0 var(--mtab-h) 0;z-index:5;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px 30px;}
+    #appShell[data-tab="you"] .you-pane{display:block;}
+    .you-pane #sideMenu,.you-pane #sideMenu[hidden]{position:static;display:flex;flex-direction:column;gap:30px;width:auto;max-width:none;padding:0;margin:8px 0 0;border:0;background:none;box-shadow:none;}
+    .you-pane .menu-sec{gap:0;}
+    .you-pane #sideMenu .menu-sec-h{font:400 28px/1.1 var(--head);text-transform:none;letter-spacing:0;color:var(--text-strong);margin:0 0 6px;padding:0;}
+    .you-pane .menu-sec-numbers .menu-sec-h{display:none;}
+    .you-pane #sideMenu .menu-rider{flex-direction:column;gap:0;}
+    .you-pane #sideMenu .menu-rider .ftp-chip{display:flex;flex-direction:row;align-items:baseline;gap:6px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;}
+    .you-pane #sideMenu .menu-rider .ftp-chip label{flex:1;font:500 17px var(--sans);text-transform:none;letter-spacing:0;color:var(--text-strong);text-align:left;}
+    .you-pane #sideMenu .menu-rider .ftp-chip .num-display{width:auto;min-width:0;flex:0 0 118px;text-align:right;font:400 52px/1 var(--head);color:var(--text-strong);background:none;border:0;padding:0;height:auto;pointer-events:none;}
+    .you-pane .ftp-chip::after{width:34px;font:500 15px var(--sans);color:var(--text-faint);content:"W";}
+    .you-pane .ftp-chip[data-num="maxhr"]::after{content:"bpm";}.you-pane .ftp-chip[data-num="weight"]::after{content:"kg";}
+    .you-pane .menu-wkg{border:0;background:none;padding:12px 0 0;text-align:left;font-size:15px;}
+    .you-pane .menu-test{height:52px;border-radius:26px;font-size:16px;margin-top:18px;}
+    .you-pane #sideMenu .conn-row{padding:16px 0;border-top:0;border-bottom:1px solid var(--border);}
+    .you-pane #sideMenu .cr-name{font:500 16px var(--sans);color:var(--text-strong);}
+    .you-pane #sideMenu .cr-action{font:500 14px var(--sans);text-transform:none;letter-spacing:0;color:var(--text-dim);}
+    .you-pane #sideMenu .conn-row.on .cr-action{color:var(--text-dim);}
+    .you-pane .menu-about{flex-direction:column;}
+    .you-pane .menu-about::before{content:"Settings";font:400 28px/1.1 var(--head);color:var(--text-strong);margin-bottom:6px;}
+    .you-pane .menu-about .menu-item{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;font:500 16px var(--sans);color:var(--text-strong);}
+    .you-pane .menu-about .menu-item span{font:inherit;}
+  }
+  /* The block calendar and its day dock (the calendar's own phone width). */
+  @media(max-width:720px){
+    #logModal .log-dow{border:0;}
+    #logModal .log-dow span{font-size:12px;text-transform:none;letter-spacing:0;}
+    #logModal .log-row{gap:0;margin:0;}
+    #logModal .log-day,#logModal .log-day.today{min-height:76px;padding:7px 0 5px;gap:0;justify-content:space-between;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;cursor:pointer;}
+    #logModal .log-day.sel{border-color:var(--text-strong);background:none;box-shadow:none;}
+    #logModal .log-date{font:500 14px/1.3 var(--sans);color:var(--text-dim);}
+    #logModal .log-day.out{opacity:.35;}
+    #logModal .log-day.today .log-date{padding:0 8px;border-radius:11px;background:var(--text-strong);color:var(--bg);font-weight:600;}
+    .log-blocks{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:30px;height:42px;}
+    .log-blocks i{display:block;border-radius:5px;background:var(--c);flex:none;}
+    .log-blocks i.plan{background:none;border:2.5px solid var(--c);}
+    #logModal .log-dock{border-top:1px solid var(--border);margin-top:12px;padding:18px 0 28px;gap:6px;background:none;}
+    #logModal .dock-date{padding:0 0 4px;justify-content:space-between;}
+    #logModal .dock-date b{font:400 28px/1.1 var(--head);}
+    #logModal .dock-date span{font-size:14px;text-transform:none;letter-spacing:0;}
+    #logModal .dock-card,#logModal .dock-card.planned{background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:14px 0;gap:14px;}
+    #logModal .dock-thumb{order:2;width:116px;height:42px;}
+    #logModal .dock-cname,#logModal .dock-card.planned .dock-cname{font:400 26px/1.15 var(--head);font-style:normal;color:var(--text-strong);}
+    #logModal :is(.dock-stat,.dock-cstruct,.dock-sub,.dock-ztag){font-size:14px;text-transform:none;letter-spacing:0;color:var(--text-dim);}
+    #logModal .dock-ztag{background:none;padding:0;}
+    #logModal .dock-chev{display:none;}
+    #logModal .dock-plan{background:none;border:0;padding:4px 0 0;text-align:left;}
+    #logModal .dock-plan-lead{font-size:15px;}
+    #logModal .dock-chips{justify-content:flex-start;}
+    #logModal :is(.dock-chip,.dock-target,.dock-addmore){min-height:44px;font-size:14px;border:1.5px solid var(--border);border-radius:22px;background:none;color:var(--text-strong);padding:0 16px;}
+    #logModal .dock-rest{align-items:flex-start;padding:4px 0;text-align:left;}
+    #logModal .dock-rest b{display:none;}
+    #logModal .dock-rest span{font-size:15px;color:var(--text-dim);}
+  }
+  @media(max-width:900px) and (prefers-reduced-motion:reduce){.app-shell>.detail-pane,.app-shell>.detail-pane.open{transition:none;}}
+  /* Upright but not tall (most phones with the browser bars showing): the averages
+     would run into the label below, so the plots keep just the live numbers. */
+  @media(max-height:740px) and (max-aspect-ratio:1/1){
+    .lv-plots .lv-num small{display:none;}
+    .lv-plots .lv-num b{font-size:40px;}
   }

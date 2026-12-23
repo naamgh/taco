@@ -234,6 +234,8 @@
         // Result count moves to the right of the facets (after Spice), not the left.
         var resultCount = document.getElementById('resultCount');
         if(resultCount) paneHead.insertBefore(resultCount, paneHead.querySelector('.list-actions') || null);
+        var testsBtn = paneHead.querySelector('.tests-btn');
+        if(testsBtn) paneHead.insertBefore(testsBtn, paneHead.querySelector('.list-actions') || null);
       }
       var pop = document.createElement('div');
       pop.className = 'df-pop'; pop.hidden = true; pop.id = 'dfPop';
