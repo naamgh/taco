@@ -3669,6 +3669,60 @@
   .wc-fav svg{width:15px;height:15px;margin-left:7px;color:var(--star);fill:currentColor;vertical-align:1px;}
   .wc-fav svg path{fill:currentColor;}
 
+  /* ---------- WORKOUT PAGE and START SCREEN (every size) ---------- */
+  .wp-band{position:relative;background:var(--z);color:var(--zi);padding:calc(env(safe-area-inset-top) + 66px) 20px 22px;}
+  .wp-band h1{margin:0;font:400 48px/1 var(--head);text-wrap:balance;padding-right:48px;}
+  .wp-band p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 0;font-size:18px;font-weight:500;}
+  .wp-band p b{font:400 34px/1.05 var(--head);}
+  .wp-band .star-btn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 66px);width:46px;height:46px;color:inherit!important;display:flex;align-items:center;justify-content:center;background:none;border:0;}
+  .wp-band .star-btn svg{width:26px;height:26px;}
+  .wp-band .star-btn.on svg path{fill:currentColor;}
+  .wp-facts{display:flex;justify-content:space-between;gap:14px;padding:18px 20px 0;color:var(--text-strong);}
+  .wp-facts span{display:block;font-size:13px;color:var(--text-faint);}
+  .wp-facts b{font:400 34px/1.1 var(--head);}
+  .wp-facts small{font:500 14px var(--sans);margin-left:4px;}
+  .wp-list{list-style:none;margin:20px 20px 0;padding:0;border-top:1px solid var(--border);color:var(--text-strong);}
+  .wp-list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);font-size:15px;color:var(--text-dim);}
+  .wp-list i{width:14px;height:14px;border-radius:4px;background:var(--z);}
+  .wp-list b{font:400 28px/1.1 var(--head);color:var(--text-strong);}
+  .wp-list em{display:block;font-style:normal;font-size:14px;}
+  .wp-say{margin:18px 20px 0;font-size:15px;line-height:1.55;color:var(--text-dim);}
+  .wp-spice{display:flex;align-items:center;gap:10px;margin:12px 20px 26px;font-size:14px;color:var(--text-faint);}
+  .wp-start{width:100%;height:58px;border:0;border-radius:29px;background:var(--text-strong);color:var(--bg);font:600 18px var(--sans);cursor:pointer;}
+  .wp-start:active{transform:scale(.98);}
+  #liveWaiting{
+    --bg-card:var(--wz);--bg-elev:transparent;--text-strong:var(--wi);--text:var(--wi);--text-dim:var(--wi);--text-faint:var(--wi);--danger:var(--wi);--ok:var(--wi);--ok-soft:transparent;--ok-line:var(--wi);
+    --border:color-mix(in srgb,var(--wi) 34%,transparent);--border-soft:color-mix(in srgb,var(--wi) 34%,transparent);
+    background:var(--wz)!important;color:var(--wi);align-items:stretch!important;text-align:left;justify-content:flex-start!important;overflow-y:auto;
+    padding:calc(env(safe-area-inset-top) + 66px) 20px calc(20px + env(safe-area-inset-bottom))!important;
+  }
+  #liveWaiting .waiting-head{align-items:flex-start;gap:8px;margin:0;}
+  #liveWaiting .waiting-wk{font-size:48px!important;line-height:1!important;}
+  #liveWaiting .waiting-meta{text-transform:none;letter-spacing:0;font-size:16px;font-weight:500;}
+  #liveWaiting .waiting-sw{display:none;}
+  #liveWaiting .waiting-title{order:2;margin-top:26px;text-transform:none;letter-spacing:0;font:400 30px/1.05 var(--head);text-align:left;}
+  #liveWaiting .waiting-sub{order:3;margin:6px 0 0;font-size:16px;text-align:left;}
+  #liveWaiting .waiting-readouts{order:4;margin:auto 0 18px;max-width:none;flex-direction:row;gap:12px;}
+  #liveWaiting .waiting-chip{max-width:none;align-items:flex-start;padding:14px 16px;border-width:1.5px;}
+  #liveWaiting .waiting-chip .wc-label,#liveWaiting .wc-stat{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;}
+  #liveWaiting .waiting-chip.met{background:var(--wi);box-shadow:none;}
+  #liveWaiting .waiting-chip.met *{color:var(--wz);}
+  #liveWaiting .waiting-chip.met .wc-stat .sdot{background:var(--wz);}
+  #liveWaiting .waiting-devices{order:5;margin:auto 0 0;max-width:none;}
+  #liveWaiting .waiting-readouts[style*="flex"] ~ .waiting-devices{margin-top:0;}
+  #liveWaiting .wd-warn{display:none;}
+  #liveWaiting .wd-tile,#liveWaiting .wd-ftp{font-size:16px;font-weight:500;padding:14px 0;}
+  #liveWaiting .wd-tile::after{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;content:"Connect";padding:9px 16px;border:1.5px solid currentColor;border-radius:19px;}
+  #liveWaiting .wd-ftp{order:6;max-width:none;margin:0;}
+  #liveWaiting .wd-ftp .device-dot{display:none;}
+  #liveWaiting .wd-ftp-input{background:none;border:1.5px solid var(--border);color:var(--wi);width:96px;text-align:right;}
+  #liveWaiting .waiting-actions{order:8;display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:20px;}
+  #liveWaiting .waiting-btn{order:2;height:58px;border-radius:29px;padding:0 22px;border:1.5px solid var(--wi);text-transform:none;letter-spacing:0;font:600 17px var(--sans);background:var(--wi)!important;color:var(--wz)!important;}
+  #liveWaiting .waiting-btn.ghost{order:1;background:none!important;color:var(--wi)!important;border-color:var(--wi);}
+  #liveWaiting.counting{justify-content:center!important;align-items:center!important;}
+  #liveWaiting.counting>*:not(.waiting-countdown){display:none!important;}
+  #liveWaiting.counting .waiting-countdown{margin:0;font-size:min(96vw,56vh)!important;line-height:.86!important;}
+
   /* ---------- PHONE ---------- */
   @media(max-width:900px){
     body{--mtab-h:calc(64px + env(safe-area-inset-bottom));}
@@ -3726,68 +3780,16 @@
     .wp-track button{touch-action:manipulation;}
     .wp{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);scrollbar-width:none;will-change:transform;}
     .wp::-webkit-scrollbar{display:none;}
-    .wp-band{position:relative;background:var(--z);color:var(--zi);padding:calc(env(safe-area-inset-top) + 66px) 20px 22px;}
-    .wp-band h1{margin:0;font:400 48px/1 var(--head);text-wrap:balance;padding-right:48px;}
-    .wp-band p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 0;font-size:18px;font-weight:500;}
-    .wp-band p b{font:400 34px/1.05 var(--head);}
-    .wp-band .star-btn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 66px);width:46px;height:46px;color:inherit!important;display:flex;align-items:center;justify-content:center;background:none;border:0;}
-    .wp-band .star-btn svg{width:26px;height:26px;}
-    .wp-band .star-btn.on svg path{fill:currentColor;}
     .wp-graph{padding:14px 20px 0;}
     .wp-graph .timeline-graph{overflow:visible;}
-    .wp-facts{display:flex;justify-content:space-between;gap:14px;padding:18px 20px 0;color:var(--text-strong);}
-    .wp-facts span{display:block;font-size:13px;color:var(--text-faint);}
-    .wp-facts b{font:400 34px/1.1 var(--head);}
-    .wp-facts small{font:500 14px var(--sans);margin-left:4px;}
-    .wp-list{list-style:none;margin:20px 20px 0;padding:0;border-top:1px solid var(--border);color:var(--text-strong);}
-    .wp-list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);font-size:15px;color:var(--text-dim);}
-    .wp-list i{width:14px;height:14px;border-radius:4px;background:var(--z);}
-    .wp-list b{font:400 28px/1.1 var(--head);color:var(--text-strong);}
-    .wp-list em{display:block;font-style:normal;font-size:14px;}
-    .wp-say{margin:18px 20px 0;font-size:15px;line-height:1.55;color:var(--text-dim);}
-    .wp-spice{display:flex;align-items:center;gap:10px;margin:12px 20px 26px;font-size:14px;color:var(--text-faint);}
     .wp-nav{position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:3;display:flex;justify-content:space-between;padding:10px 12px 0;color:var(--zi);pointer-events:none;}
     .wp-nav>span{display:flex;}
     .wp-nav button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;height:46px;min-width:46px;background:none;border:0;color:inherit;font:600 16px var(--sans);cursor:pointer;}
     .wp-nav button:disabled{opacity:.3;}
     .wp-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
     .wp-go{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border);}
-    .wp-start{width:100%;height:58px;border:0;border-radius:29px;background:var(--text-strong);color:var(--bg);font:600 18px var(--sans);cursor:pointer;}
-    .wp-start:active{transform:scale(.98);}
 
     /* the start screen, in the workout's colour */
-    #liveWaiting{
-      --bg-card:var(--wz);--bg-elev:transparent;--text-strong:var(--wi);--text:var(--wi);--text-dim:var(--wi);--text-faint:var(--wi);--danger:var(--wi);--ok:var(--wi);--ok-soft:transparent;--ok-line:var(--wi);
-      --border:color-mix(in srgb,var(--wi) 34%,transparent);--border-soft:color-mix(in srgb,var(--wi) 34%,transparent);
-      background:var(--wz)!important;color:var(--wi);align-items:stretch!important;text-align:left;justify-content:flex-start!important;overflow-y:auto;
-      padding:calc(env(safe-area-inset-top) + 66px) 20px calc(20px + env(safe-area-inset-bottom))!important;
-    }
-    #liveWaiting .waiting-head{align-items:flex-start;gap:8px;margin:0;}
-    #liveWaiting .waiting-wk{font-size:48px!important;line-height:1!important;}
-    #liveWaiting .waiting-meta{text-transform:none;letter-spacing:0;font-size:16px;font-weight:500;}
-    #liveWaiting .waiting-sw{display:none;}
-    #liveWaiting .waiting-title{order:2;margin-top:26px;text-transform:none;letter-spacing:0;font:400 30px/1.05 var(--head);text-align:left;}
-    #liveWaiting .waiting-sub{order:3;margin:6px 0 0;font-size:16px;text-align:left;}
-    #liveWaiting .waiting-readouts{order:4;margin:auto 0 18px;max-width:none;flex-direction:row;gap:12px;}
-    #liveWaiting .waiting-chip{max-width:none;align-items:flex-start;padding:14px 16px;border-width:1.5px;}
-    #liveWaiting .waiting-chip .wc-label,#liveWaiting .wc-stat{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;}
-    #liveWaiting .waiting-chip.met{background:var(--wi);box-shadow:none;}
-    #liveWaiting .waiting-chip.met *{color:var(--wz);}
-    #liveWaiting .waiting-chip.met .wc-stat .sdot{background:var(--wz);}
-    #liveWaiting .waiting-devices{order:5;margin:auto 0 0;max-width:none;}
-    #liveWaiting .waiting-readouts[style*="flex"] ~ .waiting-devices{margin-top:0;}
-    #liveWaiting .wd-warn{display:none;}
-    #liveWaiting .wd-tile,#liveWaiting .wd-ftp{font-size:16px;font-weight:500;padding:14px 0;}
-    #liveWaiting .wd-tile::after{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;content:"Connect";padding:9px 16px;border:1.5px solid currentColor;border-radius:19px;}
-    #liveWaiting .wd-ftp{order:6;max-width:none;margin:0;}
-    #liveWaiting .wd-ftp .device-dot{display:none;}
-    #liveWaiting .wd-ftp-input{background:none;border:1.5px solid var(--border);color:var(--wi);width:96px;text-align:right;}
-    #liveWaiting .waiting-actions{order:8;display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:20px;}
-    #liveWaiting .waiting-btn{order:2;height:58px;border-radius:29px;padding:0 22px;border:1.5px solid var(--wi);text-transform:none;letter-spacing:0;font:600 17px var(--sans);background:var(--wi)!important;color:var(--wz)!important;}
-    #liveWaiting .waiting-btn.ghost{order:1;background:none!important;color:var(--wi)!important;border-color:var(--wi);}
-    #liveWaiting.counting{justify-content:center!important;align-items:center!important;}
-    #liveWaiting.counting>*:not(.waiting-countdown){display:none!important;}
-    #liveWaiting.counting .waiting-countdown{margin:0;font-size:min(96vw,56vh)!important;line-height:.86!important;}
 
     /* ride: one trim, bigger targets */
     .lv-trims .lv-pill{width:52px;height:52px;border-radius:26px;font-size:22px;}
@@ -3873,6 +3875,211 @@
     .lv-plots .lv-num small{display:none;}
     .lv-plots .lv-num b{font-size:40px;}
   }
+
+  /* ---------- DESKTOP: the same look as the phone ----------
+     Sentence case, big condensed numbers, pill buttons, full pages rather than
+     cards with a Close button. Page gutters come from the nav (--gl / --gr). */
+  @media(min-width:901px){
+    .app-shell{--head-h:60px;}
+    body{--head-h:60px;}
+    .topbar .rail-nav{gap:28px;}
+    .topbar .rn-item{font:500 15px var(--sans);letter-spacing:0;text-transform:none;}
+    .topbar .rn-item.on{font-weight:600;}
+    .tb-underline{height:3px;}
+    .tb-ftp-chip{height:40px;align-items:center;padding:0 18px;border:1.5px solid var(--border);border-radius:20px;}
+    .tb-ftp-chip .tb-ftp-l{font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
+    .tb-ftp-chip b{font:400 24px/1 var(--head);}
+    .tb-ind svg{width:19px;height:19px;}
+    .tb-more-menu,.df-pop,.sort-menu{border-radius:16px;padding:8px;}
+    .tb-more-menu .util-btn,.tb-more-menu .util-btn span,.dfo{font:500 15px var(--sans);}
+    .dfo{padding:10px 12px;border-radius:10px;}
+
+    /* filter row */
+    .list-pane .pane-head{height:68px;}
+    .df-facets{gap:8px;}
+    .df{align-items:center;gap:7px;height:40px;padding:0 15px;border:1.5px solid var(--border);border-radius:20px;}
+    .df:hover,.df.open{border-color:var(--text-strong);}
+    .df-k,.df-v{font:500 14px var(--sans);letter-spacing:0;text-transform:none;}
+    .df-k{color:var(--text-dim);}.df-v{color:var(--text-strong);}
+    .df.on{background:var(--text-strong);border-color:var(--text-strong);}
+    .df.on .df-k,.df.on .df-v{color:var(--bg);}
+    .df.on .df-k{display:none;}
+    .df-v,.df-reset{white-space:nowrap;}
+    .df-reset{font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);text-decoration:underline;text-underline-offset:3px;}
+    .list-pane .pane-head #resultCount{order:-1;margin:0 6px 0 0;height:42px;padding:0 18px;border:0;border-radius:21px;background:var(--text-strong);color:var(--bg);font:600 14.5px var(--sans);letter-spacing:0;}
+    .list-pane .pane-head #resultCount::before{color:var(--bg);}
+    .list-pane .pane-head #resultCount:hover{opacity:.86;}
+    .tests-btn{height:40px;margin:0;padding:0 15px;border:1.5px solid var(--border);border-radius:20px;font:500 14px var(--sans);color:var(--text-strong);}
+    .list-actions .icon-btn{width:40px;height:40px;border-radius:20px;}
+    .list-actions .icon-btn svg{width:20px;height:20px;}
+    .list-actions.searching .search-box{width:200px;height:40px;border-radius:20px;padding:0 16px;font-size:14px;}
+    .list-actions.searching .search-box:focus{outline-offset:-2px;box-shadow:none;}
+
+    /* list rows */
+    .wk-row{grid-template-columns:minmax(0,1fr) 210px 150px;gap:28px;padding:18px 0;}
+    .wk-name{font-size:36px!important;}
+    .wk-txt{min-width:0;}
+    .wk-struct{display:block;margin-top:5px;text-align:left;font:400 15px/1.35 var(--sans);color:var(--text-dim);}
+    .wk-thumb{height:46px;}
+    .wk-meta{font:400 14px/1.6 var(--sans);letter-spacing:0;color:var(--text-dim);}
+    .wk-zone{font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-strong);}
+    .wk-zone i{width:11px;height:11px;border-radius:3px;}
+    .wk-big{color:inherit;}
+
+    /* the opened workout: a band in its colour, edge to edge */
+    #workoutCards.wk-idx{overflow-x:clip;}
+    .wk-row.sel{display:none;}
+    .wk-exp{margin:-1px calc(-1 * var(--gr,0px)) 0 calc(-1 * var(--gl,0px));border-bottom:1px solid var(--border);overflow:visible;}
+    .wk-exp .wp-band{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;padding:26px var(--gr,40px) 26px var(--gl,40px);cursor:pointer;}
+    .wk-exp .wp-band h1{font-size:72px;line-height:.95;padding:0;}
+    .wk-exp .wp-band p{margin-top:12px;font-size:20px;}
+    .wk-exp .wp-band p b{font-size:40px;}
+    .wx-do{display:flex;align-items:center;gap:8px;cursor:default;}
+    .wx-do .star-btn,.wx-x{position:static!important;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:26px;color:inherit!important;cursor:pointer;}
+    .wx-do .star-btn:hover,.wx-x:hover{background:color-mix(in srgb,var(--zi) 14%,transparent);}
+    .wx-do svg{width:26px;height:26px;}
+    .wx-x svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
+    .wx-do .wp-start{width:auto;height:56px;min-width:170px;margin-left:8px;border-radius:28px;background:var(--zi);color:var(--z);}
+    .wx-do .wp-start:hover{opacity:.88;}
+    .wx-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:0 56px;padding:22px var(--gr,40px) 34px var(--gl,40px);}
+    .wx-body .wp-graph{padding:0;}
+    .wx-body .timeline-graph{background:none;border:0;border-radius:0;overflow:visible;}
+    .wx-body .wp-facts{justify-content:flex-start;gap:52px;padding:22px 0 0;}
+    .wx-body .wp-facts span{font-size:14px;}
+    .wx-body .wp-facts b{font-size:44px;line-height:1.05;}
+    .wx-body .wp-list{margin:8px 0 0;border-top:0;}
+    .wx-body .wp-say{margin:20px 0 0;max-width:60ch;}
+    .wx-body .wp-spice{margin:12px 0 0;}
+
+    /* Calendar and Fitness: pages, not cards */
+    body[data-deskview="calendar"] #logModal,body[data-deskview="fitness"] #trendsModal{inset:var(--head-h) 0 0 0;padding:0;align-items:stretch;backdrop-filter:none;overflow:hidden;}
+    body[data-deskview] :is(#logModal,#trendsModal) .live-inner{max-width:none!important;width:100%;height:100%;max-height:none!important;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:26px var(--gp,40px) 0 var(--gl,40px)!important;}
+    body[data-deskview] :is(#logCloseBtn,#trendsCloseBtn){display:none!important;}
+    #logModal .log-month,#trendsModal .trends-title{font:400 52px/1 var(--head)!important;letter-spacing:0!important;text-transform:none!important;margin:0!important;}
+    #logModal .log-head{gap:6px;padding-bottom:18px;}
+    #logModal .log-month{order:-1;margin-right:14px!important;min-width:0;text-align:left;}
+    #logModal .log-head .icon-btn{width:44px;height:44px;border-radius:22px;font-size:28px;line-height:1;color:var(--text-strong);}
+    #logModal .log-import-btn{order:3;}#logModal .cloud-status{order:4;}
+    #logModal .log-spacer{order:2;}
+    #logModal .log-body{padding-top:0;}
+    #logModal .log-gridwrap{padding-bottom:30px;}
+
+    /* block calendar: each ride is a block in its zone's colour, taller for more load */
+    #logModal .log-dow,#logModal .log-row{grid-template-columns:repeat(7,minmax(0,1fr)) 112px;gap:0 8px;}
+    #logModal .log-dow{border:0;}
+    #logModal .log-dow span{border:0;padding:0 0 8px;font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
+    #logModal .log-row{border:0;border-top:1px solid var(--border);}
+    #logModal .log-day,#logModal .log-day.today,#logModal .log-day.weekend{border:0;background:none;box-shadow:none;min-height:118px;padding:9px 0 10px;gap:3px;}
+    #logModal .log-date{font:500 15px/24px var(--sans);color:var(--text-dim);padding:0;align-self:flex-start;}
+    #logModal .log-day.today .log-date{min-width:24px;box-sizing:border-box;padding:0 9px;border-radius:12px;background:var(--text-strong);color:var(--bg);font-weight:600;}
+    #logModal .log-date + .log-entry{margin-top:auto;}
+    #logModal .log-entry,#logModal .log-entry.needs-rpe{height:var(--h,26px);flex:none;align-items:flex-end;gap:6px;padding:0 9px 4px;border:0;border-radius:7px;background:var(--c);color:var(--ci);font:500 13px/1.4 var(--sans);}
+    #logModal .log-entry:hover{background:var(--c);color:var(--ci);filter:brightness(1.07);}
+    #logModal .log-entry i{display:none;}
+    #logModal .log-day{container-type:inline-size;}
+    @container (max-width:78px){
+      #logModal .log-entry{padding-inline:7px;}
+      #logModal .log-entry:has(b)>span:not(.plan-del){display:none;}   /* a narrow day keeps the number */
+      #logModal .log-entry b{margin-left:0;}
+    }
+    #logModal .log-entry b{font:400 19px/1 var(--head);color:inherit;}
+    #logModal .log-entry .rpe-flag{font:600 11px/1.5 var(--sans);letter-spacing:0;padding:0 5px;}
+    #logModal .log-entry.planned{background:none;border:2.5px solid var(--c);color:var(--text-strong);padding:0 7px 2px;}
+    #logModal .log-entry.planned span{color:inherit;}
+    #logModal .log-entry .plan-del{font-size:17px;}
+    #logModal .log-entry.selected{background:var(--c);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text-strong);}
+    #logModal .log-entry.planned.selected{background:none;}
+    #logModal .log-day-add{top:9px;bottom:auto;right:0;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--border);font-size:16px;background:none;color:var(--text-strong);}
+    #logModal .log-week{border:0;background:none;padding:9px 0 10px;justify-content:flex-start;align-items:flex-end;}
+    #logModal .log-week b{font:400 32px/1 var(--head);}
+    #logModal .log-week b ~ b{font:500 14px/1.4 var(--sans);margin-top:10px;}
+    #logModal .log-week span{font:400 13px/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
+    #logModal .log-side{padding:0 2px 30px 34px;border-left:1px solid var(--border);margin-left:20px;}
+    #logModal .log-detail{background:none;border:0;border-radius:0;padding:0;}
+    #logModal .lf-hbtn{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--text-strong);}
+    #logModal .rpe-btns button{border-width:1.5px;border-radius:10px;font-size:14px;}
+    #logModal .dv-name{font-size:38px!important;line-height:1.05;}
+    #logModal .dv-sub{font-size:14px;letter-spacing:0;}
+    #logModal .dv-row span{font:400 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
+    #logModal .dv-row b{font:400 24px/1.1 var(--head);}
+    #logModal :is(.dv-ghead h4,.lf-flabel,.log-form label,.lf-field,.dv-plan-browse-label,.dv-plan-date,.rpe-row .rpe-label){font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
+    #logModal .dv-gsub{font-size:13px;letter-spacing:0;}
+    #logModal .log-form h3{font:400 30px/1.1 var(--head);letter-spacing:0;text-transform:none;}
+    #logModal :is(.dv-dur,.log-types button,.lf-multi-btns button){height:38px;padding:0 14px;border:1.5px solid var(--border);border-radius:19px;font:500 14px var(--sans);color:var(--text-strong);}
+    #logModal .log-types button.on,#logModal .lf-multi-btns button.on{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);}
+    #logModal .log-form input{font-size:16px;border-width:1.5px;border-radius:12px;}
+
+    /* Fitness */
+    #trendsModal .trends-head{padding:0;}
+    #trendsModal .tr-subtabs{margin-top:8px;}
+    #trendsModal .tr-subtab-list{gap:28px;}
+    #trendsModal .tr-subtab{font:500 16px var(--sans);letter-spacing:0;text-transform:none;padding:14px 0;}
+    #trendsModal .tr-subunderline{height:3px;}
+    #trendsModal .tr-range-btn{font:500 14px var(--sans);letter-spacing:0;text-transform:none;}
+    #trendsModal .tr-range-btn:not(.on){opacity:.7;}
+    #trendsModal .trends-scroll{margin-right:calc(-1 * var(--gp,40px));padding-right:var(--gp,40px);padding-bottom:40px;}
+    #trendsModal .fit-nums .lv-num b{font-size:72px;}
+    #trendsModal .co-sum .co-verdict{font-size:42px;}
+    #trendsModal .co-nums b{font-size:48px;}
+    #trendsModal .fit-test b{font-size:36px;}
+
+    /* Your numbers and connections, as on the You page */
+    #sideMenu{width:360px;margin:0;padding:20px 22px 22px;border-radius:20px;}
+    #sideMenu .menu-sec-h{font:400 28px/1.1 var(--head);letter-spacing:0;text-transform:none;color:var(--text-strong);margin:0 0 4px;padding:0;}
+    #sideMenu .menu-rider{flex-direction:column;gap:0;}
+    #sideMenu .menu-rider .ftp-chip{display:flex;flex-direction:row;align-items:baseline;gap:6px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;}
+    #sideMenu .menu-rider .ftp-chip:hover{background:none;border-color:var(--text-strong);}
+    #sideMenu .menu-rider .ftp-chip label{flex:1;font:500 16px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-strong);text-align:left;cursor:inherit;}
+    #sideMenu .menu-rider .ftp-chip .num-display{flex:0 0 110px;width:auto;min-width:0;height:auto;padding:0;border:0;background:none;text-align:right;font:400 46px/1 var(--head);color:var(--text-strong);pointer-events:none;}
+    #sideMenu .ftp-chip::after{width:32px;font:500 14px var(--sans);color:var(--text-faint);content:"W";}
+    #sideMenu .ftp-chip[data-num="maxhr"]::after{content:"bpm";}#sideMenu .ftp-chip[data-num="weight"]::after{content:"kg";}
+    #sideMenu .menu-test{height:50px;border-radius:25px;font-size:15px;margin-top:16px;}
+    #sideMenu .conn-row{padding:16px 0;border-top:0;border-bottom:1px solid var(--border);}
+    #sideMenu .cr-name{font:500 16px var(--sans);color:var(--text-strong);}
+    #sideMenu .cr-action{font:500 14px var(--sans)!important;letter-spacing:0;text-transform:none;}
+    #sideMenu .cr-icon{opacity:.8;}
+
+    /* the start screen, laid out for a wide window */
+    #liveWaiting{border-radius:0;padding:min(9vh,84px) max(40px,calc((100% - 1200px)/2)) 40px!important;
+      grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto auto 1fr auto;column-gap:80px;align-items:start!important;justify-content:stretch!important;}
+    #liveWaiting[style*="flex"]:not(.counting){display:grid!important;}   /* the player shows and hides it with inline styles */
+    #liveWaiting>*{grid-column:1;}
+    #liveWaiting .waiting-wk{font-size:min(120px,17vh)!important;line-height:.92!important;}
+    #liveWaiting .waiting-meta{font-size:20px;}
+    #liveWaiting .waiting-title{font-size:44px;}
+    #liveWaiting .waiting-sub{font-size:18px;margin-top:8px;}
+    #liveWaiting .waiting-readouts{grid-row:4;align-self:end;margin:14px 0 0;max-width:440px;}
+    #liveWaiting .waiting-devices{grid-column:2;grid-row:1;margin:0;align-self:end;}
+    #liveWaiting .wd-ftp{grid-column:2;grid-row:2/5;align-self:start;}
+    #liveWaiting .waiting-actions{grid-column:1/3;grid-row:5;grid-template-columns:auto minmax(200px,300px);justify-content:start;}
+    #liveWaiting.counting .waiting-countdown{font-size:min(60vw,88vh)!important;}
+  }
+  /* Quick Pick, the keypad and Fitness labels, on every screen. */
+  .find-panel{border-radius:22px;width:440px;background:var(--bg);}
+  .find-head{padding:20px 22px 4px;}
+  .find-head h3{font:400 34px/1.05 var(--head);letter-spacing:0;text-transform:none;}
+  .find-x{width:40px;height:40px;border:0;background:none;color:var(--text-strong);border-radius:20px;}
+  .find-clear{font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
+  .find-body{padding:10px 22px 0;}
+  .find-q,.find-q i{font:500 15px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-strong);}
+  .find-q i{color:var(--text-dim);}
+  .find-opts,#findZone{gap:8px;}
+  .find-opt,.find-seg .find-opt{min-height:44px;padding:0 6px;border:1.5px solid var(--border);border-radius:22px;background:none;font:500 14px var(--sans);color:var(--text-strong);}
+  .find-seg{border:0;border-radius:0;overflow:visible;}
+  .find-seg .find-opt:last-child{border-right:1.5px solid var(--border);}
+  .find-opt:hover,.find-seg .find-opt:hover{border-color:var(--text-strong);}
+  .find-opt.on,.find-seg .find-opt.on,.find-seg .find-opt.on:last-child{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);}
+  .find-opt.on i{color:inherit;}
+  .find-dot{width:11px;height:11px;border-radius:3px;}
+  .find-spice i{font:inherit;color:inherit;}
+  .find-apply{height:56px;margin:10px 22px 4px;border-radius:28px;background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);font:600 17px var(--sans);letter-spacing:0;text-transform:none;}
+  .find-apply:hover{background:var(--text-strong);opacity:.88;}
+  .find-browse-all{font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);margin:0 22px 16px;}
+  #keypadOverlay .kp-label{font:500 16px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-strong);}
+  #keypadOverlay .kp-actions .kp-set{letter-spacing:0;text-transform:none;}
+  #trendsModal :is(.co-lbl,.tr-card-head h3){font:400 24px/1.1 var(--head);letter-spacing:0;text-transform:none;color:var(--text-strong);}
+  #trendsModal :is(.co-basis,.rc-ends,.co-nums span,.co-wk-t span,.co-go,.co-ev .w,.co-work summary,.co-work-h,.co-work-tbl th,.bt-tbl th,.tr-subtitle,.tr-legend .k,.tr-wk-stat .l,.trs-lbl){font-family:var(--sans);font-size:13px;letter-spacing:0;text-transform:none;}
+  #trendsModal .co-btn{height:44px;padding:0 20px;border-radius:22px;border-width:1.5px;font:600 14px var(--sans);letter-spacing:0;text-transform:none;}
 
 </style>
 <script>
@@ -5753,11 +5960,9 @@
     row.id = 'workout-' + wo.key;
     row.setAttribute('data-card', wo.key);
     row.innerHTML =
-      '<span class="wk-name">' + wo.name + recPill(wo) + '</span>' +
-      '<span class="wk-thumbwrap">' +
-        '<span class="wk-thumb">' + thumbSvg(wo, 210, 38) + '</span>' +
-        '<span class="wk-struct">' + shortLabel(wo) + '</span>' +
-      '</span>' +
+      '<span class="wk-txt"><span class="wk-name">' + wo.name + (isFav(wo.key) ? '<span class="wc-fav" aria-label="Favourite">' + starSvg() + '</span>' : '') + recPill(wo) + '</span>' +
+        '<span class="wk-struct">' + shortLabel(wo).replace(' — ', ', ').replace(/(\d+)w\b/g, '$1 W') + '</span></span>' +
+      '<span class="wk-thumb">' + thumbSvg(wo, 210, 46) + '</span>' +
       '<span class="wk-meta"><span class="wk-zone"><i style="background:' + z.color + '"></i>' +
         (wo.test ? 'Test' : z.label) + '</span>' +
         '<span class="wk-big">' + wo.durationMin + ' min</span>' + (wo.test ? '' : ' · TSS ' + wo.tss) +
@@ -5784,40 +5989,17 @@
     anaerobic: 'All-out neuromuscular bursts with full recoveries.',
     test:      'A fitness test to measure your FTP. Pace it evenly and push.'
   };
+  // The opened workout on desktop: the phone's workout page laid out wide, with
+  // the colour band across the window and the sets beside the graph.
   function desktopExpandInner(wo){
-    var z = ZONES[wo.zone] || ZONES.endurance, pp = planPower(wo);
-    var stats = wo.test
-      ? '<div class="plan-stats">' + planStat('Duration', wo.durationMin, 'min') + '</div>' +
-        '<p class="plan-note">' + (wo.test === 'ramp' ? 'FTP = 75% of your best 1-minute power.' : 'FTP = 95% of your 20-minute average.') + '</p>'
-      : '<div class="plan-stats">' +
-          planStat('Duration', wo.durationMin, 'min') +
-          planStat('Time in zone', wo.workMin, 'min') +
-          planStat('TSS', wo.tss) +
-          planStat('Est. avg power', pp.avg !== null ? pp.avg : '—', pp.avg !== null ? 'W' : '') +
-          planStat('Normalised', pp.np !== null ? pp.np : '—', pp.np !== null ? 'W' : '') +
-        '</div>';
-    // Editorial voice: the curator's note if there is one, else a factual line
-    // about what this focus zone trains (the library carries no per-workout prose).
-    var cueText = wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
-    var cue = cueText ? '<p class="wk-exp-cue">' + cueText + '</p>' : '';
-    // Profile-forward: the chart is the hero (full width), with the spice on the
-    // Profile line and the stats as a bordered grid beneath — the same grid
-    // language as the live ride screen. The name + structure + zone·TSS already
-    // sit in the selected row above, so they're not repeated here.
-    var spice = wo.test ? '' : '<span class="wk-exp-spice">' + chillies(wo.spice) + '</span>';
-    return '<div class="wk-exp-in">' +
-      cue +
-      // Structure label above the chart (replaces the generic "Profile" eyebrow),
-      // with the spice rating below it.
-      '<div class="wk-exp-phrow"><span class="wk-exp-struct">' + shortLabel(wo) + '</span>' + spice + '</div>' +
-      '<div class="detail-graph">' + renderTimeline(wo, 200) + '</div>' +
-      '<p class="wk-exp-hint">Hover for each block’s target.</p>' +
-      stats +
-      '<div class="wk-exp-act">' +
-        '<button class="action-btn start-btn" data-live="' + wo.key + '">▶ Start Workout</button>' +
-        '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" aria-label="Toggle favourite">' + starSvg() + '</button>' +
-      '</div>' +
-    '</div>';
+    return '<div class="wp-band" title="Close">' + pageHead(wo) +
+        '<div class="wx-do">' +
+          '<button class="star-btn' + (isFav(wo.key) ? ' on' : '') + '" data-star="' + wo.key + '" aria-label="Favourite">' + starSvg() + '</button>' +
+          '<button class="wx-x" type="button" aria-label="Close workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+          '<button class="wp-start" type="button" data-grow="' + wo.key + '">Start</button>' +
+        '</div></div>' +
+      '<div class="wx-body"><div><div class="wp-graph detail-graph">' + renderTimeline(wo, 200) + '</div>' + pageFacts(wo) + pageSay(wo) + '</div>' +
+        rideOrder(wo) + '</div>';
   }
 
   // Place (or clear) the inline expand under the selected row. Desktop only.
@@ -5832,10 +6014,23 @@
     var row = document.getElementById('workout-' + key); if(!row) return;
     var exp = document.createElement('div');
     exp.className = 'wk-exp';
+    exp.setAttribute('style', '--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')');
     exp.innerHTML = desktopExpandInner(wo);
     row.insertAdjacentElement('afterend', exp);
     wireWorkoutButtons(exp);
-    if(opts && opts.scrollIntoView && row.scrollIntoView) row.scrollIntoView({block:'nearest'});
+    exp.querySelector('.wp-band').addEventListener('click', function(e){
+      if(e.target.closest('.wx-do') && !e.target.closest('.wx-x')) return;
+      selectedKey = null; openDesktopExpand(null);
+    });
+    exp.querySelector('[data-grow]').addEventListener('click', function(e){
+      e.stopPropagation(); growStart(wo.key, exp.querySelector('.wp-band'));
+    });
+    // Show as much of it as fits, without the band sliding under the filter row.
+    var pane = els.listPane, bar = document.getElementById('listTop'), strip = pane.classList.contains('has-strip');
+    var sc = strip ? pane : document.querySelector('.list-body'), pr = sc.getBoundingClientRect(), er = exp.getBoundingClientRect();
+    var top = pr.top + (strip && bar ? bar.offsetHeight : 0);
+    var by = er.top < top ? er.top - top : Math.max(0, Math.min(er.bottom - pr.bottom, er.top - top));
+    if(by) sc.scrollBy({top:by, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
 
   function byKey(k){
@@ -5958,21 +6153,29 @@
         (s.rest ? '<em>' + (s.restPct >= 70 ? 'then ' + fmtMin(s.rest) + ' at ' + power({from:s.restPct, to:s.restPct}) : fmtMin(s.rest) + ' easy between') + '</em>' : s.steps ? '<em>Go until you can\u2019t hold it</em>' : '') + '</span><b>' + power(s) + '</b></li>';
     }).join('') + '</ul>';
   }
+  // The pieces of a workout page, shared by the phone page and the desktop band.
+  function pageHead(wo){
+    var h = headline(wo);
+    return '<div><h1>' + wo.name + '</h1><p>' + (h[0] ? '<b>' + h[0] + '</b>' : '') + (h[1] ? '<span>' + h[1] + '</span>' : '') + '</p></div>';
+  }
+  function pageFacts(wo){
+    var pp = planPower(wo);
+    function fact(label, v, unit){ return '<div><span>' + label + '</span><b>' + v + (unit ? '<small>' + unit + '</small>' : '') + '</b></div>'; }
+    return '<div class="wp-facts">' + fact('Duration', wo.durationMin, 'min') +
+      (wo.test ? '' : fact('Training stress', wo.tss) + fact('Average power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '')) + '</div>';
+  }
+  function pageSay(wo){
+    var say = wo.test ? (wo.test === 'ramp' ? 'Your FTP is 75% of your best minute.' : 'Your FTP is 95% of your 20-minute average.')
+      : wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
+    return (say ? '<p class="wp-say">' + say + '</p>' : '') + (wo.test ? '' : '<p class="wp-spice"><span>Spice</span>' + chillies(wo.spice) + '</p>');
+  }
   function workoutPage(key, cls){
     var wo = key ? byKey(key) : null;
     if(!wo) return '';
-    var h = headline(wo), pp = planPower(wo);
-    function fact(label, v, unit){ return '<div><span>' + label + '</span><b>' + v + (unit ? '<small>' + unit + '</small>' : '') + '</b></div>'; }
-    var say = wo.test ? (wo.test === 'ramp' ? 'Your FTP is 75% of your best minute.' : 'Your FTP is 95% of your 20-minute average.')
-      : wo.purpose || (showRec && typeof wo.recommended === 'string' ? wo.recommended : '') || ZONE_BLURB[wo.zone] || '';
     return '<div class="wp ' + cls + '" style="--z:var(--c-' + wo.zone + ');--zi:var(--on-' + wo.zone + ')"' + (cls === 'cu' ? '' : ' aria-hidden="true" inert') + '>' +
-      '<div class="wp-band"><h1>' + wo.name + '</h1><p>' + (h[0] ? '<b>' + h[0] + '</b>' : '') + (h[1] ? '<span>' + h[1] + '</span>' : '') + '</p>' +
+      '<div class="wp-band">' + pageHead(wo) +
         '<button class="star-btn' + (isFav(key) ? ' on' : '') + '" data-star="' + key + '" aria-label="Favourite">' + starSvg() + '</button></div>' +
-      '<div class="wp-graph">' + renderTimeline(wo, 170) + '</div>' +
-      '<div class="wp-facts">' + fact('Duration', wo.durationMin, 'min') +
-        (wo.test ? '' : fact('Training stress', wo.tss) + fact('Average power', pp.avg !== null ? pp.avg : '\u2014', pp.avg !== null ? 'W' : '')) + '</div>' +
-      rideOrder(wo) +
-      (say ? '<p class="wp-say">' + say + '</p>' : '') + (wo.test ? '' : '<p class="wp-spice"><span>Spice</span>' + chillies(wo.spice) + '</p>') +
+      '<div class="wp-graph">' + renderTimeline(wo, 170) + '</div>' + pageFacts(wo) + rideOrder(wo) + pageSay(wo) +
     '</div>';
   }
   function renderDetail(){
@@ -6051,15 +6254,16 @@
   })();
 
   // Start: the colour band grows until it is the start screen.
-  if(els.viewStart) els.viewStart.addEventListener('click', function(){
-    if(!selectedKey) return;
-    var band = els.detailBody.querySelector('.wp.cu .wp-band');
-    var from = band ? Math.max(0, band.getBoundingClientRect().bottom) : 0;
-    startWorkout(selectedKey);
+  function growStart(key, band){
+    var r = band ? band.getBoundingClientRect() : {top:0, bottom:0};
+    startWorkout(key);
     if(els.livePlayer.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      els.livePlayer.animate([{clipPath:'inset(0 0 ' + Math.max(0, window.innerHeight - from) + 'px 0)'}, {clipPath:'inset(0 0 0 0)'}],
+      els.livePlayer.animate([{clipPath:'inset(' + Math.max(0, r.top) + 'px 0 ' + Math.max(0, window.innerHeight - Math.max(0, r.bottom)) + 'px 0)'}, {clipPath:'inset(0 0 0 0)'}],
         {duration:420, easing:'cubic-bezier(.4,0,.1,1)'});
     }
+  }
+  if(els.viewStart) els.viewStart.addEventListener('click', function(){
+    if(selectedKey) growStart(selectedKey, els.detailBody.querySelector('.wp.cu .wp-band'));
   });
 
   // ---- fitness tests, one tap from anywhere ----
@@ -10452,10 +10656,9 @@
     var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
     return h ? h + 'h ' + (m < 10 ? '0' : '') + m + 'm' : m + 'm';
   }
-  // Indoor (trainer) rides get their own identity colour so they read distinctly
-  // from outdoor rides (which stay accent blue, close to the endurance zone).
+  // Trainer rides take their zone's colour; everything else its activity's.
   function entryColor(r){
-    if(r.type === 'indoor') return 'var(--lav)';
+    if(r.type === 'indoor') return r.zone && ZONES[r.zone] ? ZONES[r.zone].color : 'var(--lav)';
     if(r.type === 'other') return 'var(--text-faint)';
     return typeSpec(r.type).color;
   }
@@ -10512,7 +10715,7 @@
     if(!list.length) return '';
     var items = list.slice(0, 3).map(function(r){
       var load = r.planned ? 45 : effLoad(r);
-      return {c:r.type === 'indoor' && r.zone && ZONES[r.zone] ? ZONES[r.zone].color : entryColor(r), h:9 + Math.min(1, load / 120) * 31, plan:r.planned};
+      return {c:entryColor(r), h:9 + Math.min(1, load / 120) * 31, plan:r.planned};
     });
     var room = 40 - (items.length - 1) * 2, total = items.reduce(function(s, x){ return s + x.h; }, 0), k = Math.min(1, room / total);
     return items.map(function(x){
@@ -10557,7 +10760,8 @@
               // that an RPE. With neither it's invisible to those charts — flag it.
               var needsRpe = !r.planned && !r.tss && !r.rpe;
               var tip = (r.planned ? 'Planned · ' : '') + entryName(r) + (det ? ' · ' + det : '') + (r.tss ? ' · TSS ' + r.tss : needsRpe ? ' · needs an RPE to count toward Fitness/Form' : '');
-              return '<button type="button" class="log-entry' + (r.planned ? ' planned' : '') + (needsRpe ? ' needs-rpe' : '') + (r.id === selectedId ? ' selected' : '') + '" data-id="' + r.id + '" style="--c:' + entryColor(r) + '" title="' + tip.replace(/"/g, '&quot;') + '">' +
+              return '<button type="button" class="log-entry' + (r.planned ? ' planned' : '') + (needsRpe ? ' needs-rpe' : '') + (r.id === selectedId ? ' selected' : '') + '" data-id="' + r.id + '" style="--c:' + entryColor(r) + ';--ci:' + (r.type === 'indoor' && r.zone && ZONES[r.zone] ? 'var(--on-' + r.zone + ')' : 'var(--bg)') +
+                ';--h:' + Math.round(26 + Math.min(1, (r.planned ? 0 : effLoad(r) || 0) / 120) * 34) + 'px" title="' + tip.replace(/"/g, '&quot;') + '">' +
                 '<i></i><span>' + entryName(r) + '</span>' + (r.tss ? '<b>' + r.tss + '</b>' : needsRpe ? '<em class="rpe-flag">RPE</em>' : '') +
                 (r.planned ? '<span class="plan-del" data-del="' + r.id + '" title="Delete plan" aria-label="Delete plan">×</span>' : '') + '</button>';
             }).join('') +
@@ -13076,7 +13280,7 @@
     updateStarFilterUI();
     if(mqMobile.matches){ setMobileTab('workouts'); selectWorkout(key, {scrollIntoView:true}); openDetailMobile(); return; }
     selectWorkout(key);
-    var row = document.getElementById('workout-' + key);
+    var row = els.workoutCards.querySelector('.wk-exp');
     if(row && row.scrollIntoView) row.scrollIntoView({block:'start'});   // the opened card reads down from the top
   }
 
@@ -13712,6 +13916,8 @@
         var idx = document.getElementById('workoutCards');   // line the index up too
         if(idx){ idx.style.paddingLeft = left; idx.style.paddingRight = trimmed; }
         pane.style.setProperty('--gl', left); pane.style.setProperty('--gr', trimmed);
+        // Calendar and Fitness line up with the same edges.
+        document.body.style.setProperty('--gl', left); document.body.style.setProperty('--gp', padR + 'px');
       }
       alignListChrome = alignFilterRow;
       function reflowChrome(){ moveUnderline(); alignFilterRow(); }
