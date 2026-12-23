@@ -589,8 +589,8 @@
   .find-modal.to-filters .find-scrim{opacity:0;transition:opacity .18s ease;}
   .find-modal.to-filters .find-panel{transition:none;}
   @keyframes fabLand{0%{transform:scale(1);}42%{transform:scale(1.16);}100%{transform:scale(1);}}
-  .filters-fab.fab-land{animation:fabLand .45s ease;}
-  @media (prefers-reduced-motion:reduce){ .filters-fab.fab-land{animation:none;} }
+  .fab-land{animation:fabLand .45s ease;}
+  @media (prefers-reduced-motion:reduce){ .fab-land{animation:none;} }
   /* Wraps the header (+ mobile filter host) as one block; only sticky on mobile. */
   .list-top{flex:none;min-width:0;position:relative;z-index:3;transition:box-shadow .2s ease;}
   /* Separates the sticky filter row from the scrolling list — only once the list
@@ -3537,7 +3537,6 @@
     .co-sum .co-verdict{font-size:28px;}
     .co-nums b{font-size:34px;}
   }
-  .filters-fab{display:none;}
 
   /* ---------- TAPS ----------
      Quick repeated taps (Effort + + +) must never zoom the page. Pinch still
@@ -3641,9 +3640,6 @@
     .list-actions.searching>button:not(#searchBtn){display:none;}
     .list-actions.searching .search-box{flex:1;width:auto;min-width:0;height:40px;border-radius:20px;padding:0 18px;}
     .list-actions.searching .search-box:focus{outline-offset:-2px;box-shadow:none;}
-    .filters-fab{display:flex;position:relative;inset:auto;box-shadow:none;border-radius:8px;padding:0;align-items:center;justify-content:center;background:none!important;color:var(--text-faint)!important;}
-    .filters-fab .fab-badge{position:absolute;top:4px;right:2px;min-width:17px;height:17px;border-radius:9px;background:var(--text-strong);color:var(--bg);font:600 11px/17px var(--sans);text-align:center;padding:0 4px;}
-    .filters-fab .fab-badge[hidden]{display:none;}
     .m-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 12px;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none;}
     .m-chips::-webkit-scrollbar{display:none;}
     .m-chips button{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);font:500 14px var(--sans);cursor:pointer;touch-action:manipulation;}
@@ -4157,6 +4153,7 @@
     .m-chips .mc-go{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg);font-weight:600;}
     .m-chips .mc-go::before{content:"\2726";font-size:.95em;line-height:1;}
     .m-chips button.on{font-weight:500;}
+    .m-chips button[hidden]{display:none;}
     .m-chips [data-time] span:first-child{white-space:nowrap;}
     #filterSheet #gTime{display:none;}   /* it has its own place in the row */
     .time-sheet .sheet-head h3{font:400 30px/1.1 var(--head)!important;letter-spacing:0;text-transform:none;}
@@ -4397,10 +4394,6 @@
             <path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.75L12 16.9l-5.2 2.7 1-5.75-4.2-4.1 5.8-.85L12 3.6z"
                   fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
           </svg>
-        </button>
-        <button class="icon-btn filters-fab" id="filtersFab" type="button" aria-haspopup="dialog" aria-label="More filters">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-          <span class="fab-badge" id="filtersFabBadge" hidden></span>
         </button>
         <div class="sort-wrap">
           <button class="icon-btn" id="sortBtn" title="Sort" aria-label="Sort workouts" aria-haspopup="true">
@@ -5048,8 +5041,6 @@
     mTabs: document.getElementById('mTabs'),
     filterSheet: document.getElementById('filterSheet'),
     filterSheetBody: document.getElementById('filterSheetBody'),
-    filtersFab: document.getElementById('filtersFab'),
-    filtersFabBadge: document.getElementById('filtersFabBadge'),
     sidebar: document.getElementById('sidebar'),
     menuBtn: document.getElementById('menuBtn'),
     sideMenu: document.getElementById('sideMenu'),
@@ -5647,17 +5638,18 @@
     if(els.searchBox) els.searchBox.value = '';
     browseAll = true;                        // engaged — the zero-state stands down
     if(mqMobile.matches) setMobileTab('workouts');
-    renderFilters(); renderWorkoutCards();   // reveals the (filtered) list + Filters FAB
+    renderFilters(); renderWorkoutCards();   // reveals the (filtered) list
     if(typeof updateStarFilterUI === 'function') updateStarFilterUI();
     animateFindClose();
   }
-  // On mobile the modal flies into the Filters button, teaching where to refine;
-  // on desktop (no Filters button) it just fades closed. Falls back cleanly.
+  // On a phone the modal flies back into the Quick Pick button, so it's clear
+  // where to reopen it; on desktop it just fades closed. Falls back cleanly.
   function animateFindClose(){
     var panel = els.findModal && els.findModal.querySelector('.find-panel');
     var reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-    if(mqMobile.matches && els.filtersFab && panel && !reduce && panel.animate){
-      var fr = els.filtersFab.getBoundingClientRect();
+    var home = document.querySelector('#mChips [data-quick]');
+    if(mqMobile.matches && home && panel && !reduce && panel.animate){
+      var fr = home.getBoundingClientRect();
       if(fr.width){
         var pr = panel.getBoundingClientRect();
         var dx = (fr.left + fr.width / 2) - (pr.left + pr.width / 2);
@@ -5670,7 +5662,7 @@
         anim.onfinish = anim.oncancel = function(){
           els.findModal.classList.remove('open', 'to-filters');
           els.findModal.hidden = true;
-          if(els.filtersFab){ els.filtersFab.classList.add('fab-land'); setTimeout(function(){ els.filtersFab.classList.remove('fab-land'); }, 480); }
+          home.classList.add('fab-land'); setTimeout(function(){ home.classList.remove('fab-land'); }, 480);
         };
         return;
       }
@@ -6380,6 +6372,8 @@
       var x = '<span class="pill-x" aria-hidden="true"></span>';
       host.innerHTML = '<button type="button" class="mc-go" data-quick>Quick Pick</button>' +
         '<button type="button" data-time aria-haspopup="dialog"><span>Time</span>' + x + '</button>' +
+        // Quick Pick can set these two; they only show while they're on, and a tap clears them.
+        ['spice', 'shape'].map(function(k){ return '<button type="button" class="on" data-f="' + k + '" hidden><span></span>' + x + '</button>'; }).join('') +
         zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + x + '</button>'; }).join('') +
         (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests' + x + '</button>' : '');   // least used, so last
       host.addEventListener('click', function(e){
@@ -6388,6 +6382,8 @@
           if(filters.duration !== null && e.target.closest('.pill-x')) pickTime(null); else openTimeSheet();
           return;
         }
+        var f = e.target.closest('[data-f]');
+        if(f){ filters[f.getAttribute('data-f')] = null; renderFilters(); renderWorkoutCards(); return; }
         var b = e.target.closest('[data-z]'); if(!b) return;
         var stuck = els.listPane.scrollTop > host.offsetTop + 2 || document.getElementById('listTop').classList.contains('is-stuck');
         var z = b.getAttribute('data-z');
@@ -6400,6 +6396,14 @@
     var tb = host.querySelector('[data-time]'), timed = filters.duration !== null && filters.zone !== 'test';
     tb.firstChild.textContent = timed ? filters.duration + ' min' : 'Time';
     tb.classList.toggle('on', timed);
+    [].forEach.call(host.querySelectorAll('[data-f]'), function(b){
+      var k = b.getAttribute('data-f'), v = filters.zone !== 'test' && filters[k];
+      b.hidden = !v;
+      if(v){
+        b.firstChild.textContent = k === 'spice' ? SPICE_LABEL[v] : shapeLabel(v);
+        b.setAttribute('aria-label', 'Clear ' + k + ' filter: ' + b.firstChild.textContent);
+      }
+    });
     [].forEach.call(host.querySelectorAll('[data-z]'), function(b){
       var on = b.getAttribute('data-z') === filters.zone;
       b.classList.toggle('on', on);
@@ -6442,7 +6446,6 @@
     sheet.addEventListener('transitionend', done);
   }
   if(els.filterSheet) els.filterSheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(els.filterSheet); });
-  if(els.filtersFab) els.filtersFab.addEventListener('click', function(){ openSheet(els.filterSheet); });
 
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
@@ -6451,20 +6454,6 @@
     if(mqMobile.matches && !isShown(els.livePlayer)) closeDetailMobile();
   });
 
-  // The Filters button counts what's narrowed out of sight. Zone and time show
-  // in the row itself.
-  function activeFilterCount(){
-    var n = 0;
-    if(filters.shape !== null) n++;
-    if(filters.spice !== null) n++;
-    return n;
-  }
-  function updateFiltersFab(){
-    if(!els.filtersFabBadge) return;
-    var n = activeFilterCount();
-    els.filtersFabBadge.hidden = n === 0;
-    els.filtersFabBadge.textContent = n ? String(n) : '';
-  }
   setMobileTab('workouts');
 
   // The filter controls live in the sidebar on desktop; on mobile they relocate
@@ -6699,7 +6688,6 @@
 
   function renderWorkoutCards(){
     var list = filteredWorkouts();
-    updateFiltersFab();
     visibleKeys = list.map(function(w){ return w.key; });
     els.workoutCards.innerHTML = '';
     els.noResults.style.display = list.length ? 'none' : 'block';
