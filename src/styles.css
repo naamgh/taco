@@ -3902,11 +3902,14 @@
     .wk-zone i{width:11px;height:11px;border-radius:3px;}
     .wk-big{color:inherit;}
 
-    /* the opened workout: a band in its colour, edge to edge */
+    /* the opened workout: framed in its colour. The frame hangs outside the column
+       (--ol / --or) so the words inside stay lined up with the rest of the list. */
     #workoutCards.wk-idx{overflow-x:clip;}
     .wk-row.sel{display:none;}
-    .wk-exp{margin:-1px calc(-1 * var(--gr,0px)) 0 calc(-1 * var(--gl,0px));border-bottom:1px solid var(--border);overflow:visible;}
-    .wk-exp .wp-band{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;padding:26px var(--gr,40px) 26px var(--gl,40px);cursor:pointer;}
+    .wk-row:has(+ .wk-row.sel){border-bottom-color:transparent;}
+    .wk-exp{--ol:clamp(16px,calc(var(--gl,40px) - 14px),40px);--or:clamp(16px,calc(var(--gr,40px) - 14px),40px);
+      margin:22px calc(-1 * var(--or)) 30px calc(-1 * var(--ol));border:6px solid var(--z);border-radius:26px;background:var(--z);overflow:hidden;}
+    .wk-exp .wp-band{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;padding:22px calc(var(--or) - 6px) 24px calc(var(--ol) - 6px);cursor:pointer;}
     .wk-exp .wp-band h1{font-size:72px;line-height:.95;padding:0;}
     .wk-exp .wp-band p{margin-top:12px;font-size:20px;}
     .wk-exp .wp-band p b{font-size:40px;}
@@ -3917,7 +3920,7 @@
     .wx-x svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
     .wx-do .wp-start{width:auto;height:56px;min-width:170px;margin-left:8px;border-radius:28px;background:var(--zi);color:var(--z);}
     .wx-do .wp-start:hover{opacity:.88;}
-    .wx-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:0 56px;padding:22px var(--gr,40px) 34px var(--gl,40px);}
+    .wx-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:0 56px;padding:22px calc(var(--or) - 6px) 30px calc(var(--ol) - 6px);background:var(--bg);border-radius:0 0 20px 20px;}
     .wx-body .wp-graph{padding:0;}
     .wx-body .timeline-graph{background:none;border:0;border-radius:0;overflow:visible;}
     .wx-body .wp-facts{justify-content:flex-start;gap:52px;padding:22px 0 0;}

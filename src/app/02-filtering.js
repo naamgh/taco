@@ -850,8 +850,8 @@
     anaerobic: 'All-out neuromuscular bursts with full recoveries.',
     test:      'A fitness test to measure your FTP. Pace it evenly and push.'
   };
-  // The opened workout on desktop: the phone's workout page laid out wide, with
-  // the colour band across the window and the sets beside the graph.
+  // The opened workout on desktop: the phone's workout page laid out wide, in a
+  // frame of its zone's colour, with the sets beside the graph.
   function desktopExpandInner(wo){
     return '<div class="wp-band" title="Close">' + pageHead(wo) +
         '<div class="wx-do">' +
@@ -890,7 +890,8 @@
     var pane = els.listPane, bar = document.getElementById('listTop'), strip = pane.classList.contains('has-strip');
     var sc = strip ? pane : document.querySelector('.list-body'), pr = sc.getBoundingClientRect(), er = exp.getBoundingClientRect();
     var top = pr.top + (strip && bar ? bar.offsetHeight : 0);
-    var by = er.top < top ? er.top - top : Math.max(0, Math.min(er.bottom - pr.bottom, er.top - top));
+    var gapY = 16, up = er.top - gapY - top;   // leave the frame some air
+    var by = up < 0 ? up : Math.max(0, Math.min(er.bottom + gapY - pr.bottom, up));
     if(by) sc.scrollBy({top:by, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
 
@@ -988,6 +989,37 @@
     if((m = s.match(/^([^@]+)@ ?([^@\/]+)(\/.*)?$/))) return [m[1].trim(), 'at ' + m[2].trim()];
     return [s, ''];
   }
+  // Say a repeated group once. Two blocks taking turns read as "3 x 12 min, then
+  // 3 min at 200 W"; a set that comes back after a rest reads as "3 sets of 5 x 30 s".
+  function sameSet(a, b){
+    return !!a && !!b && !a.easy && !b.easy && !a.steps && !b.steps &&
+      ['n', 'min', 'from', 'to', 'zone', 'rest', 'restPct'].every(function(k){ return a[k] === b[k]; });
+  }
+  function foldSets(list){
+    var out = [], i = 0, k;
+    while(i < list.length){
+      var a = list[i], b = list[i + 1];
+      if(sameSet(a, a) && sameSet(b, b) && !sameSet(a, b) && a.n === 1 && b.n === 1 && !a.rest && !b.rest && b.from === b.to && b.from >= 70){
+        k = 1;
+        while(sameSet(a, list[i + 2 * k]) && sameSet(b, list[i + 2 * k + 1])) k++;
+        if(k > 1){ out.push({n:k, min:a.min, from:a.from, to:a.to, zone:a.zone, rest:b.min, restPct:b.from}); i += 2 * k; continue; }
+      }
+      out.push(a); i++;
+    }
+    list = out; out = []; i = 0;
+    while(i < list.length){
+      var s = list[i], gap = list[i + 1]; k = 1;
+      if(gap && gap.easy) while(sameSet(s, list[i + 2 * k]) && list[i + 2 * k - 1].easy && list[i + 2 * k - 1].min === gap.min) k++;
+      if(k > 1){
+        var f = {}; for(var p in s) f[p] = s[p];
+        if(s.n === 1 && !s.rest){ f.n = k; f.rest = gap.min; f.restPct = 0; }
+        else { f.sets = k; f.gap = gap.min; }
+        out.push(f); i += 2 * k - 1; continue;
+      }
+      out.push(s); i++;
+    }
+    return out;
+  }
   // The workout in the order you ride it: warm up, each set, cool down.
   function rideOrder(wo){
     var out = [];
@@ -1007,11 +1039,13 @@
       var a = hasFtp() ? watts(s.from) : s.from, b = hasFtp() ? watts(s.to) : s.to, u = hasFtp() ? ' W' : '%';
       return a === b ? a + u : a + ' to ' + b + u;
     }
+    out = foldSets(out);
     return '<ul class="wp-list">' + out.map(function(s, i){
       if(s.easy) return '<li style="--z:var(--c-recovery)"><i></i><span>' + (i === 0 ? 'Warm up' : i === out.length - 1 ? 'Cool down' : 'Easy') + '</span><span>' + fmtMin(s.min) + '</span></li>';
-      var what = s.steps ? s.steps + ' \u00d7 ' + fmtMin(s.each) : (s.n > 1 ? s.n + ' \u00d7 ' : '') + fmtMin(s.min);
+      var what = s.steps ? s.steps + ' \u00d7 ' + fmtMin(s.each) : (s.sets ? s.sets + ' sets of ' : '') + (s.n > 1 ? s.n + ' \u00d7 ' : '') + fmtMin(s.min);
       return '<li class="set" style="--z:' + ZONES[s.zone].color + '"><i></i><span><b>' + what + '</b>' +
-        (s.rest ? '<em>' + (s.restPct >= 70 ? 'then ' + fmtMin(s.rest) + ' at ' + power({from:s.restPct, to:s.restPct}) : fmtMin(s.rest) + ' easy between') + '</em>' : s.steps ? '<em>Go until you can\u2019t hold it</em>' : '') + '</span><b>' + power(s) + '</b></li>';
+        (s.rest ? '<em>' + (s.restPct >= 70 ? 'then ' + fmtMin(s.rest) + ' at ' + power({from:s.restPct, to:s.restPct}) : fmtMin(s.rest) + ' easy between' + (s.sets ? ' reps' : '')) + '</em>' : s.steps ? '<em>Go until you can\u2019t hold it</em>' : '') +
+        (s.sets ? '<em>' + fmtMin(s.gap) + ' easy between sets</em>' : '') + '</span><b>' + power(s) + '</b></li>';
     }).join('') + '</ul>';
   }
   // The pieces of a workout page, shared by the phone page and the desktop band.
@@ -1116,10 +1150,10 @@
 
   // Start: the colour band grows until it is the start screen.
   function growStart(key, band){
-    var r = band ? band.getBoundingClientRect() : {top:0, bottom:0};
+    var r = band ? band.getBoundingClientRect() : {top:0, bottom:0, left:0, right:window.innerWidth};
     startWorkout(key);
     if(els.livePlayer.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      els.livePlayer.animate([{clipPath:'inset(' + Math.max(0, r.top) + 'px 0 ' + Math.max(0, window.innerHeight - Math.max(0, r.bottom)) + 'px 0)'}, {clipPath:'inset(0 0 0 0)'}],
+      els.livePlayer.animate([{clipPath:'inset(' + Math.max(0, r.top) + 'px ' + Math.max(0, window.innerWidth - r.right) + 'px ' + Math.max(0, window.innerHeight - Math.max(0, r.bottom)) + 'px ' + Math.max(0, r.left) + 'px)'}, {clipPath:'inset(0 0 0 0)'}],
         {duration:420, easing:'cubic-bezier(.4,0,.1,1)'});
     }
   }

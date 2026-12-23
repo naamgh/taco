@@ -49,6 +49,11 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   (never warm-up, rests or cool-down). Heart rate line never moves. Same screen for old rides.
 - Left out on purpose: heart rate zones, max power.
 
+## The opened workout
+- Desktop: a rounded frame in the zone colour (`.wk-exp`). Other rows are never faded; Nam
+  found that made the workout feel hard to back out of.
+- `foldSets` says repeated groups once (`3 sets of 5 x 30 s`). Pyramids stay line by line.
+
 ## Phone layout
 - Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No
   pop-ups or Close buttons for these; `#sideMenu` moves into the You page on phones.
