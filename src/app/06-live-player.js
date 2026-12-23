@@ -1011,7 +1011,9 @@
     LV.labelIdx = null;
   }
 
-  var PLOT_SEC = 300;
+  // The plots show the whole ride so far. The line grows across for the first
+  // five minutes, then stays full width and draws the history in tighter.
+  var PLOT_MIN_SEC = 300;
   function plotSpec(key){
     // The heart-rate scale stretches for a rider whose max goes past 190.
     return key === 'hr' ? {lo:80, hi:Math.max(190, rideMaxHr() || 0), ticks:[100, 140, 180], win:4}
@@ -1030,19 +1032,25 @@
         var ty = y(t).toFixed(1);
         return '<path d="M' + x0 + ' ' + ty + 'H' + x1 + '" stroke="currentColor" opacity=".2"/><text x="0" y="' + (+ty + 4) + '">' + t + '</text>';
       }).join('');
-      // Start a little early so the smoothing has settled by the left edge.
-      var from = Math.max(0, liveState.samples.length - PLOT_SEC - sp.win), part = liveState.samples.slice(from);
-      var vals = smoothSeries(part, key, sp.win), d = '', pen = false, n = part.length;
-      for(var i = Math.max(0, n - PLOT_SEC); i < n; i++){
-        if(vals[i] === null){ pen = false; continue; }   // a dropout stays a gap
-        d += (pen ? 'L' : 'M') + (x1 - (n - 1 - i) / PLOT_SEC * (x1 - x0)).toFixed(1) + ' ' + y(vals[i]).toFixed(1);
+      var vals = smoothSeries(liveState.samples, key, sp.win), d = '', pen = false, n = vals.length;
+      var span = Math.max(PLOT_MIN_SEC, n - 1), step = 1;
+      function x(i){ return x0 + i / span * (x1 - x0); }
+      // About one point every 3px. Doubling the step (not stretching it) keeps
+      // the points already drawn from shifting about every second.
+      while(span / step > (x1 - x0) / 3) step *= 2;
+      for(var i = 0; i < n; i += step){
+        var end = Math.min(n, i + step), sum = 0, c = 0;
+        for(var j = i; j < end; j++) if(vals[j] !== null){ sum += vals[j]; c++; }
+        if(!c){ pen = false; continue; }   // a dropout stays a gap
+        d += (pen ? 'L' : 'M') + x((i + end - 1) / 2).toFixed(1) + ' ' + y(sum / c).toFixed(1);
         pen = true;
       }
+      if(pen && vals[n - 1] !== null) d += 'L' + x(n - 1).toFixed(1) + ' ' + y(vals[n - 1]).toFixed(1);   // meet the dot
       if(d) out += '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (H < 90 ? 3 : 4.5) + '" stroke-linejoin="round" stroke-linecap="round"/>';
       var live = n ? vals[n - 1] : null;
       if(live !== null && liveReadouts[key] !== null){
         LV['tip_' + key] = {k:H < 90 ? 0.72 : 1};
-        out += '<g transform="translate(' + x1 + ' ' + y(live).toFixed(1) + ')">' + (key === 'hr'
+        out += '<g transform="translate(' + x(n - 1).toFixed(1) + ' ' + y(live).toFixed(1) + ')">' + (key === 'hr'
           ? '<circle class="pulse" r="0" fill="none" stroke="currentColor" stroke-width="2"/><circle class="dot" r="7" fill="currentColor"/>'
           : '<circle class="ring" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle class="arm" r="5" fill="currentColor"/>') + '</g>';
       }

@@ -1899,12 +1899,11 @@
   .lv-clk>span{display:flex;margin-left:-.02em;}
   .lv-clk i{display:block;width:.475em;text-align:center;font-style:normal;}
   .lv-clk i.c{width:.23em;}
-  .lv-plots{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;row-gap:20px;padding:12px 0;align-self:center;height:100%;max-height:560px;}
+  .lv-plots{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);row-gap:20px;padding:12px 0;align-self:center;height:100%;max-height:560px;}
   .lv-plot{display:grid;grid-template-columns:minmax(0,1fr) 118px;column-gap:28px;align-items:center;min-height:0;}
   .lv-g{position:relative;height:100%;min-height:0;}
   .lv-g svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
   .lv-g text{fill:currentColor;font:500 12px var(--sans);opacity:.75;}
-  .lv-axis{margin:0;display:flex;justify-content:space-between;padding:0 134px 0 30px;font-size:12px;opacity:.75;}
   .lv-num span,.lv-num small{display:block;font-size:14px;font-weight:500;white-space:nowrap;}
   .lv-num small{font-size:12px;opacity:.8;min-height:1.3em;}
   .lv-num b{display:block;font:400 68px/1 var(--head);margin:2px 0;white-space:nowrap;}
@@ -1946,7 +1945,6 @@
     .live-fs-btn{display:none;}
     .lv-clk{justify-content:center;}
     .lv-plots{row-gap:12px;padding:4px 0;grid-template-rows:minmax(0,1fr) minmax(0,1fr);}
-    .lv-axis{display:none;}
     .lv-plot{grid-template-columns:minmax(0,1fr) 78px;column-gap:18px;}
     .lv-num span{font-size:13px;}
     .lv-num b,.lv-bot .lv-num b{font-size:44px;}
@@ -1972,7 +1970,7 @@
   @media(max-height:520px) and (min-aspect-ratio:1/1){
     .lv-face{padding-top:10px;padding-bottom:8px;row-gap:2px;}
     .lv-seg{font-size:26px;}.lv-next,.lv-title .live-cue{font-size:13px;margin-top:2px;}
-    .lv-num b,.lv-bot .lv-num b{font-size:32px;}.lv-num span{font-size:12px;}.lv-num small,.lv-axis{display:none;}
+    .lv-num b,.lv-bot .lv-num b{font-size:32px;}.lv-num span{font-size:12px;}.lv-num small{display:none;}
     .lv-plots{row-gap:8px;padding:2px 0;grid-template-rows:minmax(0,1fr) minmax(0,1fr);}
     .lv-plot{grid-template-columns:minmax(0,1fr) 62px;column-gap:20px;}
     .lv-pill{height:38px;min-width:38px;padding:0 14px;}
