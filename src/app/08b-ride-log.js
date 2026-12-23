@@ -169,8 +169,8 @@
   }
 
   // ---- RPE on the summary ----
-  // A rising ladder of bars: taller = harder. The chosen one is solid ink,
-  // the ones below it a softer tone; the number sits under each bar.
+  // A rising ladder of blocks: taller = harder. They fill up to the one chosen.
+  var RPE_WORDS = ['', 'very easy', 'very easy', 'easy', 'easy', 'moderate', 'moderate', 'hard', 'hard', 'very hard', 'everything'];
   function paintRpe(){
     var r = liveState.rpe;
     [].forEach.call(els.rpeRow.querySelectorAll('button'), function(b){
@@ -179,11 +179,11 @@
       b.classList.toggle('lit', !!r && n < r);
     });
     var meta = els.rpeRow.querySelector('.sm-rpe-v');
-    if(meta) meta.textContent = 'RPE 1-10' + (r ? ' \u00b7 ' + r : '');
+    if(meta) meta.textContent = r ? r + ', ' + RPE_WORDS[r] : '';
   }
-  els.rpeRow.innerHTML = '<div class="sm-hd"><span>How hard was that?</span><span class="sm-meta2 sm-rpe-v">RPE 1-10</span></div>' +
+  els.rpeRow.innerHTML = '<p class="sum-l"><span>How hard was that?</span><span class="sm-rpe-v"></span></p>' +
     '<div class="sm-ladder">' + [1,2,3,4,5,6,7,8,9,10].map(function(n){
-      return '<button type="button" data-rpe="' + n + '" aria-label="RPE ' + n + '"><i style="height:' + (18 + n * 8.2) + '%"></i><span>' + n + '</span></button>';
+      return '<button type="button" data-rpe="' + n + '" aria-label="' + n + ' out of 10, ' + RPE_WORDS[n] + '"><i style="height:' + (18 + n * 8.2) + '%"></i></button>';
     }).join('') + '</div>';
   els.rpeRow.addEventListener('click', function(e){
     var b = e.target.closest('button[data-rpe]');

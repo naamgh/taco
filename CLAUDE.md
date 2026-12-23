@@ -10,7 +10,7 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   `src/library.json` (embedded workout library), `src/app/*.js`.
 - `src/app/*.js` are concatenated in name order into ONE IIFE, so functions
   hoist across files. Modules: 01-core, 02-filtering (list, Quick Pick, mobile
-  tabs), 03-guided-start, 04-bluetooth, 05-strava, 06-live-player, 07-download,
+  tabs), 03-guided-start, 04-bluetooth, 05-strava, 06-live-player, 06b-finish (Done + summary), 07-download,
   08-fit-export, 08b-ride-log (calendar), 08d-trends (Fitness modal + charts),
   08e-cloud-sync, 08f-coach (Today / Next 4 weeks / FTP check), 08g-beta-charts,
   09-boot, 10-desktop-nav, 11-log-mode.
@@ -40,6 +40,14 @@ records). Hosted on GitHub Pages at naamgh.github.io.
 - Heart rate and cadence plots show the whole ride so far.
 - Down/up arrows beside Target trim the whole ride. Number boxes have fixed widths so the
   arrows never move under a finger.
+
+## Finishing a ride (06b-finish.js)
+- Clock at zero: ride saved at once, colour floods up, `Done` shows (no stats). Tapping, or
+  3 s without pedalling on a connected trainer, drains it to the summary. The trainer holds
+  45% FTP until then. End early skips Done.
+- Summary: plain page. Ride blocks in real zone colours, one per lap; only efforts ripple
+  (never warm-up, rests or cool-down). Heart rate line never moves. Same screen for old rides.
+- Left out on purpose: heart rate zones, max power.
 
 ## Phone layout
 - Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No

@@ -637,53 +637,42 @@
 </div>
 
 <div id="summaryModal" class="live-player no-print" style="display:none;" role="dialog" aria-modal="true" aria-label="Workout summary">
-  <div class="live-inner summary-inner">
-    <div class="summary-scroll">
-      <!-- Header, then two columns on desktop: the numbers on the left, the
-           ride (trace, zone rings, RPE) on the right. Phone stacks it all. -->
-      <header class="sm-head">
-        <p class="summary-title" id="summaryTitle">Workout complete</p>
-        <p class="sm-name" id="summaryWorkoutName"></p>
-        <p class="sm-meta" id="summaryMeta"></p>
-      </header>
-      <div class="sm-grid">
-        <div class="sm-left">
-          <div class="sm-tss"><b id="summaryTss"></b><span>Training stress</span></div>
-          <div class="sm-trio" id="summaryTrio"></div>
-          <div class="ftp-estimate" id="ftpEstimate" style="display:none;"></div>
-          <div class="sm-rows" id="summaryGrid"></div>
-        </div>
-        <div class="sm-right">
-          <div class="sm-trace" id="summaryTrace"></div>
-          <div class="sm-rings" id="summaryPies"></div>
-          <!-- Rate of perceived exertion, 1-10; saved with the ride. -->
-          <div class="sm-rpe" id="rpeRow"></div>
-        </div>
+  <div class="sum">
+    <header class="sum-head">
+      <h2 id="summaryWorkoutName"></h2>
+      <p id="summaryMeta"></p>
+    </header>
+    <div class="sum-acts">
+      <div class="sum-links">
+        <button class="sum-link" id="summaryDeleteBtn" type="button">Delete</button>
+        <button class="sum-link" id="summaryFitBtn" type="button">.fit file</button>
+        <button class="sum-link" id="openShareBtn" type="button"><span class="open-share-label">Share image</span></button>
       </div>
-    </div>
-    <div class="summary-actions">
-      <button class="action-btn strava-sync" id="summaryStravaBtn">
-        <span id="summaryStravaText">Sync to</span>
-        <svg class="strava-wordmark wm-white" viewBox="135 15 87 17.5" role="img" aria-label="Strava"><path fill-rule="evenodd" clip-rule="evenodd" d="M180.749 31.8195L180.748 31.8188H185.357L188.188 26.1268L191.019 31.8188H196.618L188.187 15.5403L180.184 30.9945L177.111 26.5078C179.008 25.5928 180.191 24.0081 180.191 21.7318V21.687C180.191 20.0803 179.7 18.9197 178.763 17.9822C177.669 16.8887 175.906 16.1968 173.139 16.1968H165.506V31.8195H170.728V27.3558H171.844L174.79 31.8195H180.749ZM212.954 15.5403L204.524 31.8188H210.124L212.955 26.1268L215.786 31.8188H221.385L212.954 15.5403ZM200.576 32.4593L209.006 16.1808H203.406L200.575 21.8729L197.744 16.1808H192.144L200.576 32.4593ZM172.982 23.6287C174.232 23.6287 174.991 23.0708 174.991 22.1112V22.0663C174.991 21.0621 174.21 20.5711 173.005 20.5711H170.728V23.6287H172.982ZM154.337 20.6158H149.74V16.1968H164.157V20.6158H159.56V31.8195H154.337V20.6158ZM137.015 26.1507L134.225 29.4761C136.211 31.2172 139.068 32.1097 142.237 32.1097C146.433 32.1097 149.133 30.101 149.133 26.82V26.7756C149.133 23.6287 146.455 22.468 142.46 21.7318C140.808 21.419 140.384 21.1515 140.384 20.7273V20.6827C140.384 20.3033 140.742 20.0355 141.523 20.0355C142.973 20.0355 144.737 20.5042 146.209 21.5754L148.754 18.0493C146.946 16.6209 144.714 15.9065 141.701 15.9065C137.394 15.9065 135.073 18.2055 135.073 21.1737V21.2185C135.073 24.5214 138.153 25.526 141.656 26.2398C143.33 26.5747 143.821 26.82 143.821 27.2665V27.3113C143.821 27.7352 143.42 27.9805 142.482 27.9805C140.652 27.9805 138.711 27.4452 137.015 26.1507Z" fill="#FFFFFF"/></svg>
-      </button>
-      <a class="action-btn strava-link" id="summaryStravaLink" href="#" target="_blank" rel="noopener" style="display:none;">View on Strava &#8599;</a>
+      <button class="lv-pill" id="summaryStravaBtn" type="button"><span id="summaryStravaText">Sync to</span><svg class="strava-wordmark" viewBox="135 15 87 17.5" role="img" aria-label="Strava"><path fill-rule="evenodd" clip-rule="evenodd" d="M180.749 31.8195L180.748 31.8188H185.357L188.188 26.1268L191.019 31.8188H196.618L188.187 15.5403L180.184 30.9945L177.111 26.5078C179.008 25.5928 180.191 24.0081 180.191 21.7318V21.687C180.191 20.0803 179.7 18.9197 178.763 17.9822C177.669 16.8887 175.906 16.1968 173.139 16.1968H165.506V31.8195H170.728V27.3558H171.844L174.79 31.8195H180.749ZM212.954 15.5403L204.524 31.8188H210.124L212.955 26.1268L215.786 31.8188H221.385L212.954 15.5403ZM200.576 32.4593L209.006 16.1808H203.406L200.575 21.8729L197.744 16.1808H192.144L200.576 32.4593ZM172.982 23.6287C174.232 23.6287 174.991 23.0708 174.991 22.1112V22.0663C174.991 21.0621 174.21 20.5711 173.005 20.5711H170.728V23.6287H172.982ZM154.337 20.6158H149.74V16.1968H164.157V20.6158H159.56V31.8195H154.337V20.6158ZM137.015 26.1507L134.225 29.4761C136.211 31.2172 139.068 32.1097 142.237 32.1097C146.433 32.1097 149.133 30.101 149.133 26.82V26.7756C149.133 23.6287 146.455 22.468 142.46 21.7318C140.808 21.419 140.384 21.1515 140.384 20.7273V20.6827C140.384 20.3033 140.742 20.0355 141.523 20.0355C142.973 20.0355 144.737 20.5042 146.209 21.5754L148.754 18.0493C146.946 16.6209 144.714 15.9065 141.701 15.9065C137.394 15.9065 135.073 18.2055 135.073 21.1737V21.2185C135.073 24.5214 138.153 25.526 141.656 26.2398C143.33 26.5747 143.821 26.82 143.821 27.2665V27.3113C143.821 27.7352 143.42 27.9805 142.482 27.9805C140.652 27.9805 138.711 27.4452 137.015 26.1507Z" fill="currentColor"/></svg></button>
+      <a class="lv-pill" id="summaryStravaLink" href="#" target="_blank" rel="noopener" style="display:none;">View on Strava</a>
+      <button class="lv-pill sum-save" id="summaryCloseBtn" type="button">Close</button>
       <p class="strava-status" id="summaryStravaStatus" style="display:none;"></p>
-      <div class="sm-links">
-        <button class="sm-link open-share-btn" id="openShareBtn" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 16l4-4.5 3 3 2-2 2.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <span class="open-share-label">Share image</span>
-        </button>
-        <button class="sm-link fit-link" id="summaryFitBtn" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.5v11M12 14.5l-4.2-4.2M12 14.5l4.2-4.2M4.5 16.5v2.2a1.8 1.8 0 001.8 1.8h11.4a1.8 1.8 0 001.8-1.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>.fit file</span>
-        </button>
-      </div>
-      <div class="summary-row">
-        <button class="sm-link sm-drop" id="summaryDeleteBtn" style="display:none;">Delete ride</button>
-        <button class="action-btn primary" id="summaryCloseBtn">Close</button>
-      </div>
     </div>
+    <div class="sum-hero"><span id="summaryHeroLabel">Training stress</span><b id="summaryTss"></b></div>
+    <div class="sum-main">
+      <div class="sum-nums" id="summaryGrid"></div>
+      <div class="ftp-estimate" id="ftpEstimate" style="display:none;"></div>
+      <div class="sum-zones" id="summaryZones"></div>
+      <!-- Rate of perceived exertion, 1-10; saved with the ride. -->
+      <div class="sum-rpe" id="rpeRow"></div>
+    </div>
+    <!-- The ride as ridden, edge to edge. The efforts ripple (06b-finish.js). -->
+    <div class="sum-ride" id="summaryRide"></div>
   </div>
+</div>
+
+<!-- The clock hit zero: the liquid floods back up and waits. Drains to show the summary. -->
+<div class="lv-done no-print" id="liveDone" role="dialog" aria-modal="true" aria-labelledby="doneBig" hidden>
+  <h2 id="doneName"></h2>
+  <p>Spin easy for as long as you like.</p>
+  <div class="dn-big" id="doneBig">Done</div>
+  <div class="dn-go"><button class="lv-pill" id="doneBtn" type="button">See your ride</button><span id="doneHint">or just stop pedalling</span></div>
+  <div class="dn-sky" id="doneSky" aria-hidden="true"></div>
 </div>
 
 <!-- Training charts: fitness/fatigue/form, this week, and the power curve. -->

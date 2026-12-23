@@ -107,7 +107,7 @@
   }
   document.addEventListener('visibilitychange', function(){
     // A wake lock is dropped when the tab is hidden, so re-take it on return.
-    if(document.visibilityState === 'visible' && liveState.active && !wakeLock) acquireWakeLock();
+    if(document.visibilityState === 'visible' && (liveState.active || DONE.on) && !wakeLock) acquireWakeLock();
   });
 
   function mmss(sec){
@@ -608,18 +608,22 @@
   if(els.intMinus) els.intMinus.addEventListener('click', function(){ adjustOverall(-1); });
   if(els.intPlus) els.intPlus.addEventListener('click', function(){ adjustOverall(1); });
 
-  // Full-screen toggle for the ride screen (the player element itself, so the
-  // chart + readouts fill the display). Falls back silently if unsupported.
+  // Full-screen toggle for the ride screen. It takes the whole page rather than
+  // the player, so Done and the summary stay full screen too. Closing the
+  // summary leaves it. Falls back silently if unsupported.
   function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function syncFsBtn(){
     if(!els.liveFullscreenBtn) return;
-    var on = fsElement() === els.livePlayer;
+    var on = !!fsElement();
     els.liveFullscreenBtn.classList.toggle('is-fs', on);
     els.liveFullscreenBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
   }
+  function exitFullscreen(){
+    try{ if(fsElement()){ var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if(p && p.catch) p.catch(function(){}); } }catch(e){}
+  }
   if(els.liveFullscreenBtn){
     els.liveFullscreenBtn.addEventListener('click', function(){
-      var el = els.livePlayer;
+      var el = document.documentElement;
       try{
         var p;
         if(fsElement()){
@@ -778,7 +782,7 @@
     closeLap();
     liveState.idx++;
     if(liveState.idx >= liveState.flat.length){
-      endWorkout(true);
+      endWorkout(true);   // on to Done, then the summary (06b)
       return;
     }
     liveState.remaining = liveState.flat[liveState.idx].seconds;
@@ -795,15 +799,22 @@
     if(liveState.countdownId){ clearInterval(liveState.countdownId); liveState.countdownId = null; }
     liveState.phase = 'running';
     els.liveWaiting.style.display = 'none';
+    liveState.active = false;
+    // Ridden to the end: save it now, then the Done moment. It keeps the screen
+    // awake and the trainer lightly loaded until the rider moves on.
+    if(completed && liveState.samples.length > 0){
+      playFinishChime();
+      saveCurrentRide();
+      showDone();
+      return;
+    }
     releaseWakeLock();
     if(trainerState.connected && trainerState.controlChar){
       stopTrainer();
     }
-    liveState.active = false;
     els.livePlayer.style.display = 'none';
-    if(liveState.samples.length > 0){
-      showSummary();
-    }
+    if(liveState.samples.length > 0) showSummary();
+    else exitFullscreen();
   }
 
   // ---- ride screen ----
@@ -1245,241 +1256,12 @@
     return map[wo.zone] !== undefined ? map[wo.zone] : -1;
   }
 
-  // The summary pies are canvases painted by the same drawPie3d the exported
-  // image uses, so the two always agree and there's only one pie renderer.
-  // Specs are collected while the cards are built, then painted once the HTML
-  // is in the document.
-  var summaryPieSpecs = [];
-  var PIE_CV_W = 200, PIE_CV_H = 128;
-  function paintSummaryPies(){
-    var cvs = els.summaryPies.querySelectorAll('canvas.pie-cv');
-    var dpr = Math.min(3, window.devicePixelRatio || 1);
-    summaryPieSpecs.forEach(function(spec, i){
-      var cv = cvs[i];
-      if(!cv) return;
-      cv.width = Math.round(PIE_CV_W * dpr);
-      cv.height = Math.round(PIE_CV_H * dpr);
-      cv.style.width = PIE_CV_W + 'px';
-      cv.style.height = PIE_CV_H + 'px';
-      var ctx = cv.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawPie3d(ctx, PIE_CV_W / 2, 54, 82, 45, 16, spec.slices, spec.total, spec.focus);
-    });
-  }
-  function pieKey(slices, popIdx){
-    return '<div class="pie-key">' + slices.map(function(s, i){
-      if(!s.sec) return '';
-      var name = s.z + ' ' + s.label;
-      return '<span><i style="background:' + s.color + '"></i>' + (i === popIdx ? '<b>' + name + '</b>' : name) + '</span>';
-    }).join('') + '</div>';
-  }
-
-  // Time-in-zone as the typographic bar list (same style as the calendar's HR
-  // chart): swatch · code · name · ink bar sized to share · %, with the dominant
-  // (focus) zone picked out in its own colour.
-  function zoneBarsHtml(slices, total, popIdx){
-    if(total <= 0) return '';
-    var rows = slices.map(function(s, i){
-      var frac = s.sec / total, pct = Math.round(frac * 100);
-      var w = frac > 0 ? Math.max(2, frac * 100) : 0;
-      return '<div class="hz-row' + (i === popIdx ? ' is-avg' : '') + (frac > 0 ? '' : ' zero') + '">' +
-        '<span class="hz-lab"><i class="hz-sq" style="background:' + s.color + '"></i><b>' + s.z + '</b> <span class="hz-nm">' + s.label + '</span></span>' +
-        '<span class="hz-bar"><span class="hz-fill" style="width:' + w + '%;--zc:' + s.color + '"></span></span>' +
-        '<b class="hz-pct">' + pct + '%</b>' +
-      '</div>';
-    }).join('');
-    return '<div class="dv-hrz"><div class="dv-hrz-rows">' + rows + '</div></div>';
-  }
-
-  function renderZonePies(){
-    var samples = liveState.samples, wo = liveState.workout;
-    if(!samples.length) return '';
-    var pSecs = POWER_PIE_ZONES.map(function(){ return 0; }), hSecs = HR_ZONES.map(function(){ return 0; });
-    var pTotal = 0, hTotal = 0;
-    samples.forEach(function(s){
-      var pi = powerZoneIndex(s.power); if(pi >= 0){ pSecs[pi]++; pTotal++; }
-      var hi = hrZoneIndex(s.hr);       if(hi >= 0){ hSecs[hi]++; hTotal++; }
-    });
-    var cards = '';
-    summaryPieSpecs = [];   // no canvases on-screen now (the export still uses drawPie3d)
-    if(pTotal >= 60){
-      var pSlices = POWER_PIE_ZONES.map(function(z, i){ return {z:z.z, label:z.label, sec:pSecs[i], color:z.color || ZONES[z.key].hex}; });
-      var pPop = focusZoneIndex(wo, pSecs);
-      if(pPop < 0 || !pSecs[pPop]) pPop = pSecs.indexOf(Math.max.apply(null, pSecs));
-      var pTitle = 'Power zones' + (pPop >= 0 && wo && !wo.test ? ' \u00b7 focus ' + POWER_PIE_ZONES[pPop].label : '');
-      cards += '<div class="pie-card"><h4>' + pTitle + '</h4>' + zoneBarsHtml(pSlices, pTotal, pPop) + '</div>';
-    }
-    if(hTotal >= 60 && rideMaxHr()){
-      var hSlices = HR_ZONES.map(function(z, i){ return {z:z.z, label:z.label, sec:hSecs[i], color:z.color}; });
-      var hPop = hSecs.indexOf(Math.max.apply(null, hSecs));
-      cards += '<div class="pie-card"><h4>Heart rate zones \u00b7 max ' + rideMaxHr() + '</h4>' + zoneBarsHtml(hSlices, hTotal, hPop) + '</div>';
-    }
-    return cards;
-  }
   function fmtRideDate(ms){
     var d = new Date(ms);
     var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     var h = d.getHours(), mm = d.getMinutes();
     return days[d.getDay()] + ' ' + d.getDate() + ' ' + mons[d.getMonth()] + ' ' + d.getFullYear() + ', ' +
       ((h % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + (h < 12 ? ' am' : ' pm');
-  }
-
-  // ---- end-of-workout screen (see mockups/typographic-summary-charts.html, option 8) ----
-  // TSS is the headline; duration, NP and average HR sit under it; the rest
-  // is a quiet label/value list.
-  function renderSummaryNumbers(st){
-    var dash = '–';
-    function v(x, u){ return x !== null && x !== undefined ? x + (u ? '<small>' + u + '</small>' : '') : dash; }
-    els.summaryTss.textContent = st.tss !== null ? st.tss : dash;
-    els.summaryTrio.innerHTML = [
-      [mmss(st.duration), 'Duration'], [v(st.np, 'W'), 'NP'], [v(st.avgHr, 'bpm'), 'Avg HR']
-    ].map(function(t){ return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('');
-    els.summaryGrid.innerHTML = [
-      ['Avg power', 'Avg power', v(st.avgPower, 'W')], ['Max power', 'Max power', v(st.maxPower, 'W')],
-      ['Avg heart rate', 'Avg HR', v(st.avgHr, 'bpm')], ['Max heart rate', 'Max HR', v(st.maxHr, 'bpm')],
-      ['Avg cadence', 'Cadence', v(st.avgCadence, 'rpm')], ['Work', 'Work', v(st.kj, 'kJ')]
-    ].map(function(r){ return '<div class="sm-row"><span><span class="l-long">' + r[0] + '</span><span class="l-short">' + r[1] + '</span></span><b>' + r[2] + '</b></div>'; }).join('');
-  }
-
-  // Theme-aware zone colours for the trace and rings (the pie table above
-  // carries fixed hex values for the exported image).
-  var SM_PZ_VAR = ['var(--c-recovery)','var(--c-endurance)','var(--c-tempo)','var(--c-threshold)','var(--c-vo2)','var(--c-anaerobic)','#7450E0'];
-  var SM_HZ_VAR = ['var(--c-endurance)','var(--c-tempo)','var(--c-sweetspot)','var(--c-threshold)','var(--c-anaerobic)'];
-  function smFocus(wo, secs){
-    var f = focusZoneIndex(wo, secs);
-    return (f >= 0 && secs[f]) ? f : secs.indexOf(Math.max.apply(null, secs));
-  }
-
-  // The ride over time: power in columns coloured by zone (the workout's own
-  // zone at full strength, the rest softer), heart rate as a line, FTP dashed.
-  function summaryTraceHtml(){
-    var s = liveState.samples, n = s.length, f = rideFtp();
-    var hasP = s.some(function(x){ return x.power !== null && x.power !== undefined; });
-    if(n < 60 || !hasP || !f) return '';
-    var B = Math.max(1, Math.ceil(n / 240)), cols = Math.ceil(n / B), W = 600, H = 130;
-    var pAvg = [], hAvg = [], pSecs = POWER_PIE_ZONES.map(function(){ return 0; }), c, j;
-    s.forEach(function(x){ var zi = powerZoneIndex(x.power); if(zi >= 0) pSecs[zi]++; });
-    var focus = smFocus(liveState.workout, pSecs);
-    for(c = 0; c < cols; c++){
-      var pt = 0, pn = 0, ht = 0, hn = 0;
-      for(j = c * B; j < Math.min(n, (c + 1) * B); j++){
-        pt += s[j].power || 0; pn++;
-        if(s[j].hr){ ht += s[j].hr; hn++; }
-      }
-      pAvg.push(pt / pn); hAvg.push(hn ? ht / hn : null);
-    }
-    var top = Math.max(Math.max.apply(null, pAvg), f * 1.25), bw = W / cols, bars = '';
-    pAvg.forEach(function(w, i){
-      if(w <= 0) return;
-      var zi = powerZoneIndex(w), h = w / top * H;
-      bars += '<rect x="' + (i * bw).toFixed(2) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw + 0.4).toFixed(2) + '" height="' + h.toFixed(1) +
-        '" fill="' + SM_PZ_VAR[zi] + '" opacity="' + (zi === focus ? 1 : 0.6) + '"/>';
-    });
-    var line = '', hrs = hAvg.filter(function(h){ return h !== null; });
-    if(hrs.length > 10){
-      var mhr = rideMaxHr(), lo = Math.min.apply(null, hrs), hi = Math.max.apply(null, hrs);
-      lo = mhr ? Math.min(mhr * 0.5, lo - 4) : lo - 10;
-      hi = mhr ? Math.max(mhr, hi) + 4 : hi + 6;
-      var pen = 'M';
-      hAvg.forEach(function(h, i){
-        if(h === null){ pen = 'M'; return; }
-        line += pen + (i * bw + bw / 2).toFixed(1) + ' ' + (H - (h - lo) / (hi - lo) * H).toFixed(1);
-        pen = 'L';
-      });
-    }
-    var fy = (H - f / top * H).toFixed(1);
-    var mins = n / 60, step = mins <= 40 ? 5 : mins <= 90 ? 15 : mins <= 180 ? 30 : 60, ticks = '';
-    for(var m = 0; m <= mins + 0.01; m += step) ticks += '<span' + (m / mins > 0.94 ? ' class="end"' : '') + ' style="left:' + (m / mins * 100).toFixed(2) + '%">' + m + '′</span>';
-    return '<div class="sm-hd"><span>The ride</span><span class="sm-lgd"><span><i class="p"></i>Power</span>' + (line ? '<span><i class="h"></i>Heart rate</span>' : '') + '</span></div>' +
-      '<svg class="sm-trace-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" shape-rendering="crispEdges" aria-label="Power and heart rate over the ride">' + bars +
-        '<line x1="0" x2="' + W + '" y1="' + fy + '" y2="' + fy + '" class="sm-ftp-line" vector-effect="non-scaling-stroke"/>' +
-        (line ? '<path d="' + line + '" class="sm-hr-line" vector-effect="non-scaling-stroke" shape-rendering="geometricPrecision"/>' : '') +
-      '</svg><div class="sm-ticks">' + ticks + '</div>';
-  }
-
-  // One ring per signal: segments by zone (focus zone thicker and solid),
-  // the focus zone's share in the middle, and a key of only the zones that
-  // took at least 1% of the ride.
-  function smRing(title, meta, names, colours, secs, focus){
-    var tot = secs.reduce(function(a, b){ return a + b; }, 0);
-    if(!tot) return '';
-    var R = 46, C = 2 * Math.PI * R, off = 0, arcs = '';
-    secs.forEach(function(sec, i){
-      if(!sec) return;
-      var len = sec / tot * C, gap = Math.min(2.5, len * 0.3);
-      arcs += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + colours[i] + '" stroke-width="' + (i === focus ? 14 : 10) +
-        '" stroke-dasharray="' + (len - gap).toFixed(2) + ' ' + (C - len + gap).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) +
-        '" opacity="' + (i === focus ? 1 : 0.55) + '" transform="rotate(-90 60 60)"/>';
-      off += len;
-    });
-    var key = secs.map(function(sec, i){
-      if(sec / tot < 0.01) return '';
-      return '<span class="' + (i === focus ? 'f' : '') + '"><span><i style="background:' + colours[i] + '"></i>' + names[i] + '</span><b>' + Math.round(sec / tot * 100) + '%</b></span>';
-    }).join('');
-    return '<div class="sm-ring"><div class="sm-hd"><span>' + title + '</span><span class="sm-meta2">' + meta + '</span></div>' +
-      '<div class="sm-ring-body"><svg viewBox="0 0 120 120" aria-hidden="true">' + arcs +
-        '<text x="60" y="58" text-anchor="middle" class="sm-ring-v">' + Math.round(secs[focus] / tot * 100) + '%</text>' +
-        '<text x="60" y="76" text-anchor="middle" class="sm-ring-l">' + names[focus].replace(/^Z\d /, '').toUpperCase() + '</text>' +
-      '</svg><div class="sm-key">' + key + '</div></div></div>';
-  }
-  function summaryRingsHtml(){
-    var s = liveState.samples, wo = liveState.workout;
-    if(!s.length) return '';
-    var p = POWER_PIE_ZONES.map(function(){ return 0; }), h = HR_ZONES.map(function(){ return 0; }), pn = 0, hn = 0;
-    s.forEach(function(x){
-      var pi = powerZoneIndex(x.power); if(pi >= 0){ p[pi]++; pn++; }
-      var hi = hrZoneIndex(x.hr); if(hi >= 0){ h[hi]++; hn++; }
-    });
-    var out = '';
-    if(pn >= 60){
-      var pf = smFocus(wo, p);
-      out += smRing('Power zones', wo && !wo.test ? 'focus ' + POWER_PIE_ZONES[pf].label : '',
-        POWER_PIE_ZONES.map(function(z){ return z.z + ' ' + z.label; }), SM_PZ_VAR, p, pf);
-    }
-    if(hn >= 60 && rideMaxHr()){
-      out += smRing('Heart rate zones', 'max ' + rideMaxHr(),
-        HR_ZONES.map(function(z){ return z.z + ' ' + z.label; }), SM_HZ_VAR, h, h.indexOf(Math.max.apply(null, h)));
-    }
-    return out;
-  }
-
-  // The same screen serves a ride that just finished and one reopened from
-  // the log; `opts.fromLog` only changes the framing and which buttons show.
-  function showSummary(opts){
-    opts = opts || {};
-    var stats = computeSummary(liveState.samples);
-    els.summaryTitle.textContent = opts.fromLog ? 'Saved ride' : 'Workout complete';
-    var wo = liveState.workout;
-    els.summaryWorkoutName.textContent = wo ? wo.name : 'Live ride';
-    var zoneDef = wo ? (ZONES[wo.zone] || null) : null;
-    els.summaryMeta.innerHTML = (zoneDef ? '<i class="sm-zc" style="background:' + zoneDef.color + '"></i>' + zoneDef.label + ' \u00b7 ' : 'Free ride \u00b7 ') +
-      (liveState.startDateMs ? fmtRideDate(liveState.startDateMs) : '') + (rideFtp() ? ' \u00b7 FTP ' + rideFtp() + ' W' : '');
-    renderSummaryNumbers(stats);
-    els.summaryTrace.innerHTML = summaryTraceHtml();
-    els.summaryPies.innerHTML = summaryRingsHtml();
-    renderFtpEstimate();
-    els.summaryModal.classList.toggle('is-test', !!(wo && wo.test));
-    paintRpe();
-    // Strava state for this ride: already synced (from the log, or earlier in
-    // this session) shows the link; otherwise offer the sync. Not connected
-    // yet? Connect and sync in one go — the ride is parked first, since the
-    // consent round-trip reloads the page.
-    var synced = !!liveState.stravaActivityId;
-    els.summaryStravaBtn.style.display = synced ? 'none' : '';
-    els.summaryStravaBtn.disabled = false;
-    els.summaryStravaBtn.classList.remove('busy');
-    els.summaryStravaText.textContent = stravaConnected() ? 'Sync to' : 'Connect & sync to';
-    els.summaryStravaLink.style.display = synced ? '' : 'none';
-    if(synced) els.summaryStravaLink.href = 'https://www.strava.com/activities/' + liveState.stravaActivityId;
-    els.summaryStravaStatus.style.display = 'none';
-    // Both cases can drop the ride: from the log it's a Delete, fresh off a ride
-    // it's a Discard (the ride auto-saves on this screen, so discard removes it).
-    els.summaryDeleteBtn.style.display = '';
-    els.summaryDeleteBtn.textContent = opts.fromLog ? 'Delete ride' : 'Discard ride';
-    els.summaryCloseBtn.textContent = opts.fromLog ? 'Close' : 'Save & close';
-    liveState.summaryFromLog = !!opts.fromLog;
-    els.summaryModal.style.display = 'flex';
-    if(!opts.fromLog){ playFinishChime(); saveCurrentRide(); }   // celebrate a fresh finish, not a reopened ride
   }
 
   // ---- parked ride: survives the Strava consent round-trip ----
@@ -1589,7 +1371,7 @@
     els.ftpEstimate.innerHTML =
       '<div class="ftp-est-title">Estimated FTP</div>' +
       '<div class="ftp-est-line"><div class="ftp-est-value">' + est.ftp + '<span>W</span></div>' +
-      '<button class="action-btn primary" id="applyFtpBtn">Set FTP to ' + est.ftp + ' W</button></div>' +
+      '<button class="lv-pill" id="applyFtpBtn">Set FTP to ' + est.ftp + ' W</button></div>' +
       '<p class="ftp-est-why">' + est.basis + ' · <b>' + deltaStr + '</b></p>';
     document.getElementById('applyFtpBtn').addEventListener('click', function(){
       ftp = est.ftp;
@@ -1656,6 +1438,7 @@
   // Closing a ride opened from the log goes back to the log.
   function closeSummary(){
     els.summaryModal.style.display = 'none';
+    exitFullscreen();
     clearStashedRide();   // the rider is done with it
     if(liveState.summaryFromLog){ liveState.summaryFromLog = false; reopenLog(); }
   }

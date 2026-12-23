@@ -2039,26 +2039,20 @@
   /* Stats and pies sit side by side, which roughly halves the height and uses
      the width the narrow card was leaving empty. Collapses back to one column
      when there isn't room for two. */
-  .summary-inner{max-width:940px;text-align:center;}
-  .summary-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;}
-  .summary-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:20px 0 16px;}
+
+
+
   /* No pies (a ride with no samples): don't leave half the row empty. */
-  .summary-cols:has(> .summary-pies:empty){grid-template-columns:minmax(0,560px);justify-content:center;}
+
   /* Held to a button-ish width and centred: stretched across the full 940px
      card the actions read as banners rather than buttons. */
-  .summary-inner .summary-actions{
-    flex:none;padding-top:12px;margin:4px auto 0;width:100%;max-width:520px;
-    border-top:1px solid var(--border-soft);
-  }
-  .summary-title{font-size:22px;font-weight:700;margin:0 0 4px;}
+
+
   /* The ride's numbers are the headline of this screen — big and bold. */
-  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;}
-  .summary-chip{
-    background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:14px;
-    padding:18px 12px;text-align:center;
-  }
-  .summary-chip span{display:block;font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
-  .summary-chip b{display:block;font-family:var(--mono);font-size:28px;font-weight:700;color:var(--text-strong);letter-spacing:-0.01em;line-height:1.05;}
+
+
+
+
   /* RPE 1-10. A row of small squares; the chosen one lights in the accent. */
   .rpe-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0 4px;}
   .rpe-label{font-size:13px;color:var(--text-dim);font-weight:600;}
@@ -2072,13 +2066,13 @@
   .rpe-btns button:hover{border-color:var(--accent);color:var(--text);}
   .rpe-btns button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 
-  .summary-actions{display:flex;flex-direction:column;gap:10px;}
-  .summary-row{display:flex;gap:8px;align-items:stretch;}
+
+
   /* margin:0 so the danger button's default top margin can't make it shorter
      than Save & close in the shared row (needs the extra class to beat the
      global .action-btn.danger{margin-top} rule later in the file). */
-  .summary-row .action-btn{flex:1 1 0;justify-content:center;margin:0;}
-  .summary-row .action-btn.danger{margin-top:0;}
+
+
   /* "Download share image": a quiet full-width button that exports the Bars PNG. */
   .open-share-btn{justify-content:flex-start;gap:9px;padding:12px 14px;}
   /* "Download .fit file": quiet secondary action under the share button. */
@@ -2544,9 +2538,9 @@
     background:#E02A4E;box-shadow:0 4px 12px -4px rgba(232,57,90,0.6);
   }
   /* time-in-zone pies */
-  .summary-pies{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;}
-  .summary-pies:empty{display:none;}
-  .summary-pies:has(> :only-child){grid-template-columns:minmax(0,320px);justify-content:center;}
+
+
+
   .pie-card{background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:12px;padding:12px 10px 10px;}
   .pie-card h4{margin:0 0 6px;font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;}
   /* Painted by drawPie3d � the same renderer as the exported image. */
@@ -2558,31 +2552,31 @@
 
   /* ---------- End-of-workout summary: typographic reskin (desktop) ---------- */
   @media(min-width:901px){
-    #summaryModal .summary-inner{font-family:var(--display);max-width:900px;text-align:left;}
-    #summaryModal .summary-title{font-family:var(--display);font-size:13px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .live-segment-index{font-family:var(--display);font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--text-strong);text-align:left;margin:5px 0 22px;}
+
+
+
     /* stats as a borderless ledger */
-    #summaryModal .summary-grid{grid-template-columns:1fr 1fr;gap:0 32px;}
-    #summaryModal .summary-chip{background:none;border:0;border-radius:0;padding:11px 0;border-bottom:1px solid var(--border-soft);display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-align:left;}
-    #summaryModal .summary-chip span{font-family:var(--display);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin:0;}
-    #summaryModal .summary-chip b{font-family:var(--display);font-size:18px;font-weight:500;color:var(--text-strong);}
+
+
+
+
     /* zone breakdowns: typographic bars (stacked), no card chrome */
-    #summaryModal .summary-pies{grid-template-columns:1fr;gap:20px;}
-    #summaryModal .pie-card{background:none;border:0;border-radius:0;padding:0;}
-    #summaryModal .pie-card h4{font-family:var(--display);font-size:11px;letter-spacing:.05em;color:var(--text-faint);margin:0 0 12px;}
-    #summaryModal .dv-hrz-rows{gap:8px;}
+
+
+
+
     /* RPE */
-    #summaryModal .rpe-label{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .rpe-label em{font-family:var(--display);}
-    #summaryModal .rpe-btns button{font-family:var(--display);border-radius:7px;font-weight:500;}
-    #summaryModal .rpe-btns button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+
+
+
+
     /* actions */
-    #summaryModal .action-btn{font-family:var(--display);border-radius:8px;font-weight:500;letter-spacing:.04em;}
-    #summaryModal .action-btn.primary{letter-spacing:.05em;text-transform:uppercase;font-size:13px;}
-    #summaryModal .action-btn.danger{background:none;border:1px solid var(--danger);color:var(--danger);}
-    #summaryModal .action-btn.danger:hover{background:var(--danger);color:#fff;}
-    #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{text-transform:none;letter-spacing:.02em;}
-    #summaryModal .open-share-btn{border-radius:8px;}
+
+
+
+
+
+
   }
 
   /* ---------- ACTIVITY DETAIL (read-only, in the side panel) ---------- */
@@ -2660,12 +2654,12 @@
   .ftp-estimate .action-btn[disabled]{opacity:0.6;cursor:default;}
 
   @media(max-width:480px){
-    .summary-grid{grid-template-columns:1fr 1fr;}
+
   }
 
   /* Not enough width for stats beside pies: stack them again. */
   @media (max-width:900px){
-    .summary-cols{grid-template-columns:1fr;gap:16px;}
+
   }
 
   @media (max-width:680px){
@@ -3139,21 +3133,21 @@
     #trendsModal .tr-subtitle,#trendsModal .tr-fs-head span{font-family:var(--display);}
 
     /* ---------- End-of-workout summary ---------- */
-    #summaryModal .summary-inner{font-family:var(--display);}
-    #summaryModal .summary-title{font-family:var(--display);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .live-segment-index{font-family:var(--display);font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--text-strong);}
-    #summaryModal .summary-chip{background:none;border:0;border-radius:0;padding:11px 0;border-bottom:1px solid var(--border-soft);display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-align:left;}
-    #summaryModal .summary-chip span{font-family:var(--display);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin:0;}
-    #summaryModal .summary-chip b{font-family:var(--display);font-size:18px;font-weight:500;color:var(--text-strong);}
-    #summaryModal .pie-card{background:none;border:0;border-radius:0;padding:0;}
-    #summaryModal .pie-card h4{font-family:var(--display);font-size:11px;letter-spacing:.05em;color:var(--text-faint);margin:0 0 12px;}
-    #summaryModal .rpe-label{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-    #summaryModal .rpe-label em{font-family:var(--display);}
-    #summaryModal .rpe-btns button{font-family:var(--display);border-radius:7px;font-weight:500;}
-    #summaryModal .action-btn{font-family:var(--display);border-radius:8px;font-weight:500;letter-spacing:.04em;}
-    #summaryModal .action-btn.primary,#summaryModal .open-share-btn .open-share-label{letter-spacing:.05em;text-transform:uppercase;font-size:13px;}
-    #summaryModal .action-btn.danger{background:none;border:1px solid var(--danger);color:var(--danger);}
-    #summaryModal .fit-link{font-family:var(--display);}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /* ---------- Bottom sheets (Filters / Menu / Training) ---------- */
     .sheet-panel{font-family:var(--display);}
@@ -3422,140 +3416,137 @@
      + RPE right, actions in one row. Phone stacks the same pieces in
      reading order. These rules come last so they win over the older
      summary styles above. */
-  #summaryModal .summary-inner{max-width:1040px;font-family:var(--display);text-align:left;}
-  #summaryModal .sm-head{text-align:center;}
-  #summaryModal .summary-title{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:var(--display);font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-  #summaryModal .summary-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent);}
-  #summaryModal .sm-name{margin:8px 0 4px;font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--text-strong);line-height:1.2;}
-  #summaryModal .sm-meta{margin:0;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);line-height:1.6;}
-  #summaryModal .sm-zc{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;}
-  #summaryModal small{font-size:.62em;color:var(--text-dim);margin-left:3px;letter-spacing:0;font-weight:400;}
+
+
+
+
+
+
+
+
 
   /* numbers */
-  #summaryModal .sm-tss b{display:block;font-size:56px;font-weight:400;color:var(--text-strong);line-height:.95;letter-spacing:-.03em;}
-  #summaryModal .sm-tss span,#summaryModal .sm-trio span,#summaryModal .sm-row > span,#summaryModal .sm-hd > span:first-child,#summaryModal .ftp-est-title{
-    display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:400;}
-  #summaryModal .sm-tss span{margin-top:8px;}
-  #summaryModal .sm-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);}
-  #summaryModal .sm-trio > div{padding:10px 0;}
-  #summaryModal .sm-trio > div + div{padding-left:12px;border-left:1px solid var(--border-soft);}
-  #summaryModal .sm-trio b{display:block;font-size:17px;font-weight:400;color:var(--text-strong);white-space:nowrap;}
-  #summaryModal .sm-trio span{margin-top:5px;font-size:9.5px;}
-  #summaryModal .sm-rows{display:grid;grid-template-columns:1fr;column-gap:22px;margin-top:4px;}
-  #summaryModal .sm-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-soft);}
-  #summaryModal .sm-row b{font-size:14px;font-weight:400;color:var(--text-strong);white-space:nowrap;}
-  #summaryModal .l-short{display:none;}
+
+
+
+
+
+
+
+
+
+
+
+
   /* A fitness test adds the FTP estimate, so its list packs into two columns. */
-  #summaryModal.is-test .sm-rows{grid-template-columns:1fr 1fr;margin-top:10px;}
-  #summaryModal.is-test .l-long{display:none;}
-  #summaryModal.is-test .l-short{display:inline;}
+
+
+
 
   /* FTP estimate: an inline block, value and button on one line */
-  #summaryModal .ftp-estimate{background:none;border:0;border-top:1px solid var(--border-soft);border-radius:0;margin:12px 0 0;padding:10px 0 0;text-align:left;}
-  #summaryModal .ftp-est-title{margin:0;font-weight:400;}
-  #summaryModal .ftp-est-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;}
-  #summaryModal .ftp-est-value{font-family:var(--display);font-size:30px;font-weight:400;line-height:1;margin:0;color:var(--text-strong);}
-  #summaryModal .ftp-est-value span{font-size:.5em;color:var(--text-dim);margin-left:3px;}
-  #summaryModal .ftp-est-why{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--text-dim);}
-  #summaryModal .ftp-est-why b{color:var(--ok);font-weight:500;}
-  #summaryModal .ftp-estimate .action-btn{height:36px;padding:0 14px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;margin:0;}
+
+
+
+
+
+
+
+
 
   /* section heads on the right */
-  #summaryModal .sm-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;}
-  #summaryModal .sm-meta2,#summaryModal .sm-lgd{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
-  #summaryModal .sm-lgd{display:flex;gap:16px;}
-  #summaryModal .sm-lgd i{display:inline-block;width:14px;height:2px;vertical-align:3px;margin-right:6px;}
-  #summaryModal .sm-lgd i.p{background:var(--c-threshold);}
-  #summaryModal .sm-lgd i.h{background:var(--text-strong);}
+
+
+
+
+
+
 
   /* the ride trace */
-  #summaryModal .sm-trace:empty{display:none;}
-  #summaryModal .sm-trace-svg{display:block;width:100%;height:112px;}
-  #summaryModal .sm-ftp-line{stroke:var(--text-faint);stroke-width:1;stroke-dasharray:3 4;}
-  #summaryModal .sm-hr-line{fill:none;stroke:var(--text-strong);stroke-width:1.6;stroke-linejoin:round;}
-  #summaryModal .sm-ticks{position:relative;height:14px;margin-top:6px;}
-  #summaryModal .sm-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;letter-spacing:.06em;color:var(--text-faint);}
-  #summaryModal .sm-ticks span:first-child{transform:none;}
-  #summaryModal .sm-ticks span.end{transform:translateX(-100%);}
+
+
+
+
+
+
+
+
 
   /* zone rings */
-  #summaryModal .sm-rings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;}
-  #summaryModal .sm-rings:empty{display:none;}
-  #summaryModal .sm-trace + .sm-rings,#summaryModal .sm-rings + .sm-rpe,#summaryModal .sm-trace + .sm-rpe{margin-top:18px;}
-  #summaryModal .sm-ring-body{display:flex;align-items:center;gap:16px;}
-  #summaryModal .sm-ring-body svg{flex:none;width:92px;height:92px;}
-  #summaryModal .sm-ring-v{font-family:var(--display);font-size:20px;fill:var(--text-strong);}
-  #summaryModal .sm-ring-l{font-family:var(--display);font-size:8px;letter-spacing:.8px;fill:var(--text-faint);}
-  #summaryModal .sm-key{flex:1;min-width:0;display:grid;gap:2px;font-size:10.5px;line-height:1.35;color:var(--text-dim);}
-  #summaryModal .sm-key > span{display:flex;justify-content:space-between;gap:10px;white-space:nowrap;}
-  #summaryModal .sm-key > span > span{overflow:hidden;text-overflow:ellipsis;}
-  #summaryModal .sm-key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;}
-  #summaryModal .sm-key b{font-weight:400;color:var(--text-strong);}
-  #summaryModal .sm-key .f{color:var(--text-strong);}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   /* RPE ladder */
-  #summaryModal .sm-ladder{display:flex;gap:4px;}
-  #summaryModal .sm-ladder button{flex:1;min-width:0;display:grid;grid-template-rows:30px auto;gap:6px;background:none;border:0;padding:0;cursor:pointer;font:inherit;}
-  #summaryModal .sm-ladder i{align-self:end;display:block;border-radius:3px 3px 0 0;background:var(--border);transition:background .12s;}
-  #summaryModal .sm-ladder span{font-size:10px;color:var(--text-faint);text-align:center;}
-  #summaryModal .sm-ladder button:hover i{background:var(--text-faint);}
-  #summaryModal .sm-ladder button.lit i{background:var(--text-faint);}
-  #summaryModal .sm-ladder button.on i{background:var(--text-strong);}
-  #summaryModal .sm-ladder button.on span{color:var(--text-strong);font-weight:500;}
+
+
+
+
+
+
+
+
 
   /* actions */
-  #summaryModal .summary-actions{max-width:none;width:auto;border-top:1px solid var(--border);}
-  #summaryModal .summary-actions .action-btn{font-family:var(--display);margin:0;}
-  #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{height:40px;padding:0 18px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;}
-  #summaryModal .strava-status{margin:0;text-align:left;font-size:11.5px;}
-  #summaryModal .sm-links{display:flex;gap:22px;justify-content:center;}
-  #summaryModal .sm-link{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:6px 0;cursor:pointer;font-family:var(--display);font-size:11.5px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--text-dim);margin:0;min-height:0;}
-  #summaryModal .sm-link:hover{color:var(--text-strong);}
-  #summaryModal .sm-drop{color:var(--danger);}
-  #summaryModal .sm-drop:hover{color:var(--danger);text-decoration:underline;}
-  #summaryModal .summary-row{display:flex;align-items:center;gap:18px;}
-  #summaryModal #summaryCloseBtn{height:40px;padding:0 22px;justify-content:center;font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;}
+
+
+
+
+
+
+
+
+
+
+
 
   @media(min-width:901px){
-    #summaryModal .summary-inner{padding:18px 36px 0;}
-    #summaryModal .sm-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 44px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
-    #summaryModal .sm-left{padding-right:36px;border-right:1px solid var(--border-soft);}
-    #summaryModal .summary-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:16px -36px 0;padding:12px 36px 14px;}
-    #summaryModal .strava-status{flex:1 1 160px;min-width:0;}
-    #summaryModal .summary-row{margin-left:auto;}
+
+
+
+
+
+
   }
   @media(max-width:900px){
-    #summaryModal .summary-inner{padding:18px 18px 14px;}
-    #summaryModal .sm-grid{display:flex;flex-direction:column;}
-    #summaryModal .sm-left,#summaryModal .sm-right{display:contents;}
-    #summaryModal .sm-tss{order:1;text-align:center;margin-top:20px;}
-    #summaryModal .sm-tss b{font-size:56px;}
-    #summaryModal .sm-trio{order:2;text-align:center;margin-top:20px;}
-    #summaryModal .sm-trio > div + div{padding-left:0;}
-    #summaryModal .sm-trio b{font-size:16px;}
-    #summaryModal .ftp-estimate{order:3;margin-top:22px;}
-    #summaryModal .sm-trace{order:4;margin-top:26px;}
-    #summaryModal .sm-trace-svg{height:120px;}
-    #summaryModal .sm-rings{order:5;grid-template-columns:1fr;gap:22px;margin-top:26px;}
-    #summaryModal .sm-ring-body svg{width:110px;height:110px;}
-    #summaryModal .sm-key{font-size:11px;gap:5px;}
-    #summaryModal .sm-rows{order:6;margin-top:22px;}
-    #summaryModal .sm-rpe{order:7;margin-top:26px;}
-    #summaryModal .sm-ladder button{grid-template-rows:40px auto;}
-    #summaryModal .summary-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px -18px 0;padding:12px 18px 0;}
-    #summaryModal .action-btn.strava-sync,#summaryModal .action-btn.strava-link{height:44px;}
-    #summaryModal .strava-status{text-align:center;}
-    #summaryModal .summary-row{justify-content:space-between;}
-    #summaryModal #summaryCloseBtn{flex:1;height:44px;max-width:240px;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   }
 
   @media(max-width:640px){ .timeline{gap:2px;} .tl-seg{border-radius:min(5px,40%) / 5px;} .tl-lab{font-size:19px;bottom:9px;} }
 
   /* ---------- HEADLINE FACE ----------
      Names and the numbers you look for first. Everything else stays Inter. */
-  .wk-name,.wc-name,.detail-title h1,#liveWaiting .waiting-wk,#liveWaiting .waiting-countdown,#liveWaiting .waiting-chip .wc-val,
-  .fly-num,.kp-value b,.co-verdict,.co-ftp-big .to,.bt-big .v,.rc-tile .v,#logModal .log-month,#logModal .dv-name,
-  .wk-exp .plan-stats .v,.detail-body .plan-stats .v,#summaryModal .sm-name,#summaryModal .sm-tss b,#summaryModal .ftp-est-value,.trends-title{
+  .wk-name,.wc-name,.detail-title h1,#liveWaiting .waiting-wk,#liveWaiting .waiting-countdown,#liveWaiting .waiting-chip .wc-val,.fly-num,.kp-value b,.co-verdict,.co-ftp-big .to,.bt-big .v,.rc-tile .v,#logModal .log-month,#logModal .dv-name,.wk-exp .plan-stats .v,.detail-body .plan-stats .v,.trends-title{
     font-family:var(--head)!important;font-weight:400!important;letter-spacing:0!important;
   }
   .wk-exp .plan-stats .v i,.detail-body .plan-stats .v i,.co-ftp-big .to small,.kp-value i{font-family:var(--sans);font-weight:500;}
@@ -4065,3 +4056,117 @@
   #trendsModal :is(.co-lbl,.tr-card-head h3){font:400 24px/1.1 var(--head);letter-spacing:0;text-transform:none;color:var(--text-strong);}
   #trendsModal :is(.co-basis,.rc-ends,.co-nums span,.co-wk-t span,.co-go,.co-ev .w,.co-work summary,.co-work-h,.co-work-tbl th,.bt-tbl th,.tr-subtitle,.tr-legend .k,.tr-wk-stat .l,.trs-lbl){font-family:var(--sans);font-size:13px;letter-spacing:0;text-transform:none;}
   #trendsModal .co-btn{height:44px;padding:0 20px;border-radius:22px;border-width:1.5px;font:600 14px var(--sans);letter-spacing:0;text-transform:none;}
+
+  /* ---------- DONE: the finish moment ---------- */
+  .lv-done{--sky:calc(122px + env(safe-area-inset-bottom));position:fixed;inset:0;z-index:101;background:var(--z);color:var(--zi);overflow:hidden;
+    padding:calc(26px + env(safe-area-inset-top)) calc(40px + env(safe-area-inset-right)) calc(var(--sky) + 20px) calc(40px + env(safe-area-inset-left));display:flex;flex-direction:column;}
+  .lv-done[hidden]{display:none;}
+  .lv-done h2{margin:0;font:400 44px/1.02 var(--head);}
+  .lv-done p{margin:6px 0 0;font-size:16px;}
+  .dn-big{margin:auto 0;padding:10px 0;font:400 min(calc((100vw - 80px)/1.95),50vh)/.86 var(--head);letter-spacing:0;}
+  .dn-go{display:flex;align-items:center;gap:16px;font-size:16px;}
+  .dn-go .lv-pill{height:60px;padding:0 32px;border-radius:30px;font-size:18px;background:var(--zi);border-color:var(--zi);color:var(--z);}
+  .dn-sky{position:absolute;left:0;right:0;bottom:0;height:var(--sky);}
+  .dn-sky svg{display:block;width:100%;height:100%;}
+
+  /* ---------- SUMMARY ----------
+     A full page in the app's own paper or black. Colour only means something:
+     the ride in its zones, your rating, and the button to press. */
+  #summaryModal{padding:0;background:var(--bg);backdrop-filter:none;align-items:flex-start;justify-content:stretch;overflow-y:auto;overflow-x:hidden;color:var(--text-strong);}
+  .sum{--pl:calc(40px + env(safe-area-inset-left));--pr:calc(40px + env(safe-area-inset-right));flex:1;min-width:0;min-height:100vh;min-height:100dvh;display:grid;
+    grid-template-columns:minmax(0,38fr) minmax(0,62fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head acts" "hero main" "ride ride";column-gap:48px;}
+  .sum-head{grid-area:head;padding:calc(26px + env(safe-area-inset-top)) 0 0 var(--pl);min-width:0;}
+  .sum-head h2{margin:0;font:400 44px/1.02 var(--head);}
+  .sum-head p{margin:6px 0 0;font-size:16px;text-wrap:balance;}
+  .sum-acts{grid-area:acts;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:flex-end;gap:8px 10px;padding:calc(26px + env(safe-area-inset-top)) var(--pr) 0 0;}
+  .sum-links{display:flex;gap:4px;margin-right:4px;}
+  .sum-link{height:44px;padding:0 10px;border:0;background:none;color:inherit;font:500 15px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap;}
+  .sum-link:hover{text-decoration-thickness:2px;}
+  .sum-acts .lv-pill{height:48px;padding:0 22px;border-radius:24px;font-size:15px;gap:7px;text-decoration:none;}
+  .sum-acts .lv-pill:hover{background:color-mix(in srgb,var(--text-strong) 8%,transparent);}
+  .sum-acts .lv-pill[disabled]{opacity:.6;cursor:progress;}
+  .sum-acts .strava-wordmark{height:12px;width:auto;color:#FC4C02;}
+  .sum-acts .sum-save,.sum-acts .sum-save:hover{background:var(--z);border-color:var(--z);color:var(--zi);min-width:104px;}
+  .sum-acts .strava-status{flex:1 0 100%;margin:0;text-align:right;font-size:14px;color:var(--text-dim);}
+  .sum-acts .strava-status.err{color:var(--danger);}
+  .sum-hero{grid-area:hero;position:relative;margin:26px 0 20px;padding-left:var(--pl);min-height:240px;}
+  .sum-hero>span,.sum-l{font-size:15px;font-weight:500;}
+  .sum-hero>span{position:absolute;top:0;}
+  .sum-hero b{position:absolute;top:28px;margin-left:-.025em;font:400 300px/.86 var(--head);white-space:nowrap;}
+  .sum-main{grid-area:main;padding:26px var(--pr) 26px 0;display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-width:0;}
+  .sum-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;}
+  .sum-nums b{font-size:clamp(52px,5vw,84px);}
+  .sum-nums .lv-num small{display:inline;margin-left:5px;font:500 15px var(--sans);opacity:1;}
+  .lv-num span span,.sum-nums .lv-num b span{display:inline;font:inherit;}
+  .l-short{display:none!important;}
+  .sum-l{margin:0 0 8px;display:flex;justify-content:space-between;gap:12px;}
+  .sum-zones:empty{display:none;}
+  .tz-bar{display:flex;gap:3px;height:22px;}
+  .tz-bar i{border-radius:5px;min-width:5px;}
+  .tz-key{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:9px;font-size:14px;}
+  .tz-key i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;}
+  .tz-key b{font-weight:600;}
+  .sm-ladder{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;}
+  .sm-ladder button{height:54px;display:flex;align-items:flex-end;padding:0;border:0;background:none;cursor:pointer;}
+  .sm-ladder i{width:100%;border-radius:5px;background:currentColor;opacity:.18;transition:opacity .15s;}
+  .sm-ladder button:hover i{opacity:.4;}
+  .sm-ladder :is(.on,.lit) i,.sm-ladder :is(.on,.lit):hover i{background:var(--z);opacity:1;}
+  .sum-ride{grid-area:ride;height:calc(clamp(130px,25.5vh,240px) + env(safe-area-inset-bottom));overflow:hidden;}
+  .sum-ride svg{display:block;width:100%;height:100%;}
+  .sum-ride text{font-family:var(--head);}
+  /* a fitness test: the result takes the place of time in zone */
+  #summaryModal .ftp-estimate{margin:0;padding:0;border:0;background:none;text-align:left;}
+  .sum-main .ftp-est-title{margin:0;font:500 15px var(--sans);letter-spacing:0;text-transform:none;color:inherit;}
+  .ftp-est-line{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .sum-main .ftp-est-value{margin:0;font:400 72px/1 var(--head);color:inherit;}
+  .sum-main .ftp-est-value span{margin-left:5px;font:500 15px var(--sans);}
+  .ftp-est-line .lv-pill{background:var(--z);border-color:var(--z);color:var(--zi);}
+  .sum-main .ftp-est-why{margin:4px 0 0;font-size:14px;color:var(--text-dim);}
+
+  @media(max-width:1180px){
+    .sum{--pl:24px;--pr:24px;column-gap:32px;}
+    .sum-links{gap:0;margin:0;}
+    .sum-link{padding:0 7px;}
+    .sum-acts .lv-pill{padding:0 15px;}
+    .sum-acts .sum-save{min-width:88px;}
+  }
+  @media(max-height:720px) and (min-aspect-ratio:1/1){
+    .sum-main{padding-top:18px;padding-bottom:12px;gap:12px;}
+    .sum-nums{row-gap:10px;}
+    .sum-hero{margin:18px 0 10px;min-height:200px;}
+    .sm-ladder button{height:44px;}
+    .sum-ride{height:calc(max(110px,21vh) + env(safe-area-inset-bottom));}
+  }
+  @media(max-width:760px),(max-aspect-ratio:1/1){
+    .lv-done{--sky:calc(84px + env(safe-area-inset-bottom));padding:calc(18px + env(safe-area-inset-top)) 20px calc(var(--sky) + 40px);}
+    .lv-done h2,.sum-head h2{font-size:34px;}
+    .lv-done p,.sum-head p{font-size:15px;}
+    .dn-big{font-size:min(calc((100vw - 40px)/1.95),40vh);}
+    .dn-go{flex-direction:column;align-items:stretch;gap:12px;text-align:center;}
+    .sum{--pl:20px;--pr:20px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto auto auto;grid-template-areas:"head" "hero" "main" "acts" "ride";}
+    .sum-head{padding:calc(18px + env(safe-area-inset-top)) var(--pr) 0 var(--pl);}
+    .sum-hero{margin:14px 0 10px;padding-right:var(--pr);min-height:150px;}
+    .sum-hero>span{font-size:13px;}.sum-hero b{top:22px;}
+    .sum-main{padding:0 var(--pr) 0 var(--pl);gap:14px;}
+    .sum-nums{gap:9px 10px;}
+    .sum-nums b{font-size:46px;}
+    .sum-nums .lv-num small{font-size:12px;margin-left:3px;}
+    .l-long{display:none!important;}.l-short{display:inline!important;}
+    .tz-bar{height:18px;}
+    .tz-key{font-size:12.5px;gap:2px 12px;margin-top:6px;}
+    .tz-key .easy{display:none;}
+    .sum-l{margin-bottom:6px;}
+    .sm-ladder button{height:44px;}
+    .sum-acts{padding:12px var(--pr) 10px var(--pl);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 10px;}
+    .sum-acts .lv-pill{height:50px;padding:0 10px;font-size:14px;border-radius:25px;min-width:0;}
+    .sum-links{grid-column:1/3;order:5;margin:0;}
+    .sum-link{flex:1;height:40px;font-size:14px;}
+    .sum-acts .strava-status{grid-column:1/3;order:4;text-align:center;}
+    .sum-ride{height:calc(clamp(84px,13vh,150px) + env(safe-area-inset-bottom));}
+  }
+  /* a phone on its side */
+  @media(max-height:520px) and (min-aspect-ratio:1/1){
+    .lv-done{--sky:calc(54px + env(safe-area-inset-bottom));padding-top:12px;padding-bottom:calc(var(--sky) + 12px);}
+    .lv-done h2,.sum-head h2{font-size:28px;}.dn-big{font-size:46vh;}.dn-go .lv-pill{height:48px;}
+    .sum-nums b{font-size:40px;}.sum-main{padding-top:14px;gap:14px;}.sum-hero{margin-top:14px;}
+  }
