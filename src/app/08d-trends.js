@@ -149,7 +149,7 @@
     var padL = 38, padR = 14, padT = 12, padB = 24;
     var accent = cssVar('--accent') || '#6E8BFF';
     var faint = cssVar('--text-faint') || '#7E869E', grid = gridColor();
-    var freshFill = tint('--ok', 0.34), fatigFill = tint('--c-anaerobic', 0.30);
+    var freshFill = tint('--ok', 0.34), fatigFill = tint('--danger', 0.30);
     if(fitAnim){ cancelAnimationFrame(fitAnim); fitAnim = null; }
     if(series.length < 2){ ctx.clearRect(0, 0, W, H); ctx.fillStyle = faint; ctx.font = '13px ' + IMG_SANS; ctx.textAlign = 'center'; ctx.fillText('Not enough history yet', W/2, H/2); return; }
     var view = rangeView(series, rangeDays);

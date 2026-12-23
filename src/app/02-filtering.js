@@ -409,7 +409,7 @@
     // active chip clears it. The unit lives in the section header now.
     els.findDur.innerHTML = filterOpts.durations.map(function(d){ return findOptHtml(d, String(d)); }).join('');
     els.findZone.innerHTML = filterOpts.zones.filter(function(z){ return z !== 'test'; }).map(function(z){
-      return findOptHtml(z, ZONES[z].label, ZONES[z].hex);
+      return findOptHtml(z, ZONES[z].label, ZONES[z].color);
     }).join('');
     els.findSpice.innerHTML = SPICE_ORDER.map(function(g){
       return '<button type="button" class="find-opt find-spice" data-val="' + g + '">' +
@@ -625,56 +625,54 @@
     return watts(iv.pct);
   }
 
-  // Power-graph scale: maps % FTP onto a bar-height range, Strava-style.
-  var SCALE_MIN_PCT = 45;
-  var SCALE_MAX_PCT = 122;
-  var BAR_MIN_PX = 10;
-  var BAR_MAX_PX = 78;
-
-  // maxPx lets the same profile render small in a card and large in the
-  // detail pane without duplicating the drawing logic.
-  function barHeightPx(pct, maxPx, maxPct){
-    var top = maxPx || BAR_MAX_PX;
-    var ceil = maxPct || SCALE_MAX_PCT;
-    var min = Math.max(4, Math.round(top * (BAR_MIN_PX / BAR_MAX_PX)));
-    if(pct === null) return top;
-    var frac = (pct - SCALE_MIN_PCT) / (ceil - SCALE_MIN_PCT);
-    frac = Math.max(0, Math.min(1, frac));
-    return Math.round(min + frac * (top - min));
+  // ---- blocks: one look for the list, the workout page and the ride ----
+  // Colour is the zone, height is the effort on one fixed scale, so blocks can
+  // be compared between workouts. Anything past the top just fills the frame.
+  var BLOCK_LO = 45, BLOCK_HI = 125, BLOCK_FLOOR = 0.17;
+  function blockFrac(pct){
+    if(pct === null || pct === undefined) return 1;   // all-out
+    return BLOCK_FLOOR + Math.max(0, Math.min(1, (pct - BLOCK_LO) / (BLOCK_HI - BLOCK_LO))) * (1 - BLOCK_FLOOR);
+  }
+  // segs: [{len, a, b, zone, text}]. The rounded corners are a same-colour
+  // stroke with round joins, which also rounds the sloped ones.
+  function blockSvg(segs, W, H, gap, radius, textPx){
+    var total = segs.reduce(function(t, s){ return t + s.len; }, 0), at = 0, out = '', labels = '';
+    if(!total) return '';
+    segs.forEach(function(s){
+      var x0 = at / total * W + gap / 2; at += s.len;
+      var x1 = at / total * W - gap / 2;
+      if(x1 < x0 + 0.8){ var m = (x0 + x1) / 2; x0 = m - 0.4; x1 = m + 0.4; }
+      var q = Math.min(radius, (x1 - x0) / 2), yA = H - blockFrac(s.a) * H, yB = H - blockFrac(s.b) * H;
+      function f(v){ return +v.toFixed(2); }
+      var col = 'var(--c-' + s.zone + ')';
+      out += '<path d="M' + f(x0 + q) + ' ' + f(H - q) + 'L' + f(x0 + q) + ' ' + f(yA + q) + 'L' + f(x1 - q) + ' ' + f(yB + q) + 'L' + f(x1 - q) + ' ' + f(H - q) + 'Z"' +
+        ' style="fill:' + col + ';stroke:' + col + '" stroke-width="' + f(q * 2) + '" stroke-linejoin="round"/>';
+      if(s.text && x1 - x0 > s.text.length * textPx * 0.44 + 8){
+        labels += '<text x="' + f((x0 + x1) / 2) + '" y="' + f(H - Math.max(6, textPx * 0.55)) + '" text-anchor="middle" font-size="' + textPx + '" style="fill:var(--on-' + s.zone + ')"' +
+          (s.i !== undefined ? ' data-i="' + s.i + '"' : '') + '>' + s.text + '</text>';
+      }
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + labels + '</svg>';
   }
 
   function renderTimeline(wo, heightPx){
     var flat = expandBlocks(wo.blocks);
     var total = totalMinutes(wo);
-    var box = heightPx ? Math.round(heightPx * 0.85) : BAR_MAX_PX;
-    // Same rule as the live chart: this workout's hardest block sets the
-    // ceiling, so a sweet-spot session fills the frame as well as a VO2 one.
-    var peak = 0;
-    flat.forEach(function(iv){
-      if(iv.pct !== null) peak = Math.max(peak, iv.pct, iv.pctEnd || 0);
-    });
-    var ceil = Math.max(105, Math.ceil((peak + 8) / 5) * 5);
+    var box = heightPx ? Math.round((heightPx - 18) * 0.88) : 72;
     var bars = flat.map(function(iv){
       var w = segWatts(iv);
-      var tip, style = '';
-      if(isRamp(iv)){
-        var hA = barHeightPx(iv.pct, box, ceil), hB = barHeightPx(iv.pctEnd, box, ceil);
-        // Not `box`: a var of that name here would hoist over the outer one
-        // for the whole callback, and every bar would fall back to card size.
-        var tall = Math.max(hA, hB);
-        // Clip the taller box down to a trapezoid: the top edge slopes from
-        // the start power to the end power.
-        var topL = Math.round((1 - hA / tall) * 100);
-        var topR = Math.round((1 - hB / tall) * 100);
-        style = 'height:' + tall + 'px;-webkit-clip-path:polygon(0 ' + topL + '%,100% ' + topR + '%,100% 100%,0 100%);' +
-                'clip-path:polygon(0 ' + topL + '%,100% ' + topR + '%,100% 100%,0 100%);';
-        tip = iv.label + ' \u2014 ' + fmtMin(iv.min) + ' @ ' + iv.pct + '\u2192' + iv.pctEnd + '% (' +
-              watts(iv.pct) + '\u2192' + watts(iv.pctEnd) + ' W)';
+      var hA = Math.round(blockFrac(iv.pct) * box), style, inner = '';
+      var ramp = isRamp(iv);
+      if(ramp){
+        var hB = Math.round(blockFrac(iv.pctEnd) * box), tall = Math.max(hA, hB), ih = Math.max(1, tall - 12);
+        style = 'height:' + tall + 'px;';
+        inner = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L0 ' + ((tall - hA) / ih * 100).toFixed(1) +
+          'L100 ' + ((tall - hB) / ih * 100).toFixed(1) + 'L100 100Z" fill="var(--seg)" stroke="var(--seg)" stroke-width="12" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
       } else {
-        style = 'height:' + barHeightPx(iv.pct, box, ceil) + 'px;';
-        tip = iv.label + ' \u2014 ' + fmtMin(iv.min) + (w !== null ? ' @ ' + iv.pct + '% (' + w + ' W)' : ' @ max sustainable effort');
+        style = 'height:' + hA + 'px;';
+        if(iv.work || iv.type === wo.zone) inner = iv.prep ? '' : '<span class="tl-lab">' + fmtMin(iv.min) + '</span>';
       }
-      var barClass = 'tl-seg' + (iv.type === 'test' ? ' zone-test' : '');
+      var barClass = 'tl-seg' + (ramp ? ' ramp' : '') + (iv.type === 'test' ? ' zone-test' : '');
       // No `title`: the native tooltip takes about a second to appear and is
       // the reason hovering felt slow. The readout above the chart uses these
       // data attributes instead and updates on the same frame as the hover.
@@ -686,10 +684,9 @@
                         : isRamp(iv) ? watts(iv.pct) + '→' + watts(iv.pctEnd) + ' W'
                         : (w === null ? 'max effort' : w + ' W')) + '"' +
         (iv.reps ? ' data-rep="' + iv.rep + ' of ' + iv.reps + '"' : '') +
-        ' style="flex-grow:' + iv.min + ';' + style + '--seg:' + ZONES[iv.type].color + ';"></div>';
+        ' style="flex:' + iv.min + ' 1 0;' + style + '--seg:' + ZONES[iv.type].color + ';--ink:var(--on-' + iv.type + ');">' + inner + '</div>';
     }).join('');
     var html = '<div class="timeline-graph"' + (heightPx ? ' style="height:' + heightPx + 'px"' : '') + '>';
-    html += '<div class="timeline-grid"><span style="top:25%"></span><span style="top:50%"></span><span style="top:75%"></span></div>';
     html += '<div class="timeline" data-total="' + total + '">' + bars + '</div>';
     html += '<div class="tl-scrub"><span class="tl-scrub-t"></span></div>';
     html += '<div class="timeline-axis"><span>0 min</span><span>' + total + ' min</span></div>';
@@ -771,49 +768,13 @@
     return '<div class="cell"><span class="k">' + label + '</span><span class="v">' + value + (unit ? '<i>' + unit + '</i>' : '') + '</span></div>';
   }
 
-  // Card thumbnail: the workout's power profile as a filled silhouette,
-  // coloured by its focus zone. Computed from the blocks rather than stored,
-  // because it's two SVG elements per card and the maths is trivial — no
-  // reason to inflate the library with precomputed points.
-  var THUMB_W = 74, THUMB_H = 38;
-  function thumbSvg(wo){
-    var flat = expandBlocks(wo.blocks);
-    var total = flat.reduce(function(s, x){ return s + x.min; }, 0);
-    if(!total) return '';
-    var z = ZONES[wo.zone] || ZONES.endurance;
-
-    // Share the ceiling with the big graph, but lift it if this workout goes
-    // above it, so an anaerobic session isn't clipped flat.
-    var peak = 0;
-    flat.forEach(function(s){
-      if(s.pct !== null) peak = Math.max(peak, s.pct, s.pctEnd || 0);
-    });
-    var top = Math.max(SCALE_MAX_PCT, Math.ceil(peak / 5) * 5);
-
-    var base = THUMB_H - 1;
-    function y(pct){
-      var f = (((pct === null ? top : pct) - SCALE_MIN_PCT) / (top - SCALE_MIN_PCT));
-      f = Math.max(0, Math.min(1, f));
-      return +(base - f * (base - 2)).toFixed(1);
-    }
-
-    var pts = [], cum = 0;
-    flat.forEach(function(s){
-      var x0 = +((cum / total) * THUMB_W).toFixed(1);
-      cum += s.min;
-      var x1 = +((cum / total) * THUMB_W).toFixed(1);
-      var ramping = s.pctEnd !== undefined && s.pctEnd !== null && s.pctEnd !== s.pct;
-      pts.push(x0 + ',' + y(s.pct));
-      pts.push(x1 + ',' + y(ramping ? s.pctEnd : s.pct));
-    });
-
-    var line = pts.join(' ');
-    var area = '0,' + base + ' ' + line + ' ' + THUMB_W + ',' + base;
-    return '<svg viewBox="0 0 ' + THUMB_W + ' ' + THUMB_H + '" aria-hidden="true">' +
-      '<polygon points="' + area + '" style="fill:' + z.color + '" fill-opacity="0.34"/>' +
-      '<polyline points="' + line + '" fill="none" style="stroke:' + z.color +
-        '" stroke-width="1.3" stroke-linejoin="round" stroke-opacity="0.95"/>' +
-    '</svg>';
+  // Thumbnail: the workout's blocks, drawn at the size it is shown so the
+  // corners stay round.
+  function thumbSvg(wo, w, h){
+    w = w || 84; h = h || 40;
+    return blockSvg(expandBlocks(wo.blocks).map(function(s){
+      return {len:s.min, a:s.pct, b:isRamp(s) ? s.pctEnd : s.pct, zone:s.type};
+    }), w, h, w > 150 ? 2 : 1.4, w > 150 ? 3.5 : 2.5, 0);
   }
 
   // The gold "Recommended" pill. Empty string for anything not on the list,
@@ -884,7 +845,7 @@
     row.innerHTML =
       '<span class="wk-name">' + wo.name + recPill(wo) + '</span>' +
       '<span class="wk-thumbwrap">' +
-        '<span class="wk-thumb">' + thumbSvg(wo) + '</span>' +
+        '<span class="wk-thumb">' + thumbSvg(wo, 210, 38) + '</span>' +
         '<span class="wk-struct">' + shortLabel(wo) + '</span>' +
       '</span>' +
       '<span class="wk-meta"><span class="wk-zone"><i style="background:' + z.color + '"></i>' +
@@ -939,7 +900,7 @@
       // Structure label above the chart (replaces the generic "Profile" eyebrow),
       // with the spice rating below it.
       '<div class="wk-exp-phrow"><span class="wk-exp-struct">' + shortLabel(wo) + '</span>' + spice + '</div>' +
-      '<div class="detail-graph">' + renderTimeline(wo, 230) + '</div>' +
+      '<div class="detail-graph">' + renderTimeline(wo, 200) + '</div>' +
       '<p class="wk-exp-hint">Hover for each block’s target.</p>' +
       stats +
       '<div class="wk-exp-act">' +

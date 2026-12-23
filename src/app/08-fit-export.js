@@ -219,8 +219,7 @@
     try{ localStorage.setItem(THEME_KEY, theme); }catch(e){}
     els.themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
     els.themeToggle.title = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
-    refreshChartColors();
-    if(liveState.active){ setupLiveChartCanvas(); drawLiveChart(); }
+    layoutLive();
   }
   els.themeToggle.addEventListener('click', function(){
     applyTheme(currentTheme() === 'light' ? 'dark' : 'light');

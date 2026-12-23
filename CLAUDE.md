@@ -36,7 +36,7 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   `effort`, `outBest`) are stored on each ride so they sync.
 
 ## Design
-DM Mono "typographic index" look: light theme by default (warm off-white) plus
+Big Shoulders (`--head`) for names and headline numbers, Inter for the rest; Taqueria zone colours (`--c-*`, label ink `--on-*`), with `--danger` kept separate; blocks everywhere come from `blockSvg`/`renderTimeline` in 02-filtering.js. Look: light theme by default (warm off-white) plus
 dark; hairline rules, no boxed cards on desktop, uppercase letter-spaced
 labels, greys + zone colours. Tokens live in `src/styles.css` (`--text-strong`,
 `--text`, `--text-dim`, `--text-faint`, `--border`, `--border-soft`, `--ok`,

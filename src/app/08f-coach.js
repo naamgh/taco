@@ -147,7 +147,7 @@
   function daysAgoKey(n){ var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dayKey(d.getTime()); }
   function signed(n){ return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
   function zLabel(z){ return (ZONES[z] || {}).label || z; }
-  function zHex(z){ return (ZONES[z] || {}).hex || 'var(--text-dim)'; }
+  function zHex(z){ return (ZONES[z] || {}).color || 'var(--text-dim)'; }
   function hashStr(s){ var h = 0; for(var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; } return h >>> 0; }
   function roundTo(n, step){ return Math.round(n / step) * step; }
 
@@ -211,7 +211,7 @@
     var fTxt = '<b>' + signed(tsb) + '</b>', yTxt = hardY ? ' and yesterday was hard (<b>TSS ' + Math.round(yLoad) + '</b>)' : '';
     var band;
     if(tsb < -30){
-      band = {c:'var(--c-anaerobic)', v:'Rest or spin easy', zones:['recovery'], max:0,
+      band = {c:'var(--danger)', v:'Rest or spin easy', zones:['recovery'], max:0,
         why:'Form is ' + fTxt + '. Another hard day now digs a hole rather than building fitness.', rest:'Or take the day off — it counts as training too.'};
     } else if(tsb < -10){
       band = hardY
@@ -345,7 +345,7 @@
     var buildTss = bs.buildTss, easyTss = bs.easyTss;
     var c, v, why, plan;
     if(ramp > 7){
-      c = 'var(--c-anaerobic)'; v = 'Building too fast — back off';
+      c = 'var(--danger)'; v = 'Building too fast — back off';
       why = 'Fitness has jumped <b>+' + ramp + '/week</b>, past the ~7/week most riders can absorb. The risk now is illness or burnout, not under-training.';
       plan = '<b>Take a recovery week now:</b> about <b>' + easyTss + ' TSS</b>, nothing above tempo. You’ll come out of it fitter.';
     } else if(streak >= 3){
@@ -627,7 +627,7 @@
     }
     var cfg = {
       up:{c:'var(--ok)', v:'Your FTP looks low', d:'up'},
-      down:{c:'var(--c-anaerobic)', v:'Your FTP may be set too high', d:'down'},
+      down:{c:'var(--danger)', v:'Your FTP may be set too high', d:'down'},
       hold:{c:'var(--ok)', v:'Your FTP looks right', d:'hold'},
       thin:{c:'var(--text-faint)', v:'Not enough to go on yet', d:'hold'}
     }[chk.state];
@@ -743,7 +743,7 @@
   function coachSummaryHTML(all, acts, pmc, chk){
     if(!pmc.today) return '';
     var hint = ftpHintOn(chk)
-      ? '<button type="button" class="co-hint" data-goto-power><span class="co-pip" style="--c:' + (chk.state === 'up' ? 'var(--ok)' : 'var(--c-anaerobic)') + '"></span>' +
+      ? '<button type="button" class="co-hint" data-goto-power><span class="co-pip" style="--c:' + (chk.state === 'up' ? 'var(--ok)' : 'var(--danger)') + '"></span>' +
           '<span><b>FTP check</b> · your rides suggest <b>' + chk.to + ' W</b> (' + signed(chk.to - chk.cur) + ')</span><span class="co-go">Review ›</span></button>'
       : '';
     return '<div class="tr-card co-card co-sum">' + hint +

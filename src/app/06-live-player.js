@@ -1,36 +1,6 @@
   // ============================================================
   // LIVE WORKOUT PLAYER
   // ============================================================
-  // Derived from ZONES rather than duplicated. A hand-kept second copy drifted
-  // out of sync when the zone keys changed, and because the chart draw is
-  // wrapped in a try/catch the whole thing just silently stopped rendering.
-  // Canvas can't read CSS variables, so the chart's colours are resolved from
-  // the current theme here and refreshed whenever it changes.
-  var ZONE_HEX = {};
-  var CHART = {ink:'255,255,255', power:'#FFF04D', cadence:'#B79CFF'};
-  function refreshChartColors(){
-    var cs = getComputedStyle(document.documentElement);
-    function hex(name, fallback){
-      var v = cs.getPropertyValue(name).trim();
-      return /^#[0-9a-f]{6}$/i.test(v) ? v : fallback;
-    }
-    Object.keys(ZONES).forEach(function(k){ ZONE_HEX[k] = hex('--c-' + k, ZONES[k].hex); });
-    var ink = cs.getPropertyValue('--ink-rgb').trim();
-    if(/^\d+,\s*\d+,\s*\d+$/.test(ink)) CHART.ink = ink;
-    CHART.power = hex('--line-power', '#FFF04D');
-    CHART.cadence = hex('--line-cadence', '#B79CFF');
-    var bg = hex('--bg', '#121213');   // paper colour for the watt-tag chips
-    CHART.paper = parseInt(bg.slice(1, 3), 16) + ',' + parseInt(bg.slice(3, 5), 16) + ',' + parseInt(bg.slice(5, 7), 16);
-  }
-  var HR_LINE_COLOR = '#FF453A';
-  var CADENCE_LINE_ALPHA = 0.6;
-  // The export image is always drawn on the dark ground, whatever the app
-  // is showing: it's a Strava graphic, not a screenshot.
-  var EXPORT_COLORS = {power:'#FFF04D', cadence:'#B79CFF', hr:'#FF453A'};
-  // Trailing-average windows (seconds). Power and cadence get a light touch
-  // so a 1 Hz trace reads as a line rather than fuzz, without hiding a surge.
-  var SMOOTH_POWER = 5, SMOOTH_CADENCE = 15, SMOOTH_HR = 9;
-
   var liveState = {
     active:false, workout:null, flat:[], idx:0, remaining:0, paused:false, timerId:null,
     elapsedTotal:0, totalSeconds:0, samples:[], startDateMs:null,
@@ -48,7 +18,7 @@
     // you can lift the recoveries without touching the efforts. Targets only —
     // recorded power is untouched, so TSS/.fit stay true to what was ridden.
     workFactor:1, restFactor:1, hasRest:false,
-    chartMaxPct:0, ranges:null, lastErgWatts:null
+    lastErgWatts:null
   };
 
   var INTENSITY_MIN = 50, INTENSITY_MAX = 150;
@@ -171,7 +141,7 @@
     if(!wo) return;
     var flat = expandBlocks(wo.blocks).map(function(s){
       // Rounded: a 20 s leg is stored as 1/3 min and 1/3 * 60 isn't exact.
-      return {type:s.type, min:s.min, pct:s.pct, pctEnd:s.pctEnd, label:s.label, seconds:Math.round(s.min * 60), prep:s.prep, work:s.work, cue:s.cue};
+      return {type:s.type, min:s.min, pct:s.pct, pctEnd:s.pctEnd, label:s.label, seconds:Math.round(s.min * 60), prep:s.prep, work:s.work, rep:s.rep, reps:s.reps, cue:s.cue};
     });
     tagRestLegs(flat);
     liveState.hasRest = flat.some(function(s){ return s.rest; });
@@ -200,19 +170,9 @@
     liveState.lapStartSec = 0;
     liveState.workFactor = 1;
     liveState.restFactor = 1;
-    liveState.ranges = null;
     liveState.rampBelow = 0;
     liveState.rampFailedAtStep = null;
     liveState.idleSec = 0;
-
-    // Ceiling comes from this workout's own plan rather than a fixed 122%.
-    // A fixed ceiling clamped anaerobic blocks — a 170% and a 130% effort drew
-    // the same height — and left gentler sessions using half the frame.
-    var planPeak = 0;
-    flat.forEach(function(s){
-      if(s.pct !== null) planPeak = Math.max(planPeak, s.pct, s.pctEnd || 0);
-    });
-    liveState.chartMaxPct = Math.max(105, Math.ceil((planPeak + 8) / 5) * 5);
 
     // Don't carry the last session's readouts into the new one.
     liveReadouts.power = null;
@@ -220,7 +180,6 @@
     liveReadouts.hr = null;
 
     els.livePlayer.style.display = 'flex';
-    els.liveWorkoutName.textContent = wo.name;
 
     // Set the trainer up front so the resistance is already correct for the
     // first segment the moment the rider starts turning the cranks. ERG writes
@@ -230,9 +189,9 @@
       requestControl().then(startTrainer).then(applyCurrentTarget);
     }
     initAudio();          // this call is inside the button's gesture
-    setupLiveChartCanvas();
+    LV.idx = -1; LV.fill = 1; LV.filling = false; LV.clock = null; LV.beat = LV.crank = 0;
     renderLivePlayer();
-    drawLiveChart();
+    layoutLive();
     armPedalStart('start');
   }
 
@@ -324,7 +283,7 @@
     if(!wo){ els.waitingWk.textContent = ''; if(els.waitingMetaText) els.waitingMetaText.textContent = ''; return; }
     els.waitingWk.textContent = wo.name;
     var z = ZONES[wo.zone];
-    if(els.waitingSw) els.waitingSw.style.background = (z && z.hex) || 'var(--text-dim)';
+    if(els.waitingSw) els.waitingSw.style.background = (z && z.color) || 'var(--text-dim)';
     var bits = [];
     if(z) bits.push(z.label);
     if(wo.durationMin != null) bits.push(wo.durationMin + ' min');
@@ -518,7 +477,7 @@
 
     acquireWakeLock();
     renderLivePlayer();
-    drawLiveChart();
+    drawLivePlots();
     if(liveState.timerId) clearInterval(liveState.timerId);
     liveState.timerId = setInterval(tickLive, 250);
   }
@@ -538,7 +497,7 @@
     }
     acquireWakeLock();
     renderLivePlayer();
-    drawLiveChart();
+    drawLivePlots();
   }
 
   els.waitingStartBtn.addEventListener('click', function(){
@@ -676,54 +635,6 @@
   if(els.restMinus) els.restMinus.addEventListener('click', function(){ adjustRest(-1); });
   if(els.restPlus) els.restPlus.addEventListener('click', function(){ adjustRest(1); });
 
-  // ---- readout layout (choosable via the display cog, remembered) ----
-  var RAIL_LAYOUT_KEY = 'ftpPlan_railLayout_v1';
-  // Each preset names its two hero cells plus the full left-to-right cell order
-  // (heroes first on the top row, then the four quiet cells on the second row).
-  var RAIL_LAYOUTS = {
-    ic:   {heroes:['interval','cadence'], order:['interval','cadence','total','hr','target','power']},
-    hc:   {heroes:['hr','cadence'],       order:['hr','cadence','interval','total','target','power']},
-    ih:   {heroes:['interval','hr'],      order:['interval','hr','total','cadence','target','power']},
-    even: {even:true}
-  };
-  function currentRailLayout(){
-    var k; try{ k = localStorage.getItem(RAIL_LAYOUT_KEY); }catch(e){}
-    return RAIL_LAYOUTS[k] ? k : 'ic';
-  }
-  function applyRailLayout(key){
-    var cfg = RAIL_LAYOUTS[key] || RAIL_LAYOUTS.ic;
-    if(els.trGrid){
-      els.trGrid.classList.toggle('even', !!cfg.even);
-      [].forEach.call(els.trGrid.querySelectorAll('.tr-cell'), function(c){
-        var m = c.getAttribute('data-m');
-        if(cfg.even){
-          c.classList.remove('hero');
-          c.style.removeProperty('--cell-order');
-        } else {
-          var idx = cfg.order.indexOf(m);
-          // Set the order as a CSS var (not the order property) so the mobile
-          // even-grid media query can still flatten it back to DOM order.
-          if(idx >= 0){ c.style.setProperty('--cell-order', idx); }
-          else { c.style.removeProperty('--cell-order'); }
-          c.classList.toggle('hero', cfg.heroes.indexOf(m) >= 0);
-        }
-      });
-    }
-    if(els.layoutOpts){
-      [].forEach.call(els.layoutOpts.querySelectorAll('.ls-opt'), function(b){
-        b.classList.toggle('on', b.getAttribute('data-layout') === key);
-      });
-    }
-    if(liveState.active){ setupLiveChartCanvas(); drawLiveChart(); }
-  }
-  function setRailLayout(key){
-    if(!RAIL_LAYOUTS[key]) return;
-    try{ localStorage.setItem(RAIL_LAYOUT_KEY, key); }catch(e){}
-    applyRailLayout(key);
-  }
-  applyRailLayout(currentRailLayout());
-  if(els.settingsBtn) els.settingsBtn.addEventListener('click', function(){ els.liveSettings.hidden = false; });
-
   // Full-screen toggle for the ride screen (the player element itself, so the
   // chart + readouts fill the display). Falls back silently if unsupported.
   function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
@@ -750,12 +661,6 @@
     document.addEventListener('fullscreenchange', syncFsBtn);
     document.addEventListener('webkitfullscreenchange', syncFsBtn);
   }
-  if(els.settingsClose) els.settingsClose.addEventListener('click', function(){ els.liveSettings.hidden = true; });
-  if(els.liveSettings) els.liveSettings.addEventListener('click', function(e){ if(e.target === els.liveSettings) els.liveSettings.hidden = true; });
-  if(els.layoutOpts) els.layoutOpts.addEventListener('click', function(e){
-    var b = e.target.closest('.ls-opt'); if(b) setRailLayout(b.getAttribute('data-layout'));
-  });
-
   function tickLive(){
     if(!liveState.active || liveState.paused || liveState.phase !== 'running') return;
     // Catch the session clock up to wall time rather than assuming each tick
@@ -796,7 +701,7 @@
     if(stepped && liveState.active){
       updateRampTarget();
       renderLivePlayer();
-      drawLiveChart();
+      drawLivePlots();
     }
   }
 
@@ -928,81 +833,140 @@
     }
   }
 
+  // ---- ride screen ----
+  // The face is laid out once and cloned. The clone sits on the zone colour and
+  // is clipped to the liquid, so every digit changes ink exactly at the surface.
+  // Once a second the numbers and lines are rewritten; between seconds a light
+  // loop moves the surface, the block marker, the heart dot and the crank.
+  var LV = {
+    fill:1, idx:-1, beat:0, crank:0, wave:0, last:0, raf:0, w:0, h:0,
+    calm: window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches:false}
+  };
+  (function buildWetFace(){
+    var dry = document.getElementById('lvDry'), wet = dry.cloneNode(true);
+    wet.className = 'lv-face lv-wet';
+    wet.id = 'lvWet';
+    wet.setAttribute('aria-hidden', 'true');
+    wet.setAttribute('inert', '');
+    [].forEach.call(wet.querySelectorAll('[id]'), function(n){ n.removeAttribute('id'); });
+    [].forEach.call(wet.querySelectorAll('button'), function(n){ n.tabIndex = -1; });
+    dry.parentNode.appendChild(wet);
+    LV.tank = document.getElementById('lvTank');
+    LV.inner = LV.tank.parentNode;
+    LV.wet = wet;
+    LV.clk = document.getElementById('lvClk');
+    LV.blocks = document.getElementById('lvBlocks');
+    LV.past = document.getElementById('lvPast');
+    LV.ahead = document.getElementById('lvAhead');
+    LV.head = document.getElementById('lvHead');
+    LV.f = {};
+    [].forEach.call(LV.tank.querySelectorAll('[data-f]'), function(n){
+      var k = n.getAttribute('data-f'); (LV.f[k] = LV.f[k] || []).push(n);
+    });
+    LV.c = {};
+    [].forEach.call(LV.tank.querySelectorAll('[data-c]'), function(n){
+      var k = n.getAttribute('data-c'); (LV.c[k] = LV.c[k] || []).push(n);
+    });
+    LV.svg = {};
+    [].forEach.call(LV.tank.querySelectorAll('[data-plot]'), function(n){
+      var k = n.getAttribute('data-plot'); (LV.svg[k] = LV.svg[k] || []).push(n.querySelector('svg'));
+    });
+  })();
+  function lvEach(list, fn){ (list || []).forEach(fn); }
+  function lvPut(key, text){
+    lvEach(LV.f[key], function(n){ if(n.textContent !== text) n.textContent = text; });
+  }
+  function lvNum(key, v){
+    lvPut(key, v === null || v === undefined ? '\u2014' : '' + v);
+    lvEach(LV.f[key], function(n){ n.classList.toggle('dash', v === null || v === undefined); });
+  }
+  function lvShow(key, text){
+    lvEach(LV.f[key], function(n){ n.style.display = text ? '' : 'none'; if(text) n.textContent = text; });
+  }
+
   function updateLiveReadoutsUI(){
     if(!liveState.active) return;
-    els.trPower.textContent = liveReadouts.power !== null ? liveReadouts.power : '\u2014';
-    els.trHr.textContent = liveReadouts.hr !== null ? liveReadouts.hr : '\u2014';
-    els.trCadence.textContent = liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : '\u2014';
-    var step = liveState.flat[liveState.idx];
-    if(step && step.pct !== null && liveReadouts.power !== null){
-      var target = targetWatts(step);
-      if(!target) target = 1;
-      var frac = Math.max(0, Math.min(1.2, liveReadouts.power / target)) / 1.2;
-      els.trPowerBar.style.transform = 'scaleX(' + frac.toFixed(3) + ')';
-      els.trPowerBar.style.background = liveReadouts.power >= target * 0.95 && liveReadouts.power <= target * 1.05 ? 'var(--ok)' : 'var(--warn)';
-    } else {
-      els.trPowerBar.style.transform = 'scaleX(0)';
-    }
+    lvNum('pw', liveReadouts.power);
+    lvNum('hr', liveReadouts.hr);
+    lvNum('cad', liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : null);
+  }
+
+  // m:ss, without the leading zero the exports use.
+  function clockText(sec){
+    sec = Math.max(0, Math.round(sec));
+    return Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + (sec % 60);
+  }
+  // The headline face has no subscript two.
+  function plainLabel(s){ return String(s || '').replace(/\u2082/g, '2'); }
+  // "Threshold 2 of 3". Micro-intervals are labelled just On and Off in the
+  // library, which says nothing on its own, so those take the zone's name.
+  function legName(step){
+    var name = plainLabel(step.label), z = ZONES[step.type];
+    if(/^On( \d+)?$/.test(name) && z) name = name.replace('On', z.label);
+    else if(name === 'Off') name = 'Easy';
+    return name + (step.work && !step.prep && step.reps > 1 ? ' of ' + step.reps : '');
   }
 
   function renderLivePlayer(){
     if(!liveState.active) return;
     var step = liveState.flat[liveState.idx];
     var next = liveState.flat[liveState.idx + 1];
-    els.liveSegmentLabel.textContent = step.label;
-    els.trIntervalTime.textContent = mmss(liveState.remaining);
-    els.trTotalTime.textContent = mmss(liveState.elapsedTotal);
+    if(!step) return;
+    var soon = next && next.work && !next.prep && liveState.remaining <= 10;
+    lvPut('seg', soon ? 'Get ready' : legName(step));
+    var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
+    lvPut('next', next
+      ? (soon ? '' : 'Next: ') + legName(next) + ', ' + fmtMin(next.seconds / 60) + (nextW !== null ? ' at ' + nextW + ' W' : '')
+      : 'Last one, then you\u2019re done');
 
-    var pctShown = Math.round(liveState.workFactor * 100);
+    var clock = clockText(liveState.remaining);
+    if(clock !== LV.clock){
+      LV.clock = clock;
+      lvEach(LV.f.clk, function(n){
+        n.innerHTML = clock.split('').map(function(ch){ return '<i' + (ch === ':' ? ' class="c"' : '') + '>' + ch + '</i>'; }).join('');
+      });
+      if(LV.clockLen !== clock.length){ LV.clockLen = clock.length; sizeClock(); }
+    }
+    els.trTotalTime.textContent = clockText(liveState.elapsedTotal);
+    var totalEl = document.getElementById('lvTotal');
+    totalEl.textContent = clockText(liveState.totalSeconds);
+
     var intLocked = intensityLocked();
-    if(step.pct === null){
-      els.trTarget.textContent = 'All-out';
-      els.liveTestNote.style.display = 'block';
-    } else {
-      // On a ramp, show where the target is heading as well as where it is.
-      els.trTarget.textContent = isRamp(step)
-        ? targetWatts(step) + ' → ' + Math.round(watts(step.pctEnd) * factorFor(step))
-        : '' + targetWatts(step);
-      els.liveTestNote.style.display = 'none';
-    }
-    // Overall stepper: the value sits between the +/- buttons; locked on tests
-    // and on free-ride/all-out segments where a target multiplier is meaningless.
-    els.trIntensity.textContent = intLocked ? 'Locked' : pctShown + '%';
-    els.trIntensity.classList.toggle('adj', pctShown !== 100 && !intLocked);
-    els.liveIntensity.classList.toggle('locked', intLocked || step.pct === null);
-    // Rest stepper: only shown when the workout actually has recovery legs to
-    // trim; locked alongside the Overall control on tests.
-    if(els.liveRest){
-      els.liveRest.style.display = liveState.hasRest ? '' : 'none';
-      var restPct = Math.round(liveState.restFactor * 100);
-      els.trRest.textContent = intLocked ? 'Locked' : restPct + '%';
-      els.trRest.classList.toggle('adj', restPct !== 100 && !intLocked);
-      els.liveRest.classList.toggle('locked', intLocked);
-    }
+    var tw = hasFtp() ? targetWatts(step) : null;   // no FTP, no made-up target
+    if(step.pct === null) lvPut('tgt', 'Max');
+    else lvNum('tgt', tw);
+    // A ramp also says where it is heading.
+    lvPut('tgtNote', step.pct !== null && isRamp(step) && hasFtp() ? 'to ' + Math.round(watts(step.pctEnd) * factorFor(step)) + ' W' : '');
+    lvShow('test', step.pct === null ? els.liveTestNote.textContent : '');
 
-    // Coaching cue for this segment. Re-inserting the node restarts the
-    // fade-in, so a new cue is noticed even when the text is similar.
-    var cue = step.cue || '';
+    lvPut('effort', intLocked ? 'locked' : Math.round(liveState.workFactor * 100) + '%');
+    lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked || step.pct === null); });
+    // Rest only shows when the workout has recoveries to trim.
+    lvPut('rest', intLocked ? 'locked' : Math.round(liveState.restFactor * 100) + '%');
+    lvEach(LV.c.rest, function(n){ n.style.display = liveState.hasRest ? '' : 'none'; n.classList.toggle('locked', intLocked); });
+
+    var cue = step.pct === null ? '' : (step.cue || '');
     if(cue !== liveState.shownCue){
       liveState.shownCue = cue;
-      els.liveCue.style.display = cue ? 'block' : 'none';
-      els.liveCue.textContent = cue;
-      if(cue){ var parent = els.liveCue.parentNode; parent.insertBefore(els.liveCue, els.liveCue.nextSibling); }
+      lvShow('cue', cue);
     }
+
+    // The liquid takes the zone the trimmed target really lands in.
+    var zone = blockZone(step, factorFor(step)) || 'recovery';
+    if(!ZONES[zone]) zone = 'recovery';
+    LV.inner.style.setProperty('--z', 'var(--c-' + zone + ')');
+    LV.inner.style.setProperty('--zi', 'var(--on-' + zone + ')');
 
     updateLiveReadoutsUI();
     updateLiveAverages();
-
-    els.liveNext.textContent = next ? ('Next: ' + next.label + ' \u2014 ' + fmtMin(next.seconds / 60)) : 'Last segment \u2014 nice work';
-    els.livePauseBtn.textContent = liveState.paused ? 'Resume' : 'Pause';
+    lvPut('pause', liveState.paused ? 'Resume' : 'Pause');
   }
 
-  // Ride-so-far averages for the line beside the steppers. Power is the plain
+  // Ride-so-far averages, in small print under each number. Power is the plain
   // mean of every recorded second; cadence drops coasting zeros (they'd drag
   // it down); HR is a straight mean. Built from the recorded samples, which
   // the target trims never touch, so they read true to what was ridden.
   function updateLiveAverages(){
-    if(!els.avgPower) return;
     var s = liveState.samples, pS = 0, pC = 0, hS = 0, hC = 0, cS = 0, cC = 0;
     for(var i = 0; i < s.length; i++){
       var x = s[i];
@@ -1010,9 +974,9 @@
       if(x.hr != null){ hS += x.hr; hC++; }
       if(x.cadence != null && x.cadence > 0){ cS += x.cadence; cC++; }
     }
-    els.avgPower.textContent = pC ? Math.round(pS / pC) + ' W' : '\u2014';
-    els.avgHr.textContent    = hC ? Math.round(hS / hC) + ' bpm' : '\u2014';
-    els.avgCad.textContent   = cC ? Math.round(cS / cC) + ' rpm' : '\u2014';
+    lvPut('pwAvg', pC ? 'avg ' + Math.round(pS / pC) : '');
+    lvPut('hrAvg', hC ? 'avg ' + Math.round(hS / hC) : liveReadouts.hr === null ? 'Not connected' : '');
+    lvPut('cadAvg', cC ? 'avg ' + Math.round(cS / cC) : '');
   }
 
   els.livePauseBtn.addEventListener('click', function(){
@@ -1034,7 +998,7 @@
     advanceLiveStep();
     if(liveState.active){
       renderLivePlayer();
-      drawLiveChart();
+      drawLivePlots();
     }
   });
   els.liveEndBtn.addEventListener('click', function(){
@@ -1043,87 +1007,157 @@
     }
   });
 
-  // ---- live chart (planned profile + live power/HR/cadence overlay) ----
-  function setupLiveChartCanvas(){
-    try{
-      var canvas = els.liveChartCanvas;
-      var ctx = canvas.getContext('2d');
-      if(!ctx) return;
-      var dpr = window.devicePixelRatio || 1;
-      var wrap = canvas.parentElement;
-      var cs = getComputedStyle(wrap);
-      var cssW = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      // The chart takes whatever vertical space is left once the readouts and
-      // controls have theirs, so the player always fits without scrolling.
-      var cssH = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      if(!(cssW > 0)) cssW = 600;
-      if(!(cssH > 0)) cssH = 160;
-      cssH = Math.max(90, cssH);
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      canvas.style.width = cssW + 'px';
-      canvas.style.height = cssH + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      canvas._cssWidth = cssW;
-      canvas._cssHeight = cssH;
-    }catch(e){ console.log('Chart canvas setup skipped:', e.message); }
+  // The countdown fills whatever space the layout leaves it.
+  function sizeClock(){
+    var w = LV.clk.clientWidth, h = LV.clk.clientHeight, n = LV.clockLen || 4;
+    if(!w || !h) return;
+    LV.tank.style.setProperty('--ck', Math.floor(Math.min(w / ((n - 1) * 0.475 + 0.25), h / 0.86, 680)) + 'px');
+  }
+  function layoutLive(){
+    if(!liveState.active || !LV.tank.clientWidth) return;
+    LV.w = LV.tank.clientWidth; LV.h = LV.tank.clientHeight;
+    sizeClock();
+    drawLiveBlocks();
+    drawLivePlots();
+    paintLive(0);
+    if(!LV.raf) LV.raf = requestAnimationFrame(liveFrame);
   }
 
-  // Blocks on canvas match the CSS ones: 4 px rounded shoulders on flat
-  // steps (ramps stay sharp — a sloped top with round corners looks melted)
-  // and a light-to-dark fill. `alpha` dims ridden blocks on the live chart.
-  function lightenHex(hex, mixWhite){
-    if(typeof hex !== 'string' || hex.charAt(0) !== '#') hex = '#454C60';
-    var r = parseInt(hex.slice(1,3), 16), g = parseInt(hex.slice(3,5), 16), b = parseInt(hex.slice(5,7), 16);
-    r = Math.round(r + (255 - r) * mixWhite); g = Math.round(g + (255 - g) * mixWhite); b = Math.round(b + (255 - b) * mixWhite);
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  // The workout along the bottom. Blocks follow the trims in height and colour.
+  // Labels say how long each effort is, or its new watts just after a trim.
+  function drawLiveBlocks(){
+    var W = LV.blocks.clientWidth, H = LV.blocks.clientHeight;
+    if(!W || !H) return;
+    var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
+    var restOnly = liveState.wattsFlashScope === 'rest';
+    var svg = blockSvg(liveState.flat.map(function(s, i){
+      var sf = factorFor(s), z = blockZone(s, sf), text = '';
+      if(flash) text = s.pct !== null && (!restOnly || s.rest) ? '' + Math.round(watts(isRamp(s) ? Math.max(s.pct, s.pctEnd) : s.pct) * sf) : '';
+      else if(!s.prep && !s.rest && !small && (s.work || s.type === liveState.workout.zone)) text = fmtMin(s.seconds / 60);
+      return {len:s.seconds, a:s.pct === null ? null : s.pct * sf, b:s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf,
+        zone:ZONES[z] ? z : 'recovery', text:text, i:i};
+    }), W, H, small ? 1.5 : 3, small ? 2.5 : 5, Math.min(flash ? (small ? 12 : 17) : 22, H * 0.36));
+    LV.past.innerHTML = svg;
+    LV.ahead.innerHTML = svg;
+    LV.labels = [].slice.call(LV.ahead.querySelectorAll('text'));
+    LV.labelIdx = null;
   }
-  // Minimal look: a soft zone tint (low-alpha fill composited over the chart
-  // background, so it reads as a pale tint in light and a dark tint in dark)
-  // with a stronger same-hue top edge naming the zone. `alpha` dims ridden blocks.
-  function paintBlock(ctx, hex, x, w, yTopL, yTopR, H, alpha, radius){
-    var top = Math.min(yTopL, yTopR), r = Math.min(radius, w / 2);
-    function path(){
-      ctx.beginPath();
-      if(yTopL === yTopR && r > 0){
-        ctx.moveTo(x, H); ctx.lineTo(x, top + r); ctx.arcTo(x, top, x + r, top, r);
-        ctx.lineTo(x + w - r, top); ctx.arcTo(x + w, top, x + w, top + r, r); ctx.lineTo(x + w, H);
-      } else {
-        ctx.moveTo(x, H); ctx.lineTo(x, yTopL); ctx.lineTo(x + w, yTopR); ctx.lineTo(x + w, H);
+
+  var PLOT_SEC = 300;
+  function plotSpec(key){
+    // The heart-rate scale stretches for a rider whose max goes past 190.
+    return key === 'hr' ? {lo:80, hi:Math.max(190, rideMaxHr() || 0), ticks:[100, 140, 180], win:4}
+                        : {lo:55, hi:120, ticks:[70, 90, 110], win:4};
+  }
+  function drawLivePlots(){
+    if(!liveState.active) return;
+    ['hr', 'cadence'].forEach(function(key){
+      var box = LV.svg[key][0].parentNode, W = box.clientWidth, H = box.clientHeight;
+      LV['tip_' + key] = null;
+      if(W < 40 || H < 24) return;
+      var sp = plotSpec(key), x0 = 30, x1 = W - 8;
+      function y(v){ return H - 6 - Math.max(0, Math.min(1, (v - sp.lo) / (sp.hi - sp.lo))) * (H - 12); }
+      var ticks = H < 90 ? [sp.ticks[0], sp.ticks[2]] : sp.ticks;
+      var out = ticks.map(function(t){
+        var ty = y(t).toFixed(1);
+        return '<path d="M' + x0 + ' ' + ty + 'H' + x1 + '" stroke="currentColor" opacity=".2"/><text x="0" y="' + (+ty + 4) + '">' + t + '</text>';
+      }).join('');
+      // Start a little early so the smoothing has settled by the left edge.
+      var from = Math.max(0, liveState.samples.length - PLOT_SEC - sp.win), part = liveState.samples.slice(from);
+      var vals = smoothSeries(part, key, sp.win), d = '', pen = false, n = part.length;
+      for(var i = Math.max(0, n - PLOT_SEC); i < n; i++){
+        if(vals[i] === null){ pen = false; continue; }   // a dropout stays a gap
+        d += (pen ? 'L' : 'M') + (x1 - (n - 1 - i) / PLOT_SEC * (x1 - x0)).toFixed(1) + ' ' + y(vals[i]).toFixed(1);
+        pen = true;
       }
-      ctx.closePath();
-    }
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = hexToRgba(hex, 0.34);
-    path(); ctx.fill();
-    ctx.strokeStyle = hexToRgba(hex, 0.88);
-    ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x + (r ? r * 0.4 : 0), yTopL); ctx.lineTo(x + w - (r ? r * 0.4 : 0), yTopR); ctx.stroke();
-    ctx.restore();
+      if(d) out += '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (H < 90 ? 3 : 4.5) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+      var live = n ? vals[n - 1] : null;
+      if(live !== null && liveReadouts[key] !== null){
+        LV['tip_' + key] = {k:H < 90 ? 0.72 : 1};
+        out += '<g transform="translate(' + x1 + ' ' + y(live).toFixed(1) + ')">' + (key === 'hr'
+          ? '<circle class="pulse" r="0" fill="none" stroke="currentColor" stroke-width="2"/><circle class="dot" r="7" fill="currentColor"/>'
+          : '<circle class="ring" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle class="arm" r="5" fill="currentColor"/>') + '</g>';
+      }
+      LV.svg[key].forEach(function(s){ s.setAttribute('viewBox', '0 0 ' + W + ' ' + H); s.innerHTML = out; });
+      LV['els_' + key] = LV.svg[key].map(function(s){
+        return {a:s.querySelector('.dot, .ring'), b:s.querySelector('.pulse, .arm')};
+      });
+    });
+    paintTips();
   }
 
-  function hexToRgba(hex, alpha){
-    // An unrecognised zone should draw a grey block, not abort the whole chart.
-    if(typeof hex !== 'string' || hex.charAt(0) !== '#'){
-      console.warn('No colour for zone, falling back to grey:', hex);
-      hex = '#454C60';
+  // One swell of the heart dot per beat at the current bpm, one lap of the
+  // crank per revolution at the current cadence.
+  function paintTips(){
+    var calm = LV.calm.matches, t = LV.tip_hr, k;
+    if(t){
+      k = t.k;
+      var p = LV.beat % 1, swell = calm ? 0 : p < 0.12 ? p / 0.12 : Math.max(0, 1 - (p - 0.12) / 0.33);
+      LV.els_hr.forEach(function(e){
+        e.a.setAttribute('r', (k * (7 + 8 * swell)).toFixed(2));
+        e.b.setAttribute('r', (k * (8 + 18 * p)).toFixed(2));
+        e.b.setAttribute('opacity', calm ? 0 : Math.max(0, 0.7 * (1 - p * 1.4)).toFixed(2));
+      });
     }
-    var r = parseInt(hex.slice(1,3), 16), g = parseInt(hex.slice(3,5), 16), b = parseInt(hex.slice(5,7), 16);
-    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+    t = LV.tip_cadence;
+    if(t){
+      k = t.k;
+      var a = calm ? 0 : LV.crank * Math.PI * 2;
+      LV.els_cadence.forEach(function(e){
+        e.a.setAttribute('r', k * 12);
+        e.b.setAttribute('r', k * 5);
+        e.b.setAttribute('cx', (Math.cos(a) * k * 12).toFixed(2));
+        e.b.setAttribute('cy', (Math.sin(a) * k * 12).toFixed(2));
+      });
+    }
   }
 
-  // Shared by the planned blocks and the live power line so the two use one
-  // vertical scale — a power reading on target sits exactly on top of its block.
-  // The hardest block in a workout fills this much of the frame; everything
-  // else scales in proportion beneath it.
-  var CHART_TOP_FRAC = 0.85;
-  var CHART_BASE_PX = 14;
+  // Everything that moves between seconds.
+  function paintLive(dt){
+    var step = liveState.flat[liveState.idx];
+    if(!step) return;
+    var moving = liveState.phase === 'running' && !liveState.paused, t = liveState.elapsedTotal;
+    if(moving){
+      var exact = (now() - liveState.clockOriginMs - liveState.pausedAccumMs) / 1000;
+      t = Math.max(t, Math.min(t + 1, exact));
+      LV.wave += dt;
+      if(liveReadouts.hr > 0) LV.beat += dt * liveReadouts.hr / 60;
+      if(liveReadouts.cadence > 0) LV.crank += dt * liveReadouts.cadence / 60;
+    }
+    var began = liveState.elapsedTotal - (step.seconds - liveState.remaining);
+    var full = Math.max(0, Math.min(1, 1 - (t - began) / step.seconds));
+    // A new interval refills quickly instead of snapping to the top.
+    if(LV.idx !== liveState.idx){ LV.idx = liveState.idx; LV.filling = dt > 0 && full > LV.fill; }
+    if(LV.filling){ LV.fill += (full - LV.fill) * Math.min(1, dt * 7); if(full - LV.fill < 0.006) LV.filling = false; }
+    if(!LV.filling) LV.fill = full;
 
-  function pctToBarH(pct, H){
-    var maxPct = liveState.chartMaxPct || SCALE_MAX_PCT;
-    var hFrac = pct === null ? 1 : Math.max(0, Math.min(1, (pct - SCALE_MIN_PCT) / (maxPct - SCALE_MIN_PCT)));
-    return CHART_BASE_PX + hFrac * (H * CHART_TOP_FRAC - CHART_BASE_PX);
+    var W = LV.w, H = LV.h, y = H * (1 - LV.fill), amp = LV.calm.matches ? 0 : 4 * Math.min(1, LV.fill * 12);
+    var d = 'M0 ' + H, wide = W > 600;
+    for(var i = 0; i <= 24; i++){
+      var u = i / 24;
+      d += 'L' + (W * u).toFixed(1) + ' ' + (y + Math.sin(u * (wide ? 11 : 5) + LV.wave * 1.5) * amp + Math.sin(u * (wide ? 17 : 8) - LV.wave * 1.1) * amp * 0.5).toFixed(1);
+    }
+    LV.wet.style.clipPath = 'path("' + d + 'L' + W + ' ' + H + 'Z")';
+
+    var pct = Math.min(100, t / liveState.totalSeconds * 100).toFixed(3) + '%';
+    LV.head.style.left = pct;
+    LV.ahead.style.clipPath = 'inset(0 0 0 ' + pct + ')';
+    // The block being ridden drops its label: the countdown says it better.
+    if(LV.labels && LV.labelIdx !== liveState.idx){
+      LV.labelIdx = liveState.idx;
+      LV.labels.forEach(function(n){ n.style.display = +n.getAttribute('data-i') > liveState.idx ? '' : 'none'; });
+    }
+    paintTips();
+  }
+  function liveFrame(ts){
+    LV.raf = 0;
+    if(!liveState.active) return;
+    LV.raf = requestAnimationFrame(liveFrame);
+    var dt = (ts - LV.last) / 1000;
+    if(dt < 0.03) return;                  // 30 a second is plenty, and easy on a battery
+    LV.last = ts;
+    if(liveState.phase !== 'running' || liveState.paused) return;   // the start screen covers it
+    paintLive(Math.min(0.1, dt));
   }
 
   // Trailing moving average. Nulls stay null so gaps in the data stay gaps in
@@ -1140,237 +1174,22 @@
     return out;
   }
 
-  // Sticky ranges: they widen to fit the data but never narrow, so the line
-  // doesn't rescale and jump around every time a new min or max arrives.
-  function stickyRange(store, key, values, floorLo, floorHi, pad){
-    var r = store[key];
-    if(!r) r = store[key] = {lo:floorLo, hi:floorHi};
-    for(var i = 0; i < values.length; i++){
-      var v = values[i];
-      if(v === null) continue;
-      if(v - pad < r.lo) r.lo = Math.floor((v - pad) / 5) * 5;
-      if(v + pad > r.hi) r.hi = Math.ceil((v + pad) / 5) * 5;
-    }
-    return r;
-  }
-
-  // Draws through midpoints with quadratic curves — takes the hard corners off
-  // a 1 Hz trace without meaningfully moving the data.
-  function strokeSeries(ctx, samples, vals, W, H, total, color, width, alpha, mapY){
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.globalAlpha = alpha;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-
-    var pts = [];
-    for(var i = 0; i < vals.length; i++){
-      if(vals[i] === null){ continue; }
-      pts.push({x:(samples[i].p / total) * W, y:mapY(vals[i])});
-    }
-    if(pts.length < 2){ ctx.restore(); return; }
-
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for(var j = 1; j < pts.length - 1; j++){
-      var mx = (pts[j].x + pts[j + 1].x) / 2;
-      var my = (pts[j].y + pts[j + 1].y) / 2;
-      ctx.quadraticCurveTo(pts[j].x, pts[j].y, mx, my);
-    }
-    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawLiveChart(){
-    if(!liveState.active) return;
-    try{
-      var canvas = els.liveChartCanvas;
-      if(!canvas._cssWidth) setupLiveChartCanvas();
-      if(!canvas._cssWidth) return;
-      var ctx = canvas.getContext('2d');
-      if(!ctx) return;
-      var W = canvas._cssWidth, H = canvas._cssHeight;
-      ctx.clearRect(0, 0, W, H);
-
-      var total = liveState.totalSeconds;
-      var samples = liveState.samples;
-
-      // Let the shared power scale grow if the rider goes above the planned
-      // ceiling, so spikes aren't clipped flat. Blocks and line move together,
-      // so they stay aligned. Never shrinks mid-workout.
-      // 99th percentile rather than the outright max: a short sprint shouldn't
-      // rescale the whole chart and squash every block: it clips a little
-      // instead. Capped so a bad reading can't flatten everything either.
-      var pw99 = 0;
-      var pwr = [];
-      for(var i = 0; i < samples.length; i++){
-        if(samples[i].power !== null) pwr.push(samples[i].power);
-      }
-      if(pwr.length){
-        pwr.sort(function(a, b){ return a - b; });
-        pw99 = pwr[Math.min(pwr.length - 1, Math.floor(pwr.length * 0.99))];
-      }
-      var pkPct = ftp > 0 ? (pw99 / ftp) * 100 : 0;
-      var needed = Math.min(160, Math.ceil((pkPct + 6) / 5) * 5);
-      if(!liveState.chartMaxPct) liveState.chartMaxPct = SCALE_MAX_PCT;
-      if(needed > liveState.chartMaxPct) liveState.chartMaxPct = needed;
-
-      var wattTags = [];
-      var cum = 0;
-      liveState.flat.forEach(function(step){
-        var segStart = cum, segEnd = cum + step.seconds;
-        cum = segEnd;
-        var x0 = (segStart / total) * W, x1 = (segEnd / total) * W;
-        var w = Math.max(1, x1 - x0 - 1);
-        // Blocks reflect the intensity the rider is actually holding, so the
-        // power line still lines up after an intensity adjustment.
-        // Solid ahead of the playhead, faded once ridden — so what's still to
-        // come is the bright part of the chart.
-        var isPast = segEnd <= liveState.elapsedTotal;
-        var alpha = isPast ? 0.22 : 1;
-        var sf = factorFor(step);
-        // Colour by the zone the (trimmed) target actually lands in, so the
-        // intensity adjusters recolour the blocks, not just resize them.
-        var zHex = ZONE_HEX[blockZone(step, sf)] || ZONE_HEX[step.type];
-        var topY;
-        if(isRamp(step)){
-          // Trapezoid: the top edge slopes from the start power to the end.
-          var yA = H - pctToBarH(step.pct * sf, H);
-          var yB = H - pctToBarH(step.pctEnd * sf, H);
-          paintBlock(ctx, zHex, x0, w, yA, yB, H, alpha, 4);
-          topY = Math.min(yA, yB);
-        } else {
-          var shown = step.pct === null ? null : step.pct * sf;
-          var yT = H - pctToBarH(shown, H);
-          paintBlock(ctx, zHex, x0, w, yT, yT, H, alpha, 4);
-          topY = yT;
-        }
-        // Collected for the transient watt tags (drawn on top, below).
-        if(step.pct !== null){
-          var pctForW = isRamp(step) ? Math.max(step.pct, step.pctEnd || step.pct) : step.pct;
-          wattTags.push({cx:(x0 + x1) / 2, bw:x1 - x0, y:topY, w:Math.round(watts(pctForW) * sf), past:isPast, rest:!!step.rest});
-        }
-      });
-
-      // FTP reference line, so the power trace can be read against 100%.
-      var ftpY = H - pctToBarH(100, H);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(' + CHART.ink + ',0.18)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 4]);
-      ctx.beginPath();
-      ctx.moveTo(0, ftpY);
-      ctx.lineTo(W, ftpY);
-      ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.fillStyle = 'rgba(' + CHART.ink + ',0.34)';
-      ctx.font = '9px ui-monospace, monospace';
-      ctx.textAlign = 'right';
-      // Right-aligned: the left edge is where the first block starts, and the
-      // label sat on top of the trace there.
-      if(hasFtp()) ctx.fillText('FTP ' + ftp + 'W', W - 4, ftpY - 4);
-      ctx.restore();
-
-      var px = (liveState.elapsedTotal / total) * W;
-      ctx.strokeStyle = 'rgba(' + CHART.ink + ',0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, H);
-      ctx.stroke();
-
-      if(!liveState.ranges) liveState.ranges = {};
-
-      // Cadence and HR get their own sticky ranges; power shares the block scale.
-      // Cadence is the least important of the three, so it's smoothed hardest
-      // and drawn faintest — it should read as context, not compete with power.
-      // Cadence rides in a compressed band low in the chart rather than
-      // spanning the full height — so it reads as quiet context at the foot of
-      // the plot instead of crossing the HR trace and the interval block tops.
-      var CAD_BAND = 0.30, CAD_FLOOR = 8;   // band height as a fraction of H; px off the bottom
-      var cadVals = smoothSeries(samples, 'cadence', SMOOTH_CADENCE);
-      var cadR = stickyRange(liveState.ranges, 'cad', cadVals, 50, 110, 3);
-      strokeSeries(ctx, samples, cadVals, W, H, total, CHART.cadence, 1.3, CADENCE_LINE_ALPHA, function(v){
-        return H - CAD_FLOOR - ((v - cadR.lo) / (cadR.hi - cadR.lo)) * (H * CAD_BAND);
-      });
-
-      var pwrVals = smoothSeries(samples, 'power', SMOOTH_POWER);
-      strokeSeries(ctx, samples, pwrVals, W, H, total, CHART.power, 1.9, 0.95, function(v){
-        return H - pctToBarH(ftp > 0 ? (v / ftp) * 100 : 0, H);
-      });
-
-      var hrVals = smoothSeries(samples, 'hr', SMOOTH_HR);
-      var hrR = stickyRange(liveState.ranges, 'hr', hrVals, 100, 170, 4);
-      strokeSeries(ctx, samples, hrVals, W, H, total, HR_LINE_COLOR, 1.8, 0.95, function(v){
-        return H - 6 - ((v - hrR.lo) / (hrR.hi - hrR.lo)) * (H - 12);
-      });
-
-      // Transient watt tags above each block while the intensity trims are being
-      // used — they show the wattage each leg is now asking for, then fade out.
-      var flashMs = (liveState.wattsFlashUntil || 0) - Date.now();
-      if(flashMs > 0 && hasFtp() && wattTags.length){
-        var fade = Math.min(1, flashMs / 300);     // ease out over the final 300ms
-        ctx.save();
-        ctx.font = '600 10px ui-monospace, "SF Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-        var restOnly = liveState.wattsFlashScope === 'rest';
-        wattTags.forEach(function(t){
-          if(restOnly && !t.rest) return;          // Rest trim: label only the recovery legs
-          // Width guard stops neighbouring tags colliding; rest legs are narrow
-          // but sparse (work legs carry no tag in this mode), so relax it there.
-          if(t.bw < (restOnly ? 6 : 24)) return;
-          var label = t.w + 'W';
-          var tw = ctx.measureText(label).width;
-          var ty = Math.max(12, t.y - 5);
-          var a = fade * (t.past ? 0.4 : 1);       // ridden legs dimmer
-          ctx.globalAlpha = a * 0.9;               // paper chip for legibility
-          ctx.fillStyle = 'rgba(' + (CHART.paper || '255,255,255') + ',0.9)';
-          roundRect(ctx, t.cx - tw / 2 - 5, ty - 11, tw + 10, 14, 4);
-          ctx.fill();
-          ctx.globalAlpha = a;
-          ctx.fillStyle = 'rgba(' + CHART.ink + ',0.92)';
-          ctx.fillText(label, t.cx, ty);
-        });
-        ctx.restore();
-      }
-    }catch(e){ console.error('Chart draw failed:', e); }
-  }
-
-  // Keeps the watt tags visible (and animating their fade) for a beat after the
-  // last intensity tap, then does one clean redraw to clear them.
-  var wattsFlashRaf = null;
+  // Blocks show their new watts for a beat after the last trim, then go back.
+  var wattsFlashTimer = null;
   function flashBlockWatts(scope){
     liveState.wattsFlashScope = scope || 'all';   // 'rest' labels only the recovery legs
     liveState.wattsFlashUntil = Date.now() + 1600;
-    if(wattsFlashRaf) return;
-    var step = function(){
-      drawLiveChart();
-      if(liveState.active && Date.now() < liveState.wattsFlashUntil){
-        wattsFlashRaf = requestAnimationFrame(step);
-      } else {
-        wattsFlashRaf = null;
-        if(liveState.active) drawLiveChart();
-      }
-    };
-    wattsFlashRaf = requestAnimationFrame(step);
+    if(wattsFlashTimer) clearTimeout(wattsFlashTimer);
+    drawLiveBlocks();
+    paintLive(0);
+    wattsFlashTimer = setTimeout(function(){
+      wattsFlashTimer = null;
+      if(liveState.active){ liveState.wattsFlashUntil = 0; drawLiveBlocks(); paintLive(0); }
+    }, 1650);
   }
 
-  window.addEventListener('resize', function(){
-    if(liveState.active){ setupLiveChartCanvas(); drawLiveChart(); }
-  });
-  // The chart wrap can change size without a window resize — the modal height
-  // settling, the readout rail rewrapping — which left the canvas taller than
-  // its box, so blocks overflowed the chart and spilled onto the "next" line.
-  // Lock the canvas to the wrap so it always fits exactly.
-  if(window.ResizeObserver && els.liveChartCanvas && els.liveChartCanvas.parentElement){
-    new ResizeObserver(function(){
-      if(liveState.active){ setupLiveChartCanvas(); drawLiveChart(); }
-    }).observe(els.liveChartCanvas.parentElement);
-  }
+  window.addEventListener('resize', layoutLive);
+  if(window.ResizeObserver) [LV.tank, LV.clk, LV.blocks].forEach(function(n){ new ResizeObserver(layoutLive).observe(n); });
 
   // ---- workout summary ----
   function computeSummary(samples){
@@ -1412,7 +1231,7 @@
     {z:'Z4', label:'Threshold',     hi:105, key:'threshold'},
     {z:'Z5', label:'VO\u2082max',        hi:120, key:'vo2'},
     {z:'Z6', label:'Anaerobic',     hi:150, key:'anaerobic'},
-    {z:'Z7', label:'Neuromuscular', hi:null, key:'anaerobic', color:'#FF3B30'}
+    {z:'Z7', label:'Neuromuscular', hi:null, key:'anaerobic', color:'#7450E0'}
   ];
   function powerZoneIndex(w){
     var f = rideFtp();
@@ -1528,7 +1347,7 @@
 
   // Theme-aware zone colours for the trace and rings (the pie table above
   // carries fixed hex values for the exported image).
-  var SM_PZ_VAR = ['var(--c-recovery)','var(--c-endurance)','var(--c-tempo)','var(--c-threshold)','var(--c-vo2)','var(--c-anaerobic)','#FF3B30'];
+  var SM_PZ_VAR = ['var(--c-recovery)','var(--c-endurance)','var(--c-tempo)','var(--c-threshold)','var(--c-vo2)','var(--c-anaerobic)','#7450E0'];
   var SM_HZ_VAR = ['var(--c-endurance)','var(--c-tempo)','var(--c-sweetspot)','var(--c-threshold)','var(--c-anaerobic)'];
   function smFocus(wo, secs){
     var f = focusZoneIndex(wo, secs);
@@ -1695,8 +1514,6 @@
     var flat = wo ? expandBlocks(wo.blocks).map(function(x){
       return {type:x.type, min:x.min, pct:x.pct, pctEnd:x.pctEnd, label:x.label, seconds:Math.round(x.min * 60)};
     }) : [];
-    var peak = 0;
-    flat.forEach(function(x){ if(x.pct !== null) peak = Math.max(peak, x.pct, x.pctEnd || 0); });
     liveState.workout = wo;
     liveState.flat = flat;
     liveState.totalSeconds = flat.reduce(function(a, x){ return a + x.seconds; }, 0) || s.samples.length;
@@ -1711,7 +1528,6 @@
     liveState.workFactor = 1;
     liveState.restFactor = 1;
     liveState.hasRest = false;
-    liveState.chartMaxPct = Math.max(105, Math.ceil((peak + 8) / 5) * 5);
     liveState.elapsedTotal = liveState.totalSeconds;
     liveState.active = false;
     showSummary();
@@ -1882,7 +1698,7 @@
   // that rather than to look balanced at full resolution.
   var IMG_W = 2000, IMG_H = 1500;
   var IMG_SANS = '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
-  var IMG_MONO = '"Cascadia Mono", "SF Mono", "Roboto Mono", Consolas, monospace';
+  var IMG_MONO = 'Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
 
   // Cuts a string down with an ellipsis until it fits the given width.
   function fitText(ctx, text, maxW){

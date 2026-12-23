@@ -1,14 +1,14 @@
 
   // Zone keys match library-gen.js so generated workouts drop straight in.
   var ZONES = {
-    recovery: {label:'Recovery',   color:'var(--c-recovery)',  hex:'#454C60'},
-    endurance:{label:'Endurance',  color:'var(--c-endurance)', hex:'#5B8DEF'},
-    tempo:    {label:'Tempo',      color:'var(--c-tempo)',     hex:'#49B4B0'},
-    sweetspot:{label:'Sweet Spot', color:'var(--c-sweetspot)', hex:'#E8B24D'},
-    threshold:{label:'Threshold',  color:'var(--c-threshold)', hex:'#F2764A'},
-    vo2:      {label:'VO2 Max',    color:'var(--c-vo2)',       hex:'#C77DFF'},
-    anaerobic:{label:'Anaerobic',  color:'var(--c-anaerobic)', hex:'#FF5D75'},
-    test:     {label:'Fitness test', color:'var(--c-test)',    hex:'#FF5D75'}
+    recovery: {label:'Recovery',   color:'var(--c-recovery)',  hex:'#6E6656'},
+    endurance:{label:'Endurance',  color:'var(--c-endurance)', hex:'#7F9FE0'},
+    tempo:    {label:'Tempo',      color:'var(--c-tempo)',     hex:'#5FB84C'},
+    sweetspot:{label:'Sweet Spot', color:'var(--c-sweetspot)', hex:'#FFD04F'},
+    threshold:{label:'Threshold',  color:'var(--c-threshold)', hex:'#FF8A30'},
+    vo2:      {label:'VO2 Max',    color:'var(--c-vo2)',       hex:'#F2465C'},
+    anaerobic:{label:'Anaerobic',  color:'var(--c-anaerobic)', hex:'#B968C9'},
+    test:     {label:'Fitness test', color:'var(--c-test)',    hex:'#B968C9'}
   };
   // Order used for the focus filter. Tests sit last and get a distinct chip.
   var FILTER_ZONES = ['endurance','tempo','sweetspot','threshold','vo2','anaerobic','test'];
@@ -243,11 +243,8 @@
     hrLabel: document.getElementById('hrLabel'),
     bleWarning: document.getElementById('bleWarning'),
     livePlayer: document.getElementById('livePlayer'),
-    liveWorkoutName: document.getElementById('liveWorkoutName'),
     liveSegmentLabel: document.getElementById('liveSegmentLabel'),
     trPower: document.getElementById('trPower'),
-    trPowerBar: document.getElementById('trPowerBar'),
-    trIntervalTime: document.getElementById('trIntervalTime'),
     trHr: document.getElementById('trHr'),
     trTarget: document.getElementById('trTarget'),
     trIntensity: document.getElementById('trIntensity'),
@@ -258,17 +255,8 @@
     restMinus: document.getElementById('restMinus'),
     restPlus: document.getElementById('restPlus'),
     trRest: document.getElementById('trRest'),
-    liveAvgRow: document.getElementById('liveAvgRow'),
-    avgPower: document.getElementById('avgPower'),
-    avgHr: document.getElementById('avgHr'),
-    avgCad: document.getElementById('avgCad'),
-    trGrid: document.getElementById('trGrid'),
     rcLanding: document.getElementById('rcLanding'),
-    settingsBtn: document.getElementById('settingsBtn'),
     liveFullscreenBtn: document.getElementById('liveFullscreenBtn'),
-    liveSettings: document.getElementById('liveSettings'),
-    settingsClose: document.getElementById('settingsClose'),
-    layoutOpts: document.getElementById('layoutOpts'),
     trTotalTime: document.getElementById('trTotalTime'),
     trCadence: document.getElementById('trCadence'),
     liveTestNote: document.getElementById('liveTestNote'),
@@ -288,7 +276,6 @@
     waitingPowerChip: document.getElementById('waitingPowerChip'),
     waitingStartBtn: document.getElementById('waitingStartBtn'),
     waitingCancelBtn: document.getElementById('waitingCancelBtn'),
-    liveChartCanvas: document.getElementById('liveChartCanvas'),
     liveNext: document.getElementById('liveNext'),
     liveEndBtn: document.getElementById('liveEndBtn'),
     liveSkipBtn: document.getElementById('liveSkipBtn'),

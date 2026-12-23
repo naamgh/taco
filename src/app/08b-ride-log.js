@@ -144,8 +144,6 @@
       var flat = wo ? expandBlocks(wo.blocks).map(function(x){
         return {type:x.type, min:x.min, pct:x.pct, pctEnd:x.pctEnd, label:x.label, seconds:Math.round(x.min * 60)};
       }) : [];
-      var peak = 0;
-      flat.forEach(function(x){ if(x.pct !== null) peak = Math.max(peak, x.pct, x.pctEnd || 0); });
       liveState.workout = wo;
       liveState.flat = flat;
       liveState.totalSeconds = flat.reduce(function(a, x){ return a + x.seconds; }, 0) || r.samples.length;
@@ -161,7 +159,6 @@
       liveState.workFactor = 1;
       liveState.restFactor = 1;
       liveState.hasRest = false;
-      liveState.chartMaxPct = Math.max(105, Math.ceil((peak + 8) / 5) * 5);
       liveState.elapsedTotal = liveState.totalSeconds;
       liveState.active = false;
       els.logModal.style.display = 'none';
@@ -544,7 +541,7 @@
     return typeSpec(r.type).label;
   }
   function dockThumb(r){
-    if(r.type === 'indoor' && r.key && typeof byKey === 'function'){ var wo = byKey(r.key); if(wo && typeof thumbSvg === 'function') return thumbSvg(wo); }
+    if(r.type === 'indoor' && r.key && typeof byKey === 'function'){ var wo = byKey(r.key); if(wo && typeof thumbSvg === 'function') return thumbSvg(wo, 62, 42); }
     if(r.route && typeof routeSvg === 'function') return routeSvg(decodePolyline(r.route), 64, 42);
     return '';
   }
@@ -777,7 +774,7 @@
     return '<svg class="route-map" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Route map">' +
       '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<circle cx="' + X(0).toFixed(1) + '" cy="' + Y(0).toFixed(1) + '" r="3.2" fill="var(--ok)"/>' +
-      '<circle cx="' + X(last).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="3.2" fill="var(--c-anaerobic)"/>' +
+      '<circle cx="' + X(last).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="3.2" fill="var(--danger)"/>' +
       '</svg>';
   }
 

@@ -60,11 +60,11 @@
   // 169-186 / 187+), which they reproduce to the beat. The odd decimals are
   // what make the bpm land exactly; the % column rounds them for display.
   var HR_ZONES = [
-    {z:'Z1', label:'Endurance',  lo:0,    hi:59.4, color:'#5B8DEF'},
-    {z:'Z2', label:'Moderate',   lo:59.4, hi:78.6, color:'#49B4B0'},
-    {z:'Z3', label:'Tempo',      lo:78.6, hi:88,   color:'#E8B24D'},
-    {z:'Z4', label:'Threshold',  lo:88,   hi:97.4, color:'#F2764A'},
-    {z:'Z5', label:'Anaerobic',  lo:97.4, hi:null, color:'#FF5D75'}
+    {z:'Z1', label:'Endurance',  lo:0,    hi:59.4, color:'#7F9FE0'},
+    {z:'Z2', label:'Moderate',   lo:59.4, hi:78.6, color:'#5FB84C'},
+    {z:'Z3', label:'Tempo',      lo:78.6, hi:88,   color:'#FFD04F'},
+    {z:'Z4', label:'Threshold',  lo:88,   hi:97.4, color:'#FF8A30'},
+    {z:'Z5', label:'Anaerobic',  lo:97.4, hi:null, color:'#F2465C'}
   ];
   function hrZoneIndex(bpm){
     var m = rideMaxHr();

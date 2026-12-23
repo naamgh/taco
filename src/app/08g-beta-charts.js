@@ -174,7 +174,7 @@
   function btDrawPower(acts){
     var cv = document.getElementById('btPcCv'); if(!cv) return;
     var pw = btPower(acts), faint = cssVar('--text-faint'), strong = cssVar('--text-strong');
-    var okC = cssVar('--ok'), badC = cssVar('--c-anaerobic');
+    var okC = cssVar('--ok'), badC = cssVar('--danger');
     if(btView === 'change'){
       var W = cv.clientWidth || 600, H = 200, ctx = setupCanvas(cv, W, H), pt = 20, pb = 22, rows = pw.rows, n = rows.length;
       var ps = pw.both.map(function(r){ return r.pct; });

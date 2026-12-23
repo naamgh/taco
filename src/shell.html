@@ -587,114 +587,73 @@
       </div>
     </div>
 
-    <div class="live-top">
-      <p class="live-workout-name" id="liveWorkoutName"></p>
-      <p class="live-segment-label" id="liveSegmentLabel"></p>
-      <div class="live-top-actions">
-        <button class="live-fs-btn" id="liveFullscreenBtn" type="button" aria-label="Full screen">
-          <svg class="ico-fs-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/></svg>
-          <svg class="ico-fs-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v3a1 1 0 0 1-1 1H4M16 4v3a1 1 0 0 0 1 1h3M8 20v-3a1 1 0 0 0-1-1H4M16 20v-3a1 1 0 0 1 1-1h3"/></svg>
-        </button>
-        <button class="live-cog-btn" id="settingsBtn" type="button" aria-label="Readout layout">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15M12 12h8.5" stroke-linecap="round"/></svg>
-        </button>
-        <button class="live-end-btn" id="liveEndBtn">End</button>
-      </div>
-    </div>
-
-    <div class="tr-grid" id="trGrid">
-      <div class="tr-cell" data-m="power">
-        <span class="tr-label">Power</span>
-        <span class="tr-val" id="trPower">—</span>
-        <div class="tr-bar-track"><div class="tr-bar-fill" id="trPowerBar"></div></div>
-      </div>
-      <div class="tr-cell hero" data-m="interval">
-        <span class="tr-label">Interval</span>
-        <span class="tr-sub tr-next" id="liveNext"></span>
-        <span class="tr-val" id="trIntervalTime">00:00</span>
-      </div>
-      <div class="tr-cell" data-m="hr">
-        <span class="tr-label">Heart Rate</span>
-        <span class="tr-val" id="trHr">—</span>
-      </div>
-      <div class="tr-cell" data-m="target">
-        <span class="tr-label">Target</span>
-        <span class="tr-val" id="trTarget">—</span>
-      </div>
-      <div class="tr-cell" data-m="total">
-        <span class="tr-label">Elapsed</span>
-        <span class="tr-val" id="trTotalTime">00:00</span>
-      </div>
-      <div class="tr-cell hero" data-m="cadence">
-        <span class="tr-label">Cadence</span>
-        <span class="tr-val" id="trCadence">—</span>
-      </div>
-    </div>
-
-    <p class="live-test-note" id="liveTestNote" style="display:none;">This is your test effort — the trainer is left in resistance mode so you can push past your old FTP. Pace it evenly.</p>
-    <!-- Per-segment coaching, for workouts that carry it. -->
-    <p class="live-cue" id="liveCue" style="display:none;" aria-live="polite"></p>
-
-    <div class="live-chart-wrap">
-      <canvas id="liveChartCanvas"></canvas>
-    </div>
-    <div class="live-chart-legend">
-      <span><i class="leg-dot" style="background:var(--line-power)"></i>Power</span>
-      <span><i class="leg-dot" style="background:#FF453A"></i>Heart rate</span>
-      <span><i class="leg-dot" style="background:var(--line-cadence)"></i>Cadence</span>
-    </div>
-
-    <!-- Intensity trim: ERG holds the plan, these scale it up or down. Overall
-         scales the whole ride; Rest adds a separate trim to the recovery legs
-         between work sets. Averages for the ridden metrics sit on the right.
-         Clear of Skip/Pause so a mid-effort tap can't land on them. -->
-    <div class="live-cue-row">
-      <div class="live-steppers">
-        <div class="live-intensity" id="liveIntensity">
-          <button class="li-btn" id="intMinus" type="button" aria-label="Decrease overall intensity">&#8722;</button>
-          <span class="li-readout">
-            <svg class="li-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13.5 2 5 13.2h5l-1.6 8.8L18.5 10h-5z"/></svg>
-            <span class="li-val" id="trIntensity">100%</span>
-          </span>
-          <button class="li-btn" id="intPlus" type="button" aria-label="Increase overall intensity">+</button>
+    <!-- The ride. The tank's colour is the zone and its level is the time left
+         in the interval. #lvDry is the real screen; 06-live-player clones it
+         into #lvWet, which is clipped to the liquid so the ink can flip. -->
+    <div class="lv-tank" id="lvTank">
+      <div class="lv-face lv-dry" id="lvDry">
+        <div class="lv-top">
+          <div class="lv-title">
+            <h2 class="lv-seg" id="liveSegmentLabel" data-f="seg"></h2>
+            <p class="lv-next" id="liveNext" data-f="next"></p>
+            <p class="live-cue" id="liveCue" data-f="cue" style="display:none;" aria-live="polite"></p>
+            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. The trainer is left in resistance mode so you can push past your old FTP. Pace it evenly.</p>
+          </div>
+          <div class="live-top-actions">
+            <button class="lv-pill live-fs-btn" id="liveFullscreenBtn" type="button" aria-label="Full screen">
+              <svg class="ico-fs-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/></svg>
+              <svg class="ico-fs-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v3a1 1 0 0 1-1 1H4M16 4v3a1 1 0 0 0 1 1h3M8 20v-3a1 1 0 0 0-1-1H4M16 20v-3a1 1 0 0 1 1-1h3"/></svg>
+            </button>
+            <button class="lv-pill" id="liveEndBtn" type="button">End</button>
+          </div>
         </div>
-        <div class="live-intensity live-rest" id="liveRest">
-          <button class="li-btn" id="restMinus" type="button" aria-label="Decrease recovery intensity">&#8722;</button>
-          <span class="li-readout">
-            <span class="li-rlabel">Rest</span>
-            <span class="li-val" id="trRest">100%</span>
-          </span>
-          <button class="li-btn" id="restPlus" type="button" aria-label="Increase recovery intensity">+</button>
+
+        <div class="lv-clk" id="lvClk" role="timer" aria-label="Time left in this interval"><span data-f="clk"></span></div>
+
+        <div class="lv-plots">
+          <div class="lv-plot" data-plot="hr">
+            <div class="lv-g"><svg aria-hidden="true"></svg></div>
+            <div class="lv-num"><span>Heart rate</span><b id="trHr" data-f="hr">&#8212;</b><small data-f="hrAvg"></small></div>
+          </div>
+          <div class="lv-plot" data-plot="cadence">
+            <div class="lv-g"><svg aria-hidden="true"></svg></div>
+            <div class="lv-num"><span>Cadence</span><b id="trCadence" data-f="cad">&#8212;</b><small data-f="cadAvg"></small></div>
+          </div>
+          <p class="lv-axis"><span>5 min ago</span><span>Now</span></p>
+        </div>
+
+        <div class="lv-bot">
+          <div class="lv-nums">
+            <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
+            <div class="lv-num"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
+          </div>
+          <!-- ERG holds the plan; these scale it. Effort scales the whole ride,
+               Rest is an extra trim on the recoveries between efforts. -->
+          <div class="lv-trims">
+            <div class="lv-trim" id="liveIntensity" data-c="effort">
+              <button class="lv-pill" id="intMinus" type="button" aria-label="Decrease effort">&#8722;</button>
+              <span>Effort <b id="trIntensity" data-f="effort">100%</b></span>
+              <button class="lv-pill" id="intPlus" type="button" aria-label="Increase effort">+</button>
+            </div>
+            <div class="lv-trim" id="liveRest" data-c="rest">
+              <button class="lv-pill" id="restMinus" type="button" aria-label="Decrease recovery effort">&#8722;</button>
+              <span>Rest <b id="trRest" data-f="rest">100%</b></span>
+              <button class="lv-pill" id="restPlus" type="button" aria-label="Increase recovery effort">+</button>
+            </div>
+          </div>
+          <div class="lv-ctl">
+            <button class="lv-pill" id="liveSkipBtn" type="button">Skip</button>
+            <button class="lv-pill" id="livePauseBtn" type="button" data-f="pause">Pause</button>
+          </div>
         </div>
       </div>
-      <div class="live-avgs" id="liveAvgRow">
-        <span class="la-cap">Avg</span>
-        <span class="la-m"><span class="la-l">Power</span> <span class="la-v" id="avgPower">&#8212;</span></span>
-        <span class="la-m"><span class="la-l">HR</span> <span class="la-v" id="avgHr">&#8212;</span></span>
-        <span class="la-m"><span class="la-l">Cadence</span> <span class="la-v" id="avgCad">&#8212;</span></span>
-      </div>
     </div>
 
-    <div class="live-controls">
-      <button class="live-btn" id="liveSkipBtn">Skip</button>
-      <button class="live-btn live-btn-primary" id="livePauseBtn">Pause</button>
-    </div>
-
-    <!-- Display settings: pick the readout layout. Overlays the player. -->
-    <div class="live-settings" id="liveSettings" hidden>
-      <div class="ls-card">
-        <div class="ls-head">
-          <h3>Display</h3>
-          <button class="ls-done" id="settingsClose" type="button">Done</button>
-        </div>
-        <div class="ls-label">Readout layout</div>
-        <div class="ls-opts" id="layoutOpts">
-          <button class="ls-opt" type="button" data-layout="ic">Interval + Cadence</button>
-          <button class="ls-opt" type="button" data-layout="hc">Heart Rate + Cadence</button>
-          <button class="ls-opt" type="button" data-layout="ih">Interval + Heart Rate</button>
-          <button class="ls-opt" type="button" data-layout="even">Even grid</button>
-        </div>
-      </div>
+    <!-- The whole workout as blocks. The ridden part fades. -->
+    <div class="lv-strip">
+      <span id="trTotalTime">0:00</span>
+      <div class="lv-blocks" id="lvBlocks" role="img" aria-label="The whole workout"><div class="lv-past" id="lvPast"></div><div class="lv-ahead" id="lvAhead"></div><i id="lvHead"></i></div>
+      <span id="lvTotal"></span>
     </div>
   </div>
 </div>
