@@ -209,7 +209,7 @@
   .rail-logo{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none;}
   .rail-name{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media(min-width:901px){
-    .side-head .hamburger, .side-head .conn-status{display:none;}
+    .side-head .hamburger{display:none;}
     .rail-brand{display:flex;}
   }
   .rail-nav{display:flex;flex-direction:column;gap:2px;padding:8px 10px 6px;flex:none;}
@@ -237,28 +237,7 @@
   .tbn:hover{background:var(--bg-card-hover);}
   .tbn-l{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);font-weight:600;}
   .tbn b{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);}
-  .tb-conns{gap:14px;}
-  .tb-conn{display:flex;align-items:center;gap:6px;}
-  .tbc-l{font-size:12px;font-weight:600;color:var(--text-dim);}
-  .tb-conn .device-dot{width:7px;height:7px;}
-  .tb-conn .conn-strava{color:var(--text-faint);}
 
-  /* Connections chip: three "ghost" icons. A device reads as off by being faint
-     (no loud red ×); when it connects the icon goes full-ink with a small dot. */
-  .tb-conns-chip{display:flex;align-items:center;gap:15px;background:none;border:0;padding:6px 2px;cursor:pointer;color:var(--text-faint);}
-  .tb-ind{position:relative;display:flex;align-items:center;color:var(--text-faint);opacity:.38;transition:opacity .18s ease,color .18s ease;}
-  .tb-ind svg{width:15px;height:15px;display:block;}
-  .tb-ind .device-dot{display:none;}                      /* off: no mark at all */
-  .tb-ind:has(.device-dot.on),
-  .tb-ind:has(.device-dot.strava){opacity:1;color:var(--text-strong);}
-  .tb-ind:has(.device-dot.on) .device-dot,
-  .tb-ind:has(.device-dot.strava) .device-dot{display:block;position:absolute;right:-3px;top:-2px;width:5px;height:5px;background:var(--ok);box-shadow:none;}
-  .tb-ind:has(.device-dot.retry){opacity:.8;color:var(--text-dim);}
-  .tb-ind:has(.device-dot.retry) .device-dot{display:block;position:absolute;right:-3px;top:-2px;width:5px;height:5px;background:var(--warn);box-shadow:none;}
-  .tb-ind:has(.device-dot.strava) .device-dot{background:#FC4C02;}   /* Strava logged-in keeps its mark colour */
-  .tb-conns-chip:hover .tb-ind{opacity:.6;}
-  .tb-conns-chip:hover .tb-ind:has(.device-dot.on),
-  .tb-conns-chip:hover .tb-ind:has(.device-dot.strava){opacity:1;}
 
   /* FTP: its own chip — outlined, small text value; opens the numbers editor. */
   .tb-ftp-chip{display:inline-flex;align-items:baseline;gap:7px;background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--text-dim);}
@@ -285,26 +264,6 @@
     #sideMenu .menu-rider .ftp-chip .num-display{font-family:var(--display);font-size:20px;font-weight:500;color:var(--text-strong);}
     #sideMenu .menu-wkg{font-family:var(--display);color:var(--text-dim);}
     #sideMenu .menu-wkg b{font-family:var(--display);color:var(--text-strong);}
-    /* Connections: a flat hairline list with ghost icons (matching the top-bar
-       connections chip) — faint when off, full-ink when connected. No boxes, no
-       loud red; the action word sits quiet on the right and brightens on hover. */
-    #sideMenu .conn-list{gap:0;}
-    #sideMenu .conn-row{border:0;border-top:1px solid var(--border-soft);border-radius:0;background:none;padding:14px 2px;}
-    #sideMenu .conn-row:first-child{border-top:0;}
-    #sideMenu .conn-row:hover{background:none;}
-    #sideMenu .cr-left{gap:12px;}
-    #sideMenu .cr-icon{color:var(--text-faint);opacity:.4;transition:opacity .15s ease,color .15s ease;}
-    #sideMenu .conn-row.on .cr-icon{opacity:1;color:var(--text-strong);}
-    #sideMenu .conn-row.on .cr-strava-mark{color:#FC4C02;opacity:1;}
-    #sideMenu .cr-name{font-family:var(--display);font-size:13px;color:var(--text);}
-    #sideMenu .conn-row.idle .cr-name{color:var(--text-dim);}
-    #sideMenu .cr-action{font-family:var(--display);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:400;}
-    #sideMenu .conn-row.idle .cr-action{color:var(--text-faint);font-weight:400;}   /* was shouty red */
-    #sideMenu .conn-row.on .cr-action{color:var(--text-faint);}                      /* "Disconnect": quiet until hover */
-    #sideMenu .conn-row.busy .cr-action{color:var(--text-dim);}
-    #sideMenu .conn-strava:not(.on) .cr-action{color:#FC4C02;font-weight:500;}        /* "Log In": the Strava action */
-    #sideMenu .conn-row:hover .cr-action{color:var(--text-strong);}
-    #sideMenu .conn-strava:not(.on):hover .cr-action{color:#FC4C02;}
 
     #keypadOverlay .keypad-panel{font-family:var(--display);border-radius:12px;}
     #keypadOverlay .kp-label{font-family:var(--display);font-size:11px;letter-spacing:.05em;color:var(--text-faint);}
@@ -501,23 +460,9 @@
      trainer, heart rate and Strava. Reuses the .device-dot states (grey off,
      green on, orange Strava). Click opens the Menu. Relocates into the
      workouts header on mobile. */
-  .conn-status{
-    display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;flex:none;
-    background:var(--bg-card);border:1px solid var(--border);border-radius:8px;
-    color:var(--text-faint);cursor:pointer;
-  }
-  .conn-status:hover{background:var(--bg-card-hover);color:var(--text-dim);border-color:var(--accent);}
-  .conn-item{display:flex;align-items:center;gap:4px;}
-  .conn-item svg{display:block;}
-  .conn-status .device-dot{width:6px;height:6px;}
   /* In the sidebar head (desktop/tablet) the indicators sit bare — no chip -
      with slightly larger glyphs. The chip only survives where it relocates
      into the busy workouts header on mobile. */
-  .side-head .conn-status{background:none;border:0;padding:0;height:auto;gap:14px;}
-  .side-head .conn-status:hover{background:none;color:var(--text);}
-  .side-head .conn-item{gap:5px;}
-  .side-head .conn-item svg{width:17px;height:17px;}
-  .side-head .conn-status .device-dot{width:7px;height:7px;}
 
   /* Sidebar foot: the two views — Calendar and Charts. */
   .side-foot{flex:none;padding:10px 14px 12px;border-top:1px solid var(--border-soft);display:flex;gap:6px;}
@@ -668,7 +613,6 @@
      desktop grid keeps its 3 columns and the sidebar footer Cal/Charts. */
   .mtabs{display:none;}
   /* The sidebar-head connection indicator stays icon + dot (no names). */
-  .conn-name{display:none;}
   /* On desktop the filter host is empty (filters live in the sidebar). */
   .list-filters:empty{display:none;}
   .detail-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;}
@@ -1261,7 +1205,6 @@
   .list-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none;}
   .list-actions .icon-btn{width:30px;height:30px;border-radius:8px;}
   /* On mobile the connection indicator relocates here, into the header. */
-  .list-actions .conn-status{height:30px;}
 
   /* Collapsed to nothing until the magnifier is pressed. */
   .search-box{
@@ -1623,34 +1566,6 @@
 
 
   /* ---------- CONNECTIONS ---------- */
-  /* Three stacked rows: identity (icon + type, or the device / athlete name
-     once connected) on the left, status-or-action on the right. Scanning down
-     the column reads every connection at a glance. */
-  .conn-list{display:flex;flex-direction:column;gap:6px;}
-  .conn-row{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
-    background:var(--bg-card);border:1px solid var(--border);border-radius:10px;
-    padding:9px 12px;cursor:pointer;font-family:inherit;text-align:left;
-  }
-  .conn-row:hover{background:var(--bg-card-hover);border-color:var(--accent);}
-  .conn-row[disabled]{cursor:progress;}
-  .cr-left{display:flex;align-items:center;gap:9px;min-width:0;}
-  .cr-icon{width:18px;height:18px;flex:none;display:block;color:var(--text-dim);}
-  .conn-row.on .cr-icon{color:var(--text);}
-  .cr-strava-mark{color:#FC4C02;}
-  .cr-name{
-    font-size:12.5px;font-weight:600;color:var(--text);min-width:0;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .conn-row.idle .cr-name{color:var(--text-dim);}
-  .cr-action{
-    flex:none;font-size:12px;font-weight:600;color:var(--text-faint);
-    white-space:nowrap;letter-spacing:-0.01em;
-  }
-  /* Not connected shouts (red); connect / disconnect / log stay quiet. */
-  .conn-row.idle .cr-action{color:var(--text-dim);font-weight:600;}   /* quiet, not a red alarm */
-  .conn-row.busy .cr-action{color:var(--warn);}
-  .conn-strava:not(.on) .cr-action{color:#FC4C02;font-weight:650;}   /* "Log In" is the action, not an error */
 
   /* Status dots — used by the desktop sidebar-head indicator (#connStatus). */
   .device-dot{width:8px;height:8px;border-radius:50%;background:var(--text-faint);flex:none;}
@@ -3168,22 +3083,7 @@
     .sheet-done{background:none;border:1px solid var(--text-strong);color:var(--text-strong);font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-weight:500;}
     .sheet-done:hover{background:var(--text-strong);color:var(--bg);}
 
-    /* Connections (the relocated #sideMenu in the Menu sheet) — same flat
-       hairline rows + ghost icons as desktop. */
     #sideMenu .menu-sec-h{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:500;}
-    #sideMenu .conn-list{gap:0;}
-    #sideMenu .conn-row{border:0;border-top:1px solid var(--border-soft);border-radius:0;background:none;padding:15px 2px;}
-    #sideMenu .conn-row:first-child{border-top:0;}
-    #sideMenu .conn-row:active{background:none;}
-    #sideMenu .cr-left{gap:12px;}
-    #sideMenu .cr-icon{color:var(--text-faint);opacity:.4;}
-    #sideMenu .conn-row.on .cr-icon{opacity:1;color:var(--text-strong);}
-    #sideMenu .conn-row.on .cr-strava-mark{color:#FC4C02;opacity:1;}
-    #sideMenu .cr-name{font-family:var(--display);font-size:14px;color:var(--text);}
-    #sideMenu .conn-row.idle .cr-name{color:var(--text-dim);}
-    #sideMenu .cr-action{font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);font-weight:400;}
-    #sideMenu .conn-row.idle .cr-action,#sideMenu .conn-row.on .cr-action{color:var(--text-faint);}
-    #sideMenu .conn-strava:not(.on) .cr-action{color:#FC4C02;font-weight:500;}
 
     /* ---------- Find (landing) ---------- */
     .find-panel{font-family:var(--display);}
@@ -3413,7 +3313,7 @@
   .lm-switch{display:none;}
   html[data-mode="log"] #trendsCloseBtn,
   html[data-mode="log"] #logCloseBtn{display:none;}
-  html[data-mode="log"] #tbConns .tb-ind:not(.tb-ind-strava){display:none;}
+  html[data-mode="log"] .gear-tiles{display:none;}html[data-mode="log"] .gear-strava{margin-top:0;}
   html[data-mode="log"] .rn-item[data-view="workouts"]::after{content:" \2197";}
   @media(max-width:900px){
     html[data-mode="log"] .lm-switch{display:flex;align-items:flex-end;gap:22px;flex:none;margin:0 0 14px;border-bottom:1px solid var(--border);font-family:var(--display);}
@@ -3816,11 +3716,7 @@
     .you-pane .ftp-chip::after{width:34px;font:500 15px var(--sans);color:var(--text-faint);content:"W";}
     .you-pane .ftp-chip[data-num="maxhr"]::after{content:"bpm";}.you-pane .ftp-chip[data-num="weight"]::after{content:"kg";}
     .you-pane .menu-wkg{border:0;background:none;padding:12px 0 0;text-align:left;font-size:15px;}
-    .you-pane .menu-test{height:52px;border-radius:26px;font-size:16px;margin-top:18px;}
-    .you-pane #sideMenu .conn-row{padding:16px 0;border-top:0;border-bottom:1px solid var(--border);}
-    .you-pane #sideMenu .cr-name{font:500 16px var(--sans);color:var(--text-strong);}
-    .you-pane #sideMenu .cr-action{font:500 14px var(--sans);text-transform:none;letter-spacing:0;color:var(--text-dim);}
-    .you-pane #sideMenu .conn-row.on .cr-action{color:var(--text-dim);}
+    .you-pane .menu-test{display:none;}   /* the Ride tab's Fitness tests chip covers it */
     .you-pane .menu-about{flex-direction:column;}
     .you-pane .menu-about::before{content:"Settings";font:400 28px/1.1 var(--head);color:var(--text-strong);margin-bottom:6px;}
     .you-pane .menu-about .menu-item{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;font:500 16px var(--sans);color:var(--text-strong);}
@@ -3878,7 +3774,6 @@
     .tb-ftp-chip{height:40px;align-items:center;padding:0 18px;border:1.5px solid var(--border);border-radius:20px;}
     .tb-ftp-chip .tb-ftp-l{font:500 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
     .tb-ftp-chip b{font:400 24px/1 var(--head);}
-    .tb-ind svg{width:19px;height:19px;}
     .tb-more-menu,.df-pop,.sort-menu{border-radius:16px;padding:8px;}
     .tb-more-menu .util-btn,.tb-more-menu .util-btn span,.dfo{font:500 15px var(--sans);}
     .dfo{padding:10px 12px;border-radius:10px;}
@@ -4026,10 +3921,6 @@
     #sideMenu .ftp-chip::after{width:32px;font:500 14px var(--sans);color:var(--text-faint);content:"W";}
     #sideMenu .ftp-chip[data-num="maxhr"]::after{content:"bpm";}#sideMenu .ftp-chip[data-num="weight"]::after{content:"kg";}
     #sideMenu .menu-test{height:50px;border-radius:25px;font-size:15px;margin-top:16px;}
-    #sideMenu .conn-row{padding:16px 0;border-top:0;border-bottom:1px solid var(--border);}
-    #sideMenu .cr-name{font:500 16px var(--sans);color:var(--text-strong);}
-    #sideMenu .cr-action{font:500 14px var(--sans)!important;letter-spacing:0;text-transform:none;}
-    #sideMenu .cr-icon{opacity:.8;}
 
     /* the start screen, laid out for a wide window */
     #liveWaiting{border-radius:0;padding:min(9vh,84px) max(40px,calc((100% - 1200px)/2)) 40px!important;
@@ -4187,6 +4078,59 @@
     .sum-nums b{font-size:40px;}.sum-main{padding-top:14px;gap:14px;}.sum-hero{margin-top:14px;}
   }
 
+  /* ---------- YOUR GEAR ----------
+     Trainer and heart rate as two tiles that fill with colour once connected.
+     The bolt pulses with each pedal stroke (--bolt) and the heart with each beat
+     (--beat); both are set on the root by 04b-gear.js. */
+  .gear button,.tb-gear{font-family:var(--sans);cursor:pointer;}
+  .gear-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .gear-tile{--tc:var(--c-tempo);--ti:var(--on-tempo);display:flex;flex-direction:column;align-items:flex-start;min-width:0;height:164px;padding:15px 17px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);text-align:left;font-size:15px;font-weight:500;transition:background-color .3s,color .3s,border-color .3s;}
+  .gear-tile.gear-hr{--tc:var(--c-vo2);--ti:var(--on-vo2);}
+  .gear-tile:not(:disabled):hover,.gear-strava:hover{border-color:var(--text-strong);}
+  .gear-tile.on,.gear-tile.on:hover{background:var(--tc);border-color:var(--tc);color:var(--ti);}
+  .gear-tile.none{color:var(--text-dim);cursor:default;}
+  .gear-top{display:flex;align-items:center;justify-content:space-between;width:100%;height:24px;}
+  .gear-bolt,.gear-heart{width:23px;height:23px;flex:none;display:none;fill:currentColor;transform-origin:50% 55%;}
+  .gear-tile.on :is(.gear-bolt,.gear-heart){display:block;}
+  .gear-big{margin-top:auto;font:400 38px/1 var(--head);max-width:100%;}
+  .gear-big small{margin-left:4px;font:500 15px var(--sans);}
+  .gear-tile:is(.wait,.none) .gear-big{font-size:30px;}
+  .gear-tile.on .gear-big{font-size:34px;}
+  .gear-tile.ask .gear-big{font-size:27px;}
+  .gear-tile.num .gear-big{font-size:68px;line-height:.88;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .gear-tile.wait .gear-big,.tb-gear.wait #tbGearText{animation:gearWait 1.4s ease-in-out infinite;}
+  .gear-name{max-width:100%;margin-top:8px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .gear-name:empty{display:none;}
+  .gear-strava{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;margin-top:10px;padding:0 17px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text-strong);font-size:15px;font-weight:500;text-align:left;}
+  .gear-strava svg{width:19px;height:19px;flex:none;color:#FC4C02;}
+  .gear-act{margin-left:auto;font-weight:400;color:var(--text-dim);}
+  .gear-strava:not(.on) .gear-act{font-weight:600;color:var(--text-strong);}
+  .gear button:focus-visible,.tb-gear:focus-visible{outline:2px solid var(--text-strong);outline-offset:3px;}
+  .tb-gear{display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:1.5px solid var(--text-strong);border-radius:20px;background:none;color:var(--text-strong);font-size:14px;font-weight:600;white-space:nowrap;}
+  .tb-gear:hover{background:var(--bg-card-hover);}
+  .tb-gear.on{background:var(--text-strong);color:var(--bg);}
+  .tb-gear.on:hover{opacity:.88;}
+  .tb-gear :is(.gear-bolt,.gear-heart){width:17px;height:17px;}
+  .tb-gear.has-t .gear-bolt,.tb-gear.has-h .gear-heart{display:block;}
+  .tb-gear b{min-width:1.25em;font:400 23px/1 var(--head);font-variant-numeric:tabular-nums;}
+  .tb-gear b:empty{display:none;}
+  .gear-bolt{animation:gearBolt var(--bolt,2s) ease-out infinite;}
+  .gear-heart{animation:gearBeat var(--beat,1s) cubic-bezier(.3,0,.3,1) infinite;}
+  @keyframes gearBolt{0%{transform:scale(1.26) rotate(-5deg);opacity:1;}14%{opacity:.5;}24%{transform:scale(1.08);opacity:1;}60%,92%{transform:none;opacity:.62;}100%{transform:scale(1.26) rotate(-5deg);opacity:1;}}
+  @keyframes gearBeat{0%,45%,100%{transform:none;}15%{transform:scale(1.24);}30%{transform:scale(.97);}}
+  @keyframes gearWait{50%{opacity:.42;}}
+  @media(prefers-reduced-motion:reduce){.gear-bolt,.gear-heart,.gear-tile.wait .gear-big,.tb-gear.wait #tbGearText{animation:none;}}
+  @media(min-width:901px){
+    #sideMenu.show-conns{width:392px;padding:16px;border-radius:26px;}
+    #sideMenu.show-conns .menu-sec-h{display:none;}
+    body[data-deskview] #sideMenu{z-index:125;}   /* over the full-page Calendar and Fitness, under the keypad */
+  }
+  @media(max-width:900px){
+    .you-pane .gear{margin-top:8px;}
+    .you-pane .gear-tile{height:158px;}
+    .you-pane .gear button{-webkit-tap-highlight-color:transparent;}
+  }
+
 </style>
 <script>
   // Apply the saved theme before anything paints, so there's no flash of the
@@ -4219,26 +4163,6 @@
         <span class="rail-logo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l4-7 4 3 4-8 4 5"/></svg></span>
         <span class="rail-name">Indoor Console</span>
       </span>
-      <!-- Connections at a glance: a status dot beside each of trainer, heart
-           rate and Strava. Click opens the Menu to connect / manage. Relocates
-           into the workouts header on mobile (the sidebar is hidden there). -->
-      <button class="conn-status" id="connStatus" type="button" title="Connections" aria-label="Connections - open menu">
-        <span class="conn-item">
-          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="6" cy="16.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="16.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 16.5l3.6-7h5.2l3.2 7M12.2 16.5l2.6-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="conn-name" id="connTrainerName">Trainer</span>
-          <span class="device-dot" id="connTrainerDot"></span>
-        </span>
-        <span class="conn-item">
-          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 20S3.6 15 3.6 9.3A4.3 4.3 0 0112 7.1a4.3 4.3 0 018.4 2.2C20.4 15 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-          <span class="conn-name" id="connHrName">Heart rate</span>
-          <span class="device-dot" id="connHrDot"></span>
-        </span>
-        <span class="conn-item">
-          <svg class="conn-strava" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="currentColor"/></svg>
-          <span class="conn-name" id="connStravaName">Strava</span>
-          <span class="device-dot" id="connStravaDot"></span>
-        </span>
-      </button>
     </div>
 
     <!-- Desktop primary nav: swaps the content area between the workout browser,
@@ -4287,37 +4211,24 @@
 
       <section class="menu-sec menu-sec-conns">
         <h3 class="menu-sec-h">Connections</h3>
-        <!-- Three stacked rows: identity on the left (icon + type, or the device
-             name / athlete once connected), status-or-action on the right, so a
-             glance down the column reads every connection at once. -->
-        <div class="conn-list">
-          <button class="conn-row" id="trainerBtn" type="button">
-            <span class="cr-left">
-              <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="6" cy="16.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
-                <circle cx="18" cy="16.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
-                <path d="M6 16.5l3.6-7h5.2l3.2 7M9.6 9.5h-2M12.2 16.5l2.6-7M13.4 6.3l1.6-.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span class="cr-name" id="trainerLabel">Trainer</span>
-            </span>
-            <span class="cr-action" id="trainerAction">Not Connected</span>
-          </button>
-          <button class="conn-row" id="hrBtn" type="button">
-            <span class="cr-left">
-              <svg class="cr-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 20.4S3.6 15.2 3.6 9.3A4.3 4.3 0 0112 7.1a4.3 4.3 0 018.4 2.2c0 5.9-8.4 11.1-8.4 11.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                <path d="M6.2 12.4h2.9l1.4-2.6 1.9 4.6 1.6-3.2 1 1.2h2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span class="cr-name" id="hrLabel">Heart Rate</span>
-            </span>
-            <span class="cr-action" id="hrAction">Not Connected</span>
-          </button>
-          <button class="conn-row conn-strava" id="stravaBtn" type="button">
-            <span class="cr-left">
-              <svg class="cr-icon cr-strava-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="#FC4C02"/></svg>
-              <span class="cr-name" id="stravaLabel">Strava</span>
-            </span>
-            <span class="cr-action" id="stravaAction">Log In</span>
+        <!-- Two tiles that fill with colour and show live numbers once connected
+             (04b-gear.js), and a quieter strip for Strava. -->
+        <div class="gear">
+          <div class="gear-tiles">
+            <button class="gear-tile gear-trainer" id="trainerBtn" type="button">
+              <span class="gear-top"><span>Trainer</span><svg class="gear-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 1.8 4.4 13.4a.8.8 0 0 0 .63 1.3h5.2l-1.5 7.1c-.14.68.72 1.12 1.17.6l9.7-11.9a.8.8 0 0 0-.62-1.3h-5.4l1.2-6.9c.11-.66-.74-1.04-1.18-.5z"/></svg></span>
+              <span class="gear-big"><span id="trainerAction">Connect</span><small id="trainerUnit"></small></span>
+              <span class="gear-name" id="trainerLabel"></span>
+            </button>
+            <button class="gear-tile gear-hr" id="hrBtn" type="button">
+              <span class="gear-top"><span>Heart rate</span><svg class="gear-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6.2a4.9 4.9 0 0 1 9 2.7C21 15.4 12 21 12 21z"/></svg></span>
+              <span class="gear-big"><span id="hrAction">Connect</span><small id="hrUnit"></small></span>
+              <span class="gear-name" id="hrLabel"></span>
+            </button>
+          </div>
+          <button class="gear-strava" id="stravaBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="currentColor"/></svg>
+            <span id="stravaLabel">Strava</span><span class="gear-act" id="stravaAction">Log in</span>
           </button>
         </div>
       </section>
@@ -4406,12 +4317,9 @@
   <div class="topbar" id="topBar">
     <span class="tb-page" id="tbPage">Workouts</span>
     <div class="tb-right">
-      <!-- Device connections at a glance: ghosted icons that light (ink + a small
-           dot) when connected. Opens the Connections panel. -->
-      <button class="tb-conns-chip" id="tbConns" type="button" aria-label="Device connections">
-        <span class="tb-ind" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="16.5" r="3.1"/><circle cx="18" cy="16.5" r="3.1"/><path d="M6 16.5l3.6-7h5.2l3.2 7M12.2 16.5l2.6-7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="device-dot" id="tbTrainerDot"></span></span>
-        <span class="tb-ind" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20S3.6 15 3.6 9.3A4.3 4.3 0 0112 7.1a4.3 4.3 0 018.4 2.2C20.4 15 12 20 12 20z" stroke-linejoin="round"/></svg><span class="device-dot" id="tbHrDot"></span></span>
-        <span class="tb-ind tb-ind-strava" aria-hidden="true"><svg class="conn-strava" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="currentColor"/></svg><span class="device-dot" id="tbStravaDot"></span></span>
+      <!-- One button for trainer and heart rate; opens the tiles (04b-gear.js). -->
+      <button class="tb-gear" id="tbConns" type="button">
+        <svg class="gear-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 1.8 4.4 13.4a.8.8 0 0 0 .63 1.3h5.2l-1.5 7.1c-.14.68.72 1.12 1.17.6l9.7-11.9a.8.8 0 0 0-.62-1.3h-5.4l1.2-6.9c.11-.66-.74-1.04-1.18-.5z"/></svg><span id="tbGearText">Connect your gear</span><svg class="gear-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6.2a4.9 4.9 0 0 1 9 2.7C21 15.4 12 21 12 21z"/></svg><b id="tbGearHr"></b>
       </button>
       <!-- FTP — its own chip; opens the numbers editor (FTP / Max HR / Weight). -->
       <button class="tb-ftp-chip" id="tbFtpChip" type="button" aria-label="FTP, tap to edit">
@@ -4630,7 +4538,7 @@
     <div>
       <h4>Before a ride</h4>
       <ol>
-        <li>Wake the trainer and strap, then click the <b>bike</b> and <b>heart</b> tiles and pick them from the list. Click a connected tile to disconnect.</li>
+        <li>Wake the trainer and strap, then open <b>Connect your gear</b> (the You tab on a phone), click the two tiles and pick them from the list. Click a connected tile twice to disconnect.</li>
         <li><b>Log in</b> to Strava once and rides can be uploaded straight from the summary.</li>
         <li>Set your <b>FTP</b> and <b>max HR</b> from the FTP button, or the You tab on a phone (Fitness tests can find your FTP for you) — every target scales from FTP.</li>
         <li>Filter by time, zone, spice or shape; ★ marks favourites.</li>
@@ -4662,7 +4570,7 @@
       <h4>Good to know</h4>
       <ul>
         <li>Use <b>Chrome or Edge</b> — Bluetooth pairing isn't available in Firefox or Safari.</li>
-        <li><b>Skip the picker next time:</b> enable <code>chrome://flags/#enable-web-bluetooth-new-permissions-backend</code>, relaunch, connect once — from then on the app finds your trainer and strap by itself when you open it (the tiles show <i>Looking…</i>).</li>
+        <li><b>Skip the picker next time:</b> enable <code>chrome://flags/#enable-web-bluetooth-new-permissions-backend</code>, relaunch, connect once — from then on the app finds your trainer and strap by itself when you open it (the tiles show <i>Looking</i>).</li>
         <li>Chilli rating is heat <i>within</i> a focus area, not across them: a 🌶🌶🌶🌶🌶 sweet spot ride is still easier than a 🌶 threshold ride.</li>
         <li><b>Sweet Spot</b> is a training focus, not a Strava zone — those rides show as Tempo/Threshold (Z3/Z4) time on Strava. See the <b>?</b> next to FTP.</li>
         <li>Est. avg power and Normalised on a workout are what the plan asks for at your FTP, not a prediction of your ride.</li>
@@ -5119,13 +5027,6 @@
     viewNext: document.getElementById('viewNext'),
     filtersToggle: document.getElementById('filtersToggle'),
     listFilters: document.getElementById('listFilters'),
-    connStatus: document.getElementById('connStatus'),
-    connTrainerDot: document.getElementById('connTrainerDot'),
-    connHrDot: document.getElementById('connHrDot'),
-    connStravaDot: document.getElementById('connStravaDot'),
-    connTrainerName: document.getElementById('connTrainerName'),
-    connHrName: document.getElementById('connHrName'),
-    connStravaName: document.getElementById('connStravaName'),
     searchBtn: document.getElementById('searchBtn'),
     sortBtn: document.getElementById('sortBtn'),
     sortMenu: document.getElementById('sortMenu'),
@@ -5138,6 +5039,11 @@
     resultCount: document.getElementById('resultCount'),
     noResults: document.getElementById('noResults'),
     trainerBtn: document.getElementById('trainerBtn'),
+    trainerUnit: document.getElementById('trainerUnit'),
+    hrUnit: document.getElementById('hrUnit'),
+    tbConns: document.getElementById('tbConns'),
+    tbGearText: document.getElementById('tbGearText'),
+    tbGearHr: document.getElementById('tbGearHr'),
     trainerAction: document.getElementById('trainerAction'),
     hrAction: document.getElementById('hrAction'),
     themeToggle: document.getElementById('themeToggle'),
@@ -6455,11 +6361,6 @@
   if(els.filterSheet) els.filterSheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeSheet(els.filterSheet); });
   if(els.filtersFab) els.filtersFab.addEventListener('click', function(){ openSheet(els.filterSheet); });
 
-  if(els.connStatus) els.connStatus.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(mqMobile.matches) setMobileTab('you');
-    else if(els.menuBtn) els.menuBtn.click();
-  });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     var open = document.querySelector('.sheet.open');
@@ -7208,8 +7109,6 @@
   function checkBleSupport(){
     if(bleAvailable()) return;
     els.bleWarning.style.display = 'block';
-    els.trainerBtn.disabled = true;
-    els.hrBtn.disabled = true;
     if(navigator.bluetooth && window.isSecureContext && !bluetoothPermitted()){
       els.bleWarning.textContent = 'This page is running inside an embedded frame, which blocks Bluetooth — open the app in its own Chrome or Edge tab to pair a trainer.';
     } else if(location.protocol === 'file:'){
@@ -7544,74 +7443,87 @@
       ' — check the device is awake, not paired to another app, and in range.';
   }
 
-  // One device row: `name` is the left identity (device name once paired, else
-  // the type), `action` is the right status/action, `dotClass` still feeds the
-  // desktop head indicator.
-  function deviceChipState(state, fallback){
-    var name = (state.device && state.device.name) || fallback;
-    if(state.connected)    return {name:name,     action:'Disconnect',    dotClass:'on', on:true};
-    if(state.busy)         return {name:fallback, action:'Connecting…',   dotClass:'retry', busy:true};
-    if(state.reconnecting) return {name:fallback, action:'Reconnecting…', dotClass:'retry', reconnecting:true};
-    if(state.looking)      return {name:fallback, action:'Looking…',      dotClass:'retry', looking:true};
-    return {name:fallback, action:'Connect', dotClass:'off', idle:true};
-  }
-
-  function paintDeviceButton(btn, nameEl, actionEl, s, longName){
-    btn.classList.toggle('on', !!s.on);
-    btn.classList.toggle('idle', !!s.idle);
-    btn.classList.toggle('busy', !!s.busy || !!s.reconnecting || !!s.looking);
-    btn.disabled = !!s.busy;
-    btn.title = s.on ? (longName + ' connected — tap to disconnect')
-              : s.looking ? ('Listening for your ' + (longName === 'Trainer' ? 'trainer' : longName) + ' — tap to pick a different one')
-              : ('Connect ' + (longName === 'Trainer' ? 'trainer' : longName));
-    btn.setAttribute('aria-label', btn.title);
-    nameEl.textContent = s.name;
-    actionEl.textContent = s.action;
-  }
-
-  // Keep the mobile connection bar's labels short: a device name past ~13
-  // chars is trimmed with an ellipsis so three fit across a phone.
-  function connShort(name){
-    name = (name || '').trim();
-    return name.length > 13 ? name.slice(0, 12).trim() + '…' : name;
-  }
-
   function updateDeviceUI(){
-    var t = deviceChipState(trainerState, 'Trainer');
-    var h = deviceChipState(hrState, 'Heart Rate');
-    paintDeviceButton(els.trainerBtn, els.trainerLabel, els.trainerAction, t, 'Trainer');
-    paintDeviceButton(els.hrBtn, els.hrLabel, els.hrAction, h, 'HR monitor');
-    // The desktop head connection indicator mirrors the trainer + HR dots
-    // (Strava's dot is painted by updateStravaUI).
-    if(els.connTrainerDot) els.connTrainerDot.className = 'device-dot ' + t.dotClass;
-    if(els.connHrDot) els.connHrDot.className = 'device-dot ' + h.dotClass;
-    if(els.connTrainerName) els.connTrainerName.textContent = connShort(t.name || 'Trainer');
-    if(els.connHrName) els.connHrName.textContent = connShort(h.name || 'Heart rate');
-    if(els.connStatus){
-      els.connStatus.title = 'Trainer ' + (trainerState.connected ? 'on' : 'off') +
-        ', heart rate ' + (hrState.connected ? 'on' : 'off') + ' - open menu';
-    }
-    // Mobile: the Menu tab wears a red dot when a ride device (trainer or HR)
-    // isn't paired, so "not connected" is loud without a status bar.
+    paintGear();   // 04b-gear
     refreshWaitingOverlay();
   }
 
-  els.trainerBtn.addEventListener('click', function(){
-    if(trainerState.connected && trainerState.device){
-      trainerState.userDisconnected = true;   // don't auto-retry a deliberate disconnect
-      trainerState.device.gatt.disconnect();
-    } else {
-      connectTrainer();
+
+  // ---------- YOUR GEAR ----------
+  // The two connection tiles (desktop panel and the phone's You page) and the
+  // one button in the desktop top bar. A connected tile fills with colour and
+  // shows live numbers, so you can see the gear works before starting a ride.
+  // The bolt pulses with your pedal strokes, the heart with your heart rate.
+  var GEAR_ASK_MS = 3500;
+  function gearPart(s, live){
+    if(s.connected)    return {state:'on', text:live};
+    if(s.busy)         return {state:'wait', text:'Connecting'};
+    if(s.reconnecting) return {state:'wait lost', text:'Lost it, retrying'};
+    if(s.looking)      return {state:'wait', text:'Looking'};
+    return {state:bleAvailable() ? 'off' : 'off none', text:bleAvailable() ? 'Connect' : 'Not in this browser'};
+  }
+  function gearSet(el, text){ if(el && el.textContent !== text) el.textContent = text; }
+  // Only touch the speed when it really changes: resetting it restarts the pulse.
+  function gearPulse(name, sec){
+    var root = document.documentElement, had = parseFloat(root.style.getPropertyValue(name));
+    if(!had || Math.abs(had - sec) / had > 0.06) root.style.setProperty(name, sec.toFixed(2) + 's');
+  }
+  function paintGearTile(btn, big, unit, name, s, part, num, what){
+    var ask = !!s.askOff && s.connected;
+    btn.className = 'gear-tile gear-' + what + ' ' + part.state + (ask ? ' ask' : num ? ' num' : '');
+    btn.disabled = !!s.busy || !bleAvailable();
+    gearSet(big, ask ? 'Tap again to disconnect' : part.text);
+    gearSet(unit, num && !ask ? (what === 'trainer' ? 'W' : 'bpm') : '');
+    gearSet(name, s.connected && !ask ? ((s.device && s.device.name) || 'Connected') : '');
+    var label = what === 'trainer' ? 'trainer' : 'heart rate';
+    btn.setAttribute('aria-label', s.connected ? (ask ? 'Tap again to disconnect ' : 'Disconnect ') + label : part.state === 'off' ? 'Connect ' + label : (label.charAt(0).toUpperCase() + label.slice(1) + ': ' + part.text));
+  }
+  function paintGear(){
+    if(!els.trainerBtn) return;
+    var t = trainerState, h = hrState;
+    var fresh = t.connected && liveReadouts.trainerAtMs && now() - liveReadouts.trainerAtMs < 3000;
+    var pw = fresh && liveReadouts.power > 5 ? Math.round(liveReadouts.power) : 0;
+    var bpm = h.connected && liveReadouts.hr > 0 ? Math.round(liveReadouts.hr) : 0;
+    var cad = fresh && liveReadouts.cadence > 20 ? liveReadouts.cadence : 0;
+    var tp = gearPart(t, pw ? String(pw) : 'Ready'), hp = gearPart(h, bpm ? String(bpm) : 'Ready');
+    gearPulse('--bolt', cad ? 60 / cad : 2);
+    gearPulse('--beat', bpm ? 60 / bpm : 1);
+    paintGearTile(els.trainerBtn, els.trainerAction, els.trainerUnit, els.trainerLabel, t, tp, pw, 'trainer');
+    paintGearTile(els.hrBtn, els.hrAction, els.hrUnit, els.hrLabel, h, hp, bpm, 'hr');
+
+    var b = els.tbConns; if(!b) return;
+    var text, wait = false;
+    if(LOG_MODE) text = stravaConnected() ? 'Strava connected' : 'Connect Strava';
+    else if(t.connected && h.connected) text = 'Ready to ride';
+    else if(t.reconnecting || h.reconnecting){ text = (t.reconnecting ? 'Trainer' : 'Heart rate') + ' lost, retrying'; wait = true; }
+    else if(t.busy || h.busy){ text = 'Connecting'; wait = true; }
+    else if(t.looking || h.looking){ text = t.connected ? 'Looking for heart rate' : h.connected ? 'Looking for trainer' : 'Looking for your gear'; wait = true; }
+    else text = t.connected ? 'Connect heart rate' : h.connected ? 'Connect trainer' : 'Connect your gear';
+    b.className = 'tb-gear' + (!LOG_MODE && t.connected && h.connected ? ' on' : '') + (wait ? ' wait' : '') +
+      (t.connected && !LOG_MODE ? ' has-t' : '') + (h.connected && !LOG_MODE ? ' has-h' : '');
+    gearSet(els.tbGearText, text);
+    gearSet(els.tbGearHr, bpm ? String(bpm) : '');
+  }
+  // A stray tap from the bike shouldn't drop the trainer, so disconnecting
+  // takes a second tap.
+  function gearTap(s, connect){
+    if(!(s.connected && s.device)){ connect(); return; }
+    clearTimeout(s.askOff);
+    if(!s.askOff){
+      s.askOff = setTimeout(function(){ s.askOff = 0; paintGear(); }, GEAR_ASK_MS);
+      paintGear(); return;
     }
-  });
-  els.hrBtn.addEventListener('click', function(){
-    if(hrState.connected && hrState.device){
-      hrState.userDisconnected = true;
-      hrState.device.gatt.disconnect();
-    } else {
-      connectHr();
-    }
-  });
+    s.askOff = 0;
+    s.userDisconnected = true;   // don't auto-retry a deliberate disconnect
+    s.device.gatt.disconnect();
+    paintGear();
+  }
+  els.trainerBtn.addEventListener('click', function(){ gearTap(trainerState, connectTrainer); });
+  els.hrBtn.addEventListener('click', function(){ gearTap(hrState, connectHr); });
+  // Live numbers while something is connected and the page is in view.
+  setInterval(function(){
+    if((trainerState.connected || hrState.connected) && !document.hidden && !liveState.active) paintGear();
+  }, 500);
 
   // ============================================================
   // STRAVA (OAuth + upload, all from the page)
@@ -7801,11 +7713,11 @@
   function updateStravaUI(){
     var on = stravaConnected();
     var first = on ? (((strava.athlete && strava.athlete.name) || '').trim().split(/\s+/)[0]) : '';
-    // The Strava row: athlete's first name + "Log Out" when connected, else
-    // "Strava" + "Log In".
-    els.stravaLabel.textContent = on ? (first || 'Strava') : 'Strava';
-    if(els.stravaAction) els.stravaAction.textContent = on ? 'Log Out' : 'Log In';
+    // The Strava strip: whose account it is, and the way in or out.
+    els.stravaLabel.textContent = on ? 'Strava' + (first ? ', ' + first : '') : 'Strava';
+    if(els.stravaAction) els.stravaAction.textContent = on ? 'Log out' : 'Log in';
     els.stravaBtn.classList.toggle('on', on);
+    paintGear();
     els.stravaBtn.title = on ? 'Logged in to Strava — tap to log out' : 'Log in with Strava';
     // The summary's Strava button stays visible whether or not we're connected —
     // when disconnected it reads "Connect & sync to" and runs the connect-then-post
@@ -7815,8 +7727,6 @@
       els.summaryStravaBtn.style.display = (typeof liveState !== 'undefined' && liveState.stravaActivityId) ? 'none' : '';
       els.summaryStravaText.textContent = on ? 'Sync to' : 'Connect & sync to';
     }
-    if(els.connStravaDot) els.connStravaDot.className = 'device-dot ' + (on ? 'on' : 'off');
-    if(els.connStravaName) els.connStravaName.textContent = first || 'Strava';
     // The readiness card is gated on a Strava connection — repaint it so the
     // connect prompt and the scores swap as the session comes and goes.
     if(typeof refreshReadiness === 'function') refreshReadiness();
@@ -14061,20 +13971,13 @@
     if(tbConns && sideMenu) tbConns.addEventListener('click', function(e){ e.stopPropagation(); openDeskMenu('conns', tbConns); });
 
     // Keep the top bar in step without touching every update site: mirror the
-    // connection dots (class changes) and the number fields.
+    // number fields.
     function syncTopbar(){
-      function mirror(src, dst){ var s = document.getElementById(src), d = document.getElementById(dst); if(s && d) d.className = s.className; }
-      mirror('connTrainerDot', 'tbTrainerDot');
-      mirror('connHrDot', 'tbHrDot');
-      mirror('connStravaDot', 'tbStravaDot');
       function num(inp, out){ var i = document.getElementById(inp), o = document.getElementById(out); if(!i || !o) return; var v = (i.value || '').trim(); o.textContent = v ? v : '—'; }
       num('ftpInput', 'tbFtp');
       num('maxHrInput', 'tbHr');
       num('weightInput', 'tbWt');
     }
-    ['connTrainerDot','connHrDot','connStravaDot'].forEach(function(id){
-      var el2 = document.getElementById(id); if(el2) new MutationObserver(syncTopbar).observe(el2, {attributes:true, attributeFilter:['class']});
-    });
     ['ftpInput','maxHrInput','weightInput'].forEach(function(id){
       var el2 = document.getElementById(id); if(el2){ el2.addEventListener('input', syncTopbar); el2.addEventListener('change', syncTopbar); }
     });
