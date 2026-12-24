@@ -1821,6 +1821,64 @@
     .lv-trim{margin-left:-6px;}.lv-trim .lv-pill{width:42px;height:42px;}
   }
 
+  /* ERG or Resistance (06c-resistance.js). --inv is the ink's opposite: the page
+     on the dry face, the zone colour in the liquid. */
+  .lv-face{--inv:var(--bg);}
+  .lv-wet{--inv:var(--z);}
+  .lv-mode{display:inline-flex;flex:none;padding:3px;border:1.5px solid currentColor;border-radius:24px;}
+  .lv-mode button{height:35px;padding:0 13px;border:0;border-radius:19px;background:none;color:inherit;font:600 14px/1 var(--sans);cursor:pointer;}
+  .lv-mode b{font:inherit;}
+  .lv-mode .on{background:currentColor;}
+  .lv-mode .on b{color:var(--inv);}
+  .lv-mode button:focus-visible{outline:2px solid currentColor;outline-offset:4px;}
+  .lv-mode.locked button:not(.on){opacity:.35;cursor:default;}
+  .lv-nums .lv-hill{display:none;min-width:62px;text-align:center;}
+  .lv-hill b{min-width:0!important;}
+  .res .lv-hill{display:block;}
+  .res .lv-trim{gap:6px;margin-left:0;align-self:flex-start;align-items:center;}
+  .needle [data-f="pwAvg"]{font-size:15px;font-weight:600;opacity:1;}
+  .lv-needle{display:none;position:relative;height:34px;}
+  .needle .lv-needle{display:block;}
+  .needle .lv-bot{flex-wrap:wrap;}
+  .needle .lv-needle{flex:0 0 100%;}
+  .lv-needle i{position:absolute;top:9px;left:0;right:0;height:16px;border-radius:8px;background:currentColor;opacity:.17;}
+  .lv-needle i:nth-child(2){left:41.8%;right:41.8%;border-radius:4px;opacity:.42;}
+  .lv-needle i:last-child{top:0;left:50%;right:auto;width:8px;height:34px;margin-left:-4px;border-radius:4px;opacity:1;transition:left .5s linear;}
+  @media(max-width:1180px){.res .lv-nums{gap:22px;}}
+  @media(max-width:760px),(max-aspect-ratio:1/1){
+    .needle .lv-bot{flex-wrap:nowrap;}
+    .needle .lv-needle{flex:none;}
+    .res .lv-nums{gap:18px;}
+    .res .lv-trim{margin-left:auto;}
+    .res .lv-trim .lv-pill{width:48px;height:48px;}
+    .lv-nums .lv-hill{min-width:50px;}
+    .lv-ctl .lv-pill{padding:0 8px;}
+    .lv-mode button{height:39px;padding:0 12px;}
+  }
+  @media(max-height:740px) and (max-aspect-ratio:1/1){
+    .needle .lv-plots{row-gap:8px;padding:0;}
+    .needle .lv-plots .lv-num b{font-size:32px;margin:0;}
+    .needle .lv-needle{height:26px;}
+    .needle .lv-needle i{top:7px;height:12px;}
+    .needle .lv-needle i:last-child{top:0;height:26px;}
+    .needle .lv-bot{gap:9px;}
+  }
+  @media(max-width:374px){
+    .res .lv-nums{gap:10px;}
+    .res .lv-trim{gap:3px;}
+    .res .lv-trim .lv-pill{width:44px;height:44px;}
+    .lv-mode button{padding:0 9px;font-size:13px;}
+  }
+  @media(max-height:520px) and (min-aspect-ratio:1/1){
+    .lv-needle{height:16px;margin-bottom:-14px;}
+    .lv-needle i{top:4px;height:8px;}
+    .lv-needle i:last-child{height:16px;}
+    .needle .lv-num [data-f="pwAvg"]{display:block;font-size:12px;}
+    .lv-mode button{height:29px;padding:0 10px;font-size:13px;}
+    .res .lv-trim .lv-pill{width:42px;height:42px;}
+    .lv-nums .lv-hill{min-width:42px;}
+  }
+
   /* ---------- FIRST-RUN FTP PROMPT ---------- */
   .intro-card{
     width:100%;max-width:520px;margin:auto;background:var(--bg-card);
@@ -4256,7 +4314,7 @@
             <h2 class="lv-seg" id="liveSegmentLabel" data-f="seg"></h2>
             <p class="lv-next" id="liveNext" data-f="next"></p>
             <p class="live-cue" id="liveCue" data-f="cue" style="display:none;" aria-live="polite"></p>
-            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. The trainer is left in resistance mode so you can push past your old FTP. Pace it evenly.</p>
+            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly, using your gears or the hill.</p>
           </div>
           <div class="live-top-actions">
             <button class="lv-pill live-fs-btn" id="liveFullscreenBtn" type="button" aria-label="Full screen">
@@ -4281,19 +4339,23 @@
         </div>
 
         <div class="lv-bot">
+          <!-- Resistance mode: how far the power is from the target. -->
+          <div class="lv-needle" aria-hidden="true"><i></i><i></i><i data-f="needle"></i></div>
           <div class="lv-nums">
             <div class="lv-num lv-el"><span>Elapsed</span><b id="trTotalTime" data-f="el">0:00</b><small data-f="total"></small></div>
             <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
             <div class="lv-num lv-tgt"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
-            <!-- ERG holds the plan; this scales the whole ride. -->
+            <!-- ERG: scales the whole ride. Resistance: moves the hill. -->
             <div class="lv-trim" id="liveIntensity" data-c="effort" role="group" aria-label="Effort">
               <button class="lv-pill" id="intMinus" type="button" aria-label="Easier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5L12 19l6.5-6.5"/></svg></button>
+              <div class="lv-num lv-hill"><span>Hill</span><b data-f="hill">Flat</b><small></small></div>
               <button class="lv-pill" id="intPlus" type="button" aria-label="Harder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
             </div>
           </div>
           <div class="lv-ctl">
             <button class="lv-pill" id="liveSkipBtn" type="button">Skip</button>
             <button class="lv-pill" id="livePauseBtn" type="button" data-f="pause">Pause</button>
+            <div class="lv-mode" id="liveMode" data-c="mode" role="group" aria-label="Trainer mode"><button type="button" data-mode="erg"><b>ERG</b></button><button type="button" data-mode="res"><b>Resistance</b></button></div>
           </div>
         </div>
         <!-- The whole workout as a skyline along the bottom, inside the liquid. -->
@@ -6658,6 +6720,7 @@
   var FTMS_SERVICE = 0x1826;
   var INDOOR_BIKE_DATA_CHAR = 0x2ad2;
   var FTMS_CONTROL_POINT = 0x2ad9;
+  var FTMS_FEATURE = 0x2acc, FTMS_LEVEL_RANGE = 0x2ad6;
   var HR_SERVICE = 0x180d;
   var HR_MEASUREMENT_CHAR = 0x2a37;
 
@@ -6740,7 +6803,14 @@
     updateLiveReadoutsUI();
   }
 
-  async function ftmsWrite(opcode, paramBytes){
+  // One write at a time: Bluetooth refuses a second while one is in flight, and
+  // quick presses of the hill or effort buttons would otherwise be lost.
+  var ftmsLast = Promise.resolve();
+  function ftmsWrite(opcode, paramBytes){
+    var run = function(){ return ftmsWriteNow(opcode, paramBytes); };
+    return (ftmsLast = ftmsLast.then(run, run));
+  }
+  async function ftmsWriteNow(opcode, paramBytes){
     if(!trainerState.controlChar) return;
     var buf = new Uint8Array(1 + (paramBytes ? paramBytes.length : 0));
     buf[0] = opcode;
@@ -6764,6 +6834,46 @@
     var buf = new Uint8Array(2);
     new DataView(buf.buffer).setInt16(0, val, true);
     try{ await ftmsWrite(0x05, buf); }catch(e){}
+  }
+
+  // Resistance mode: a hill, in percent. Trainers that can simulate a road get
+  // the grade with ordinary tyres and wind (Crr 0.004, Cw 0.51, no wind). The
+  // rest get a plain resistance level, a share of whatever range they report.
+  async function setHill(pct){
+    if(trainerState.canHill !== false){
+      var buf = new Uint8Array(6), v = new DataView(buf.buffer);
+      v.setInt16(0, 0, true);
+      v.setInt16(2, Math.round(pct * 100), true);
+      v.setUint8(4, 40);
+      v.setUint8(5, 51);
+      try{ await ftmsWrite(0x11, buf); return; }catch(e){}
+    }
+    await setHillLevel(pct);
+  }
+  async function setHillLevel(pct){
+    var r = trainerState.levels || {min:0, max:100}, b = new Uint8Array(2);
+    new DataView(b.buffer).setInt16(0, Math.round((r.min + (r.max - r.min) * (0.15 + pct / HILL_MAX * 0.65)) * 10), true);
+    try{ await ftmsWrite(0x04, b); }catch(e){}
+  }
+  // What the trainer says it can do. Unknown counts as yes: the reply to the
+  // first hill settles it (onFtmsReply).
+  async function readTrainerFeatures(service){
+    trainerState.canHill = null; trainerState.levels = null;
+    try{
+      var f = await (await service.getCharacteristic(FTMS_FEATURE)).readValue();
+      trainerState.canHill = !!(f.getUint32(4, true) & 0x2000);
+    }catch(e){}
+    try{
+      var r = await (await service.getCharacteristic(FTMS_LEVEL_RANGE)).readValue();
+      trainerState.levels = {min:r.getInt16(0, true) / 10, max:r.getInt16(2, true) / 10};
+    }catch(e){}
+  }
+  // Replies read [0x80, the command, 1 = done]. A hill turned down becomes a level.
+  function onFtmsReply(e){
+    var v = e.target.value;
+    if(!v || v.byteLength < 3 || v.getUint8(0) !== 0x80 || v.getUint8(1) !== 0x11 || v.getUint8(2) === 1) return;
+    trainerState.canHill = false;
+    if(liveState.active && !liveState.paused && rideMode(liveState.flat[liveState.idx]) === 'res') setHillLevel(hill);
   }
 
   // Not every trainer puts FTMS in its advertising packet, so if the filtered
@@ -6795,7 +6905,8 @@
     bikeChar.addEventListener('characteristicvaluechanged', handleBikeData);
     try{
       trainerState.controlChar = await service.getCharacteristic(FTMS_CONTROL_POINT);
-      try{ await trainerState.controlChar.startNotifications(); }catch(e){}
+      try{ await trainerState.controlChar.startNotifications(); trainerState.controlChar.addEventListener('characteristicvaluechanged', onFtmsReply); }catch(e){}
+      await readTrainerFeatures(service);
     }catch(e){ trainerState.controlChar = null; }
     trainerState.connected = true;
     trainerState.reconnecting = false;
@@ -7655,6 +7766,8 @@
     liveState.laps = [];
     liveState.lapStartSec = 0;
     liveState.workFactor = 1;
+    liveState.resSec = 0;
+    hill = 0;
     liveState.rampBelow = 0;
     liveState.rampFailedAtStep = null;
     liveState.idleSec = 0;
@@ -8046,7 +8159,8 @@
   function applyCurrentTarget(){
     var step = liveState.flat[liveState.idx];
     if(!step) return;
-    if(trainerState.connected && trainerState.controlChar && step.type !== 'test'){
+    if(trainerState.connected && trainerState.controlChar){
+      if(rideMode(step) === 'res'){ setHill(hill); liveState.lastErgWatts = null; return; }
       var w = targetWatts(step);
       setErgTarget(w);
       liveState.lastErgWatts = w;
@@ -8059,7 +8173,7 @@
   function updateRampTarget(){
     var step = liveState.flat[liveState.idx];
     if(!step || !isRamp(step)) return;
-    if(!(trainerState.connected && trainerState.controlChar) || step.type === 'test') return;
+    if(!(trainerState.connected && trainerState.controlChar) || rideMode(step) === 'res') return;
     var w = targetWatts(step);
     if(w === null) return;
     if(liveState.lastErgWatts === null || Math.abs(w - liveState.lastErgWatts) >= ERG_RAMP_STEP_W){
@@ -8078,6 +8192,7 @@
   function adjustOverall(deltaPct){
     if(!liveState.active || liveState.phase !== 'running') return;
     if(intensityLocked()) return;
+    if(rideMode(liveState.flat[liveState.idx]) === 'res'){ moveHill(deltaPct); return; }   // the same buttons, moving the hill
     var next = Math.round(liveState.workFactor * 100) + deltaPct;
     next = Math.max(INTENSITY_MIN, Math.min(INTENSITY_MAX, next));
     if(next === Math.round(liveState.workFactor * 100)) return;
@@ -8152,6 +8267,7 @@
         cadence: liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : null,
         hr: liveReadouts.hr
       });
+      if(rideMode(liveState.flat[liveState.idx]) === 'res') liveState.resSec++;
       stepped = true;
       if(liveState.remaining <= 0){
         advanceLiveStep();
@@ -8361,6 +8477,7 @@
   function updateLiveReadoutsUI(){
     if(!liveState.active) return;
     lvNum('pw', liveReadouts.power);
+    paintNeedle();
     lvNum('hr', liveReadouts.hr);
     lvNum('cad', liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : null);
   }
@@ -8417,7 +8534,8 @@
     lvPut('tgtNote', note.join(', '));
     lvShow('test', step.pct === null ? els.liveTestNote.textContent : '');
 
-    lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked || step.pct === null); });
+    lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked); });
+    paintRideMode(step);
 
     var cue = step.pct === null ? '' : (step.cue || '');
     if(cue !== liveState.shownCue){
@@ -8448,7 +8566,7 @@
       if(x.hr != null){ hS += x.hr; hC++; }
       if(x.cadence != null && x.cadence > 0){ cS += x.cadence; cC++; }
     }
-    lvPut('pwAvg', pC ? 'avg ' + Math.round(pS / pC) : '');
+    if(needleTarget() === null) lvPut('pwAvg', pC ? 'avg ' + Math.round(pS / pC) : '');   // otherwise it says under or over
     lvPut('hrAvg', hC ? 'avg ' + Math.round(hS / hC) : liveReadouts.hr === null ? 'Not connected' : '');
     lvPut('cadAvg', cC ? 'avg ' + Math.round(cS / cC) : '');
   }
@@ -8767,6 +8885,7 @@
         ftp: liveState.ftp || null,
         maxHr: liveState.maxHr || null,
         rpe: liveState.rpe || null,
+        resSec: liveState.resSec || 0,
         savedId: liveState.savedId || null,
         upload: !!uploadIntent
       }));
@@ -8792,6 +8911,7 @@
     liveState.ftp = s.ftp || null;
     liveState.maxHr = s.maxHr || null;
     liveState.rpe = s.rpe || null;
+    liveState.resSec = s.resSec || 0;
     liveState.savedId = s.savedId || null;   // already in the log; don't save it twice
     liveState.stravaActivityId = null;
     liveState.workFactor = 1;
@@ -9680,6 +9800,85 @@
 
 
   // ============================================================
+  // ERG OR RESISTANCE
+  // ============================================================
+  // ERG: the trainer holds the target watts. Resistance: it behaves like a road
+  // on a hill of the rider's choosing, and the watts come from their legs and
+  // gears; the needle shows how close they are. The choice can change mid-ride
+  // and is remembered. Every ride starts on the flat, and the hill only ever
+  // moves when the rider moves it.
+  var RIDE_MODE_KEY = 'ftpPlan_rideMode_v1', HILL_MAX = 15;
+  var ridePref = 'erg', hill = 0;
+  try{ if(localStorage.getItem(RIDE_MODE_KEY) === 'res') ridePref = 'res'; }catch(e){}
+
+  // Tests decide for themselves: the ramp needs each step held, an all-out
+  // effort needs the trainer to let go.
+  function forcedMode(step){
+    if(liveState.workout && liveState.workout.test === 'ramp') return 'erg';
+    return step && step.pct === null ? 'res' : null;
+  }
+  function rideMode(step){ return forcedMode(step) || ridePref; }
+
+  function setRideMode(m){
+    if(!liveState.active || forcedMode(liveState.flat[liveState.idx]) || m === ridePref) return;
+    ridePref = m;
+    try{ localStorage.setItem(RIDE_MODE_KEY, m); }catch(e){}
+    if(!liveState.paused) applyCurrentTarget();
+    renderLivePlayer();
+  }
+  function moveHill(d){
+    var next = Math.max(0, Math.min(HILL_MAX, hill + d));
+    if(next === hill) return;
+    hill = next;
+    setHill(hill);
+    renderLivePlayer();
+  }
+
+  // Under, on or over: a three-second average, so one hard pedal stroke doesn't
+  // throw the needle. On target is within 5%; the bar covers 30% either side.
+  var ON_TARGET = 0.05, NEEDLE_SPAN = 0.3;
+  function steadyPower(){
+    if(liveReadouts.power === null) return null;
+    var s = liveState.samples, v = [liveReadouts.power];
+    for(var i = s.length - 1; i >= 0 && v.length < 3; i--) if(s[i].power !== null) v.push(s[i].power);
+    return v.reduce(function(a, b){ return a + b; }, 0) / v.length;
+  }
+  function needleTarget(){
+    var step = liveState.flat[liveState.idx];
+    return step && hasFtp() && rideMode(step) === 'res' ? targetWatts(step) : null;
+  }
+  function paintNeedle(){
+    var tw = needleTarget(); if(tw === null) return;
+    var p = steadyPower(), d = p === null ? 0 : Math.round(p - tw), on = Math.abs(d) <= tw * ON_TARGET;
+    lvEach(LV.f.needle, function(n){
+      n.style.left = (50 + Math.max(-1, Math.min(1, d / tw / NEEDLE_SPAN)) * 49).toFixed(1) + '%';
+      n.hidden = p === null;
+    });
+    lvPut('pwAvg', p === null ? '' : on ? 'On target' : Math.abs(d) + (d < 0 ? ' under' : ' over'));
+  }
+  function paintRideMode(step){
+    var res = rideMode(step) === 'res', needle = needleTarget() !== null, forced = !!forcedMode(step);
+    var was = LV.tank.className;
+    LV.tank.classList.toggle('res', res);
+    LV.tank.classList.toggle('needle', needle);
+    lvPut('hill', hill ? hill + '%' : 'Flat');
+    lvEach(LV.c.mode, function(n){
+      n.classList.toggle('locked', forced);
+      [].forEach.call(n.children, function(b){
+        var on = (b.getAttribute('data-mode') === 'res') === res;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = forced;
+      });
+    });
+    els.liveIntensity.setAttribute('aria-label', res ? 'Hill' : 'Effort');
+    els.intMinus.setAttribute('aria-label', res ? 'Flatter' : 'Easier');
+    els.intPlus.setAttribute('aria-label', res ? 'Steeper' : 'Harder');
+    if(was !== LV.tank.className) layoutLive();   // the needle takes a row, so the clock and plots resize
+  }
+  document.getElementById('liveMode').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mode]'); if(b) setRideMode(b.getAttribute('data-mode'));
+  });
+
+  // ============================================================
   // FILE DOWNLOAD
   // ============================================================
   // Shared helper for the .fit / timeline-image / ride-log-JSON exports.
@@ -10059,6 +10258,9 @@
   }
   function rideRecordFromLive(){
     var wo = liveState.workout, stats = computeSummary(liveState.samples);
+    var eff = (typeof effortSummary === 'function') ? (effortSummary(liveState.samples, wo ? wo.key : null, liveState.ftp) || false) : undefined;
+    // Mostly ridden in Resistance mode: the rider paced it, not the trainer.
+    if(eff && liveState.resSec > liveState.samples.length / 2) eff.res = true;
     return {
       id: liveState.startDateMs,
       type: 'indoor',
@@ -10077,7 +10279,7 @@
       tss: stats.tss,
       tiz: zoneSeconds(liveState.samples),
       // Light sweet spot / threshold summary for the FTP check (syncs; see 08f).
-      effort: (typeof effortSummary === 'function') ? (effortSummary(liveState.samples, wo ? wo.key : null, liveState.ftp) || false) : undefined,
+      effort: eff,
       rpe: liveState.rpe || null,
       stravaActivityId: liveState.stravaActivityId || null,
       savedAt: Date.now()
@@ -11751,6 +11953,7 @@
   //           in ERG the trainer holds target × trim, so this recovers it)
   //   cov   — share of that planned work actually ridden (skips cut it)
   //   pw/hr — averages where both were recorded, for HR-at-power trends
+  //   res   — true when mostly ridden in Resistance mode (added at save)
   //   dec   — HR drift (aerobic decoupling, %) when power held steady
   // null when the ride had under 10 min of such work (stored as false).
   var EFFORT_BAND = {lo:84, hi:110, minSec:600};
@@ -12226,7 +12429,8 @@
     var sig = [], es = atCur.map(function(a){ return a.effort; }), n = es.length, need = Math.ceil(n * 0.6);
     // 1 — intensity actually ridden vs the plan
     var hiN = es.filter(function(e){ return e.ratio >= 1.03 && e.cov >= 0.9; }).length;
-    var loN = es.filter(function(e){ return e.ratio <= 0.97 || e.cov < 0.8; }).length;
+    // Under target in Resistance mode can just be pacing, so it isn't held against the FTP.
+    var loN = es.filter(function(e){ return (e.ratio <= 0.97 && !e.res) || e.cov < 0.8; }).length;
     var span = pctSpan(es.map(function(e){ return e.ratio; }));
     if(hiN >= need) sig.push({dir:'up', w:'strong', text:'Rode your sweet spot / threshold work at <b>' + span + '</b> on ' + hiN + ' of your last ' + n + ' rides', sub:'Measured power vs the plan’s targets. You turned the intensity up and held it'});
     else if(loN >= need) sig.push({dir:'down', w:'strong', text:'Turned down or cut short on <b>' + loN + ' of your last ' + n + '</b> sweet spot / threshold rides (' + span + ')', sub:'Measured power vs the plan’s targets, and intervals skipped'});
@@ -13144,6 +13348,7 @@
         'Press <b>Start</b> and pedal. It counts 3, 2, 1 and goes.',
         'The colour <b>drains</b> as each block runs out. The skyline is your whole ride.',
         'Too hard? The <b>arrows</b> beside Target turn it up or down.',
+        '<b>ERG</b> holds the watts for you. <b>Resistance</b> feels like a road: you hit the target with your legs and gears, and the arrows change the hill.',
         '<b>Stop pedalling</b> to pause. Pedal to carry on.',
         '<b>Skip</b> jumps to the next block. <b>End</b> finishes early.']],
       ['Finish', [
