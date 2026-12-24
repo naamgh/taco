@@ -3157,6 +3157,17 @@
     #logModal .log-week b{font:400 32px/1 var(--head);}
     #logModal .log-week b ~ b{font:500 14px/1.4 var(--sans);margin-top:10px;}
     #logModal .log-week span{font:400 13px/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--text-dim);}
+    /* Hairlines between the days; the week totals are one tinted column. */
+    #logModal .log-dow,#logModal .log-row{grid-template-columns:repeat(7,minmax(0,1fr)) 132px;gap:0;}
+    #logModal .log-dow span{padding:9px 8px;}
+    #logModal :is(.log-day,.log-day.today,.log-day.weekend){padding-inline:8px;}
+    #logModal :is(.log-day,.log-day.today,.log-day.weekend)+.log-day{border-left:1px solid var(--border);}
+    #logModal .log-dow span:first-child,#logModal .log-row .log-day:first-child{padding-left:0;}
+    #logModal .log-dock[hidden]{display:none;}
+    #logModal .log-day-add{right:8px;}
+    #logModal .log-dow span.log-dow-week,#logModal .log-week{margin-left:12px;padding-inline:14px;background:color-mix(in srgb,var(--text-strong) 6%,var(--bg));}
+    #logModal .log-dow span.log-dow-week{border-radius:14px 14px 0 0;color:var(--text-strong);}
+    #logModal .log-row:last-child .log-week{border-radius:0 0 14px 14px;}
     #logModal .log-side{padding:0 2px 30px 34px;border-left:1px solid var(--border);margin-left:20px;}
 
     /* Fitness */
