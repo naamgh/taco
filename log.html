@@ -473,29 +473,6 @@
   }
   .foot-btn:hover,.foot-btn.on{background:var(--bg-card-hover);color:var(--text);border-color:var(--accent);}
 
-  .guide-pop{
-    position:fixed;z-index:70;width:min(600px, calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;
-    background:var(--bg-card);border:1px solid var(--border);border-radius:13px;
-    padding:16px 18px 14px;box-shadow:0 26px 60px -22px rgba(0,0,0,0.85);
-    font-size:12.5px;line-height:1.5;color:var(--text-dim);
-  }
-  .guide-title{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:10px;}
-  .guide-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;}
-  .guide-pop h4{margin:0 0 4px;font-size:12px;color:var(--text-strong);font-weight:700;letter-spacing:.01em;}
-  .guide-pop h4 + ul,.guide-pop h4 + ol,.guide-pop h4 + table{margin-bottom:11px;}
-  .guide-pop ul,.guide-pop ol{margin:0;padding-left:17px;}
-  .guide-pop li{margin:0 0 3px;}
-  .guide-pop b{color:var(--text);font-weight:650;}
-  .guide-pop code{font-family:var(--mono);font-size:11px;color:var(--text);}
-  .guide-keys{border-collapse:collapse;width:100%;}
-  .guide-keys td{padding:2px 0;vertical-align:top;}
-  .guide-keys td:first-child{white-space:nowrap;padding-right:10px;width:1%;}
-  .guide-pop kbd{
-    display:inline-block;min-width:18px;text-align:center;padding:1px 5px;border-radius:5px;
-    background:var(--bg-elev);border:1px solid var(--border);color:var(--text);
-    font-family:var(--mono);font-size:11px;line-height:1.5;
-  }
-  @media (max-width:700px){ .guide-cols{grid-template-columns:1fr;} }
 
   /* List and detail are columns of the same surface: head fixed, body scrolls. */
   .list-pane,.detail-pane{
@@ -1337,9 +1314,6 @@
     letter-spacing:0.06em;margin-bottom:11px;font-weight:600;
   }
   .zone-pop-title b{color:var(--text);font-family:var(--mono);}
-  .zone-z{font-family:var(--mono);font-size:11px;color:var(--text-faint);width:34px;flex:none;}
-  .zone-band-row td{border-top:1px dashed var(--border);padding-top:9px;}
-  .zone-band-row .zone-name i{font-style:normal;font-size:11px;color:var(--text-faint);margin-left:5px;}
   .zone-pop-note{margin:12px 0 0;font-size:11.5px;line-height:1.5;color:var(--text-dim);}
   .zone-pop-note b{color:var(--text);font-weight:650;}
 
@@ -1557,14 +1531,6 @@
 
 
 
-  /* zone table */
-  .zone-table{width:100%;border-collapse:collapse;font-size:13.5px;}
-  .zone-table th{text-align:left;color:var(--text-faint);font-size:10px;text-transform:uppercase;letter-spacing:0.05em;padding:0 6px 8px;border-bottom:1px solid var(--border-soft);white-space:nowrap;}
-  .zone-table td{padding:7px 6px;border-bottom:1px solid var(--border-soft);white-space:nowrap;}
-  .zone-table tr:last-child td{border-bottom:none;}
-  .zone-name{display:flex;align-items:center;gap:9px;font-weight:560;}
-  .zone-watts{font-family:var(--mono);color:var(--text);}
-  .zone-pct{font-family:var(--mono);color:var(--text-faint);font-size:12px;}
 
   .card-plain{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:22px;}
 
@@ -4210,6 +4176,72 @@
   [aria-checked="true"]>.switch::after{transform:translateX(20px);background:var(--on-taco);}
   @media(prefers-reduced-motion:reduce){.switch,.switch::after{transition:none;}}
 
+  /* ---------- GUIDE AND ZONES (09a-reference.js) ---------- */
+  .ref{position:fixed;inset:0;z-index:1400;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--text-strong);font-family:var(--sans);}
+  .ref[hidden],.ref-body[hidden]{display:none;}
+  .ref button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .ref button:focus-visible{outline:2px solid var(--text-strong);outline-offset:2px;}
+  .ref-in{box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 32px);}
+  .ref-head{display:flex;align-items:center;justify-content:space-between;}
+  .ref-head h2{margin:0;font:400 46px/1 var(--head);}
+  .ref-x{width:46px;height:46px;margin-right:-11px;padding:0;border:0;border-radius:50%;background:none;}
+  .ref-x svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
+  .ref h3{margin:0;font:400 30px/1 var(--head);}
+  .ref-tabs{display:grid;grid-template-columns:1fr 1fr;height:46px;margin-top:12px;border:1.5px solid var(--border);border-radius:23px;}
+  .ref-tabs button{border:0;border-radius:21px;background:none;font-size:15px;font-weight:500;}
+  .ref-tabs [aria-pressed="true"]{background:var(--text-strong);color:var(--bg);}
+  .ref-sub{margin:10px 0 13px;font-size:16px;color:var(--text-dim);}
+  .ref-sub b{font-weight:600;color:var(--text-strong);}
+  .ref-stack{display:grid;gap:5px;}
+  .ref-z{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:0 16px;border-radius:15px;}
+  .ref-z.in{min-height:54px;margin-left:26px;}
+  .ref-z b{display:block;font:400 25px/1.05 var(--head);}
+  .ref-z small{display:block;margin-top:2px;font-size:14px;line-height:1.2;font-weight:500;}
+  .ref-v{font:400 25px/1 var(--head);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .ref-v i{margin-left:3px;font:500 14px var(--sans);}
+  .ref-note{margin:10px 2px 0;font-size:15px;line-height:1.5;color:var(--text-dim);}
+  .ref-steps{display:grid;gap:9px;margin-top:16px;}
+  .ref-step{border:1.5px solid var(--border);border-radius:20px;}
+  .ref-step h3 button{display:flex;align-items:center;gap:14px;width:100%;height:70px;padding:0 18px;border:0;border-radius:19px;background:none;font:inherit;text-align:left;}
+  .ref-step h3 i{width:20px;font-style:normal;opacity:.6;}
+  .ref-step h3 svg{width:18px;height:18px;margin-left:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .2s;}
+  .ref-step.open h3 svg{transform:rotate(45deg);}
+  .ref-body{padding:0 18px 19px 52px;}
+  .ref-body p{margin:0 0 11px;font-size:16px;line-height:1.45;}
+  .ref-body p:last-child{margin-bottom:0;}
+  .ref-body b{font-weight:650;}
+  @media(max-width:900px){
+    .ref-step.open{background:var(--taco);border-color:var(--taco);color:var(--on-taco);}
+    .ref-step.open button:focus-visible{outline-color:var(--on-taco);outline-offset:-5px;}
+    .ref-col h3{display:none;}
+    .ref-cols[data-show="power"] [data-col="hr"],.ref-cols[data-show="hr"] [data-col="power"]{display:none;}
+  }
+  @media(min-width:901px){
+    .ref:not([hidden]){display:grid;place-items:center;padding:24px;background:#0008;}
+    .ref-in{width:min(1040px,100%);max-height:calc(100dvh - 48px);overflow:auto;padding:30px 40px 36px;border-radius:28px;background:var(--bg);}
+    .ref-tabs{display:none;}
+    .ref-cols{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:16px;}
+    .ref-col{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:baseline;}
+    .ref-col h3{font-size:26px;}
+    .ref-sub{margin:0;font-size:15px;text-align:right;}
+    .ref-stack{grid-column:1/-1;margin-top:12px;}
+    .ref-steps{grid-template-columns:1fr 1fr;gap:14px;}
+    .ref-step{border:0;background:var(--bg-card-hover);padding-top:19px;}
+    .ref-step h3{display:flex;align-items:center;gap:12px;padding:0 20px 13px;font-size:28px;}
+    .ref-step h3 i{width:32px;height:32px;border-radius:50%;background:var(--taco);color:var(--on-taco);font-size:21px;line-height:32px;text-align:center;opacity:1;}
+    .ref-body{padding:0 22px 20px 64px;}
+    .ref-body p{margin-bottom:9px;}
+    .ref-keys{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;font-size:15px;color:var(--text-dim);}
+    .ref-keys kbd{margin-right:6px;padding:4px 9px;border:1.5px solid var(--border);border-radius:8px;font:600 13px var(--sans);color:var(--text-strong);}
+  }
+  @media(min-width:901px) and (max-height:800px){
+    .ref-in{padding:20px 36px 24px;}
+    .ref-z{min-height:50px;}.ref-z.in{min-height:46px;}.ref-z b,.ref-v{font-size:22px;}.ref-z small{margin-top:0;}
+    .ref-body p{margin-bottom:6px;font-size:15px;line-height:1.4;}
+    .ref-step{padding-top:15px;}.ref-body{padding-bottom:15px;}
+  }
+  @media(prefers-reduced-motion:reduce){.ref-step h3 svg{transition:none;}}
+
 </style>
 <script>
   // Apply the saved theme before anything paints, so there's no flash of the
@@ -4319,11 +4351,11 @@
           <span class="ico-theme-label">Dark mode</span>
           <i class="switch" aria-hidden="true"></i>
         </button>
-        <button class="menu-item guide-btn" id="guideBtn" aria-label="Quick guide" aria-describedby="guidePop">
+        <button class="menu-item guide-btn" id="guideBtn" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7v.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
           <span>Guide</span>
         </button>
-        <button class="menu-item" id="ftpHelp" type="button" aria-label="Show power and heart-rate zone reference">
+        <button class="menu-item" id="zonesBtn" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="13" width="4.6" height="7.5" rx="1.3" fill="currentColor"/><rect x="9.7" y="8.5" width="4.6" height="12" rx="1.3" fill="currentColor"/><rect x="15.9" y="4" width="4.6" height="16.5" rx="1.3" fill="currentColor"/></svg>
           <span>Zones</span>
         </button>
@@ -4593,16 +4625,6 @@
   </div>
 </div>
 
-<!-- Lives outside the sidebar: it would otherwise be clipped by the sidebar's
-     overflow, and it's wider than the sidebar is. Positioned in JS. -->
-<div class="zone-pop" id="zonePop">
-  <span class="zone-pop-title">Power zones at <b id="zonePopFtp">&#8212;</b> W</span>
-  <table class="zone-table" id="zoneTable"></table>
-  <p class="zone-pop-note">Standard seven-zone model (Coggan), the same one Strava uses. <b>Sweet Spot</b> isn’t a zone of its own — it’s the 88–94% band across the top of Tempo and the bottom of Threshold, so a sweet-spot ride shows on Strava as Z3/Z4 time. That’s expected.</p>
-  <span class="zone-pop-title zone-pop-title-hr">Heart rate zones at <b id="zonePopMaxHr">—</b> bpm max</span>
-  <table class="zone-table" id="hrZoneTable"></table>
-</div>
-
 <!-- Form-zones help, shown on hover of the (?) in the Training charts. On <body>
      so it isn't clipped by the modal; positioned in JS. -->
 <div class="zone-pop form-pop" id="formPop">
@@ -4624,56 +4646,8 @@
 <div class="ble-warning no-print" id="bleWarning" style="display:none;"></div>
 
 
-<!-- Quick guide. Lives on <body> as position:fixed so it can never be clipped
-     by the sidebar; positioned by JS next to the Guide button. -->
-<div class="guide-pop" id="guidePop" role="tooltip" style="display:none;">
-  <div class="guide-title">Quick guide</div>
-  <div class="guide-cols">
-    <div>
-      <h4>Before a ride</h4>
-      <ol>
-        <li>Wake the trainer and strap, then open <b>Connect your gear</b> (the You tab on a phone), click the two tiles and pick them from the list. Click a connected tile twice to disconnect.</li>
-        <li><b>Log in</b> to Strava once and rides can be uploaded straight from the summary.</li>
-        <li>Set your <b>FTP</b> and <b>max HR</b> from the FTP button, or the You tab on a phone (Fitness tests can find your FTP for you) — every target scales from FTP.</li>
-        <li>Filter by time, zone, spice or shape; ★ marks favourites.</li>
-        <li><b>Start Workout</b>, then pedal — the clock starts after a 3-2-1.</li>
-      </ol>
-      <h4>During</h4>
-      <ul>
-        <li>Stop pedalling and it pauses itself; pedal to resume, or <b>Resume now</b>.</li>
-        <li><b>Skip</b> jumps to the next segment. <b>End</b> finishes early.</li>
-        <li>Beeps count 3-2-1 into each segment. The colour drains as each interval runs out, and the blocks along the bottom are the whole workout.</li>
-      </ul>
-      <h4>After</h4>
-      <ul>
-        <li><b>Sync to Strava</b> sends the ride with laps matching the intervals; <b>Download .fit</b> if you'd rather upload by hand.</li>
-        <li><b>Download Timeline Image</b> gives a 4:3 summary to attach as a photo.</li>
-        <li>Two pies show time in <b>power zones</b> (focus zone pushed out) and <b>heart-rate zones</b> — the HR one needs your max HR.</li>
-        <li>Ramp and 20-min tests offer an FTP estimate with a <b>Set</b> button.</li>
-      </ul>
-    </div>
-    <div>
-      <h4>Keys</h4>
-      <table class="guide-keys">
-        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>move through the list</td></tr>
-        <tr><td><kbd>Enter</kbd></td><td>start the selected workout</td></tr>
-        <tr><td><kbd>Space</kbd></td><td>pause · resume now</td></tr>
-        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>intensity ±1% while riding</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>close the summary or this guide</td></tr>
-      </table>
-      <h4>Good to know</h4>
-      <ul>
-        <li>Use <b>Chrome or Edge</b> — Bluetooth pairing isn't available in Firefox or Safari.</li>
-        <li><b>Skip the picker next time:</b> enable <code>chrome://flags/#enable-web-bluetooth-new-permissions-backend</code>, relaunch, connect once — from then on the app finds your trainer and strap by itself when you open it (the tiles show <i>Looking</i>).</li>
-        <li>Chilli rating is heat <i>within</i> a focus area, not across them: a 🌶🌶🌶🌶🌶 sweet spot ride is still easier than a 🌶 threshold ride.</li>
-        <li><b>Sweet Spot</b> is a training focus, not a Strava zone — those rides show as Tempo/Threshold (Z3/Z4) time on Strava. See the <b>?</b> next to FTP.</li>
-        <li>Est. avg power and Normalised on a workout are what the plan asks for at your FTP, not a prediction of your ride.</li>
-        <li>Nothing leaves this browser except what you send to Strava: settings live in the browser, exports in Downloads.</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
+<!-- Guide and Zones (09a-reference.js fills it in). -->
+<div class="ref no-print" id="refPage" role="dialog" aria-modal="true" hidden><div class="ref-in"></div></div>
 
 <div id="livePlayer" class="live-player no-print" style="display:none;" role="dialog" aria-modal="true" aria-label="Live workout player">
   <div class="live-inner">
@@ -5074,10 +5048,8 @@
     kpSet: document.getElementById('kpSet'),
     kpCancel: document.getElementById('kpCancel'),
     menuWkg: document.getElementById('menuWkg'),
-    hrZoneTable: document.getElementById('hrZoneTable'),
     summaryStravaText: document.getElementById('summaryStravaText'),
     workoutCards: document.getElementById('workoutCards'),
-    zoneTable: document.getElementById('zoneTable'),
     durFilter: document.getElementById('durFilter'),
     zoneFilter: document.getElementById('zoneFilter'),
     spiceFilter: document.getElementById('spiceFilter'),
@@ -5124,9 +5096,8 @@
     sortMenu: document.getElementById('sortMenu'),
     starFilterBtn: document.getElementById('starFilterBtn'),
     resetFilters: document.getElementById('resetFilters'),
-    zonePopFtp: document.getElementById('zonePopFtp'),
-    zonePop: document.getElementById('zonePop'),
-    ftpHelp: document.getElementById('ftpHelp'),
+    zonesBtn: document.getElementById('zonesBtn'),
+    refPage: document.getElementById('refPage'),
     listActions: document.querySelector('.list-actions'),
     resultCount: document.getElementById('resultCount'),
     noResults: document.getElementById('noResults'),
@@ -5146,7 +5117,6 @@
     summaryStravaLink: document.getElementById('summaryStravaLink'),
     summaryStravaStatus: document.getElementById('summaryStravaStatus'),
     guideBtn: document.getElementById('guideBtn'),
-    guidePop: document.getElementById('guidePop'),
     waitingDevices: document.getElementById('waitingDevices'),
     wdWarn: document.getElementById('wdWarn'),
     wdTrainerText: document.getElementById('wdTrainerText'),
@@ -6813,54 +6783,36 @@
   els.resetFilters.addEventListener('click', clearAllFilters);
 
 
-  // The reference table shows the standard Coggan seven, which is what Strava
+  // The Zones page shows the standard Coggan seven, which is what Strava
   // reports against. The library's own categories differ in two deliberate
-  // ways (Sweet Spot as a focus, Z6+Z7 merged as Anaerobic); the table notes
-  // Sweet Spot as a band rather than pretending it's a zone.
+  // ways (Sweet Spot as a focus, Z6+Z7 merged as Anaerobic); the page shows
+  // Sweet Spot as an overlapping band rather than pretending it's a zone.
   var ZONE_BANDS = [
-    {key:'recovery',  z:'Z1', label:'Active recovery', lo:0,   hi:55},
-    {key:'endurance', z:'Z2', label:'Endurance',       lo:56,  hi:75},
-    {key:'tempo',     z:'Z3', label:'Tempo',           lo:76,  hi:90},
-    {key:'threshold', z:'Z4', label:'Threshold',       lo:91,  hi:105},
-    {key:'vo2',       z:'Z5', label:'VO\u2082max',          lo:106, hi:120},
-    {key:'anaerobic', z:'Z6', label:'Anaerobic',       lo:121, hi:150},
-    {key:'anaerobic', z:'Z7', label:'Neuromuscular',   lo:151, hi:null}
+    {key:'recovery',  label:'Recovery',  lo:0,   hi:55,   feel:'Barely trying'},
+    {key:'endurance', label:'Endurance', lo:56,  hi:75,   feel:'Can chat all day'},
+    {key:'tempo',     label:'Tempo',     lo:76,  hi:90,   feel:'Short sentences'},
+    {key:'threshold', label:'Threshold', lo:91,  hi:105,  feel:'A word or two at most'},
+    {key:'vo2',       label:'VO2 Max',   lo:106, hi:120,  feel:'Gasping, a few minutes'},
+    {key:'anaerobic', label:'Anaerobic', lo:121, hi:150,  feel:'Flat out for a minute'},
+    {key:'anaerobic', label:'Sprint',    lo:151, hi:null, feel:'Seconds only'}
   ];
   var SWEET_SPOT_BAND = {lo:88, hi:94};
 
-  function renderZoneTable(){
-    function wattsRange(lo, hi){
-      if(!hasFtp()) return '\u2014';
-      return hi === null ? watts(lo) + '+ W' : watts(lo) + '\u2013' + watts(hi) + ' W';
-    }
-    var rows = ZONE_BANDS.map(function(b){
-      return '<tr>' +
-        '<td class="zone-name"><span class="zone-swatch" style="background:' + ZONES[b.key].color + '"></span>' +
-          '<span class="zone-z">' + b.z + '</span>' + b.label + '</td>' +
-        '<td class="zone-watts">' + wattsRange(b.lo, b.hi) + '</td>' +
-      '</tr>';
-    }).join('');
-    rows += '<tr class="zone-band-row">' +
-      '<td class="zone-name"><span class="zone-swatch" style="background:' + ZONES.sweetspot.color + '"></span>' +
-        '<span class="zone-z">Z3\u20134</span>Sweet Spot <i>band</i></td>' +
-      '<td class="zone-watts">' + wattsRange(SWEET_SPOT_BAND.lo, SWEET_SPOT_BAND.hi) + '</td>' +
-    '</tr>';
-    els.zoneTable.innerHTML = '<thead><tr><th>Zone</th><th>Watts</th></tr></thead><tbody>' + rows + '</tbody>';
-    renderHrZoneTable();
-  }
-
-  // HR zones as % of max, matched to Strava's default names and boundaries.
+  // HR zones as % of max. The boundaries match Strava's defaults; the names and
+  // colours follow the power zones (Nam's call: Strava says Endurance and
+  // Moderate for the first two, most guides say Recovery and Endurance).
   // Strava doesn't publish exact figures, so these are reverse-engineered from
   // a real Strava HR-zone display (192 bpm max → 0-113 / 114-150 / 151-168 /
   // 169-186 / 187+), which they reproduce to the beat. The odd decimals are
   // what make the bpm land exactly; the % column rounds them for display.
   var HR_ZONES = [
-    {z:'Z1', label:'Endurance',  lo:0,    hi:59.4, color:'#7F9FE0'},
-    {z:'Z2', label:'Moderate',   lo:59.4, hi:78.6, color:'#5FB84C'},
-    {z:'Z3', label:'Tempo',      lo:78.6, hi:88,   color:'#FFD04F'},
-    {z:'Z4', label:'Threshold',  lo:88,   hi:97.4, color:'#FF8A30'},
-    {z:'Z5', label:'Anaerobic',  lo:97.4, hi:null, color:'#F2465C'}
+    {z:'Z1', key:'recovery',  label:'Recovery',  lo:0,    hi:59.4, feel:'Easy'},
+    {z:'Z2', key:'endurance', label:'Endurance', lo:59.4, hi:78.6, feel:'Can chat'},
+    {z:'Z3', key:'tempo',     label:'Tempo',     lo:78.6, hi:88,   feel:'Short sentences'},
+    {z:'Z4', key:'threshold', label:'Threshold', lo:88,   hi:97.4, feel:'A word or two at most'},
+    {z:'Z5', key:'anaerobic', label:'Anaerobic', lo:97.4, hi:null, feel:'Flat out'}
   ];
+  HR_ZONES.forEach(function(z){ z.color = ZONES[z.key].hex; });
   function hrZoneIndex(bpm){
     var m = rideMaxHr();
     if(!m || bpm === null || bpm === undefined) return -1;
@@ -6868,28 +6820,9 @@
     for(var i = 0; i < HR_ZONES.length; i++){ if(HR_ZONES[i].hi === null || pct < HR_ZONES[i].hi) return i; }
     return HR_ZONES.length - 1;
   }
-  function renderHrZoneTable(){
-    document.getElementById('zonePopMaxHr').textContent = maxHr || '—';
-    if(!maxHr){
-      els.hrZoneTable.innerHTML = '<tbody><tr><td class="zone-pct" style="white-space:normal">Set your max HR in the Rider box to see bpm ranges.</td></tr></tbody>';
-      return;
-    }
-    var rows = HR_ZONES.map(function(z){
-      var lo = Math.round(maxHr * z.lo / 100), hi = z.hi === null ? null : Math.round(maxHr * z.hi / 100) - 1;
-      return '<tr>' +
-        '<td class="zone-name"><span class="zone-swatch" style="background:' + z.color + '"></span><span class="zone-z">' + z.z + '</span>' + z.label + '</td>' +
-        '<td class="zone-pct">' + (z.hi === null ? Math.round(z.lo) + '%+' : Math.round(z.lo) + '–' + Math.round(z.hi) + '%') + '</td>' +
-        '<td class="zone-watts">' + (hi === null ? lo + '+ bpm' : lo + '–' + hi + ' bpm') + '</td>' +
-      '</tr>';
-    }).join('');
-    els.hrZoneTable.innerHTML = '<thead><tr><th>Zone</th><th>% max</th><th>bpm</th></tr></thead><tbody>' + rows + '</tbody>';
-  }
-
   function render(){
     renderFilters();
     renderWorkoutCards();
-    renderZoneTable();
-    els.zonePopFtp.textContent = hasFtp() ? ftp : '\u2014';
     updateStarFilterUI();
   }
 
@@ -6919,7 +6852,7 @@
     maxHr = v;
     try{ localStorage.setItem(MAXHR_KEY, String(maxHr)); }catch(e){}
     if(parseInt(els.maxHrInput.value, 10) !== maxHr) els.maxHrInput.value = maxHr;
-    renderZoneTable();
+    paintRef();
     if(typeof savePrefs === 'function' && !applyingPrefs) savePrefs();   // sync to cloud
   }
   els.maxHrInput.addEventListener('input', function(){
@@ -7118,34 +7051,6 @@
     if(!this.value) els.listActions.classList.remove('searching');
   });
 
-  // ---- power zone popover ----
-  // Sits on <body> and is positioned here, because the sidebar clips its
-  // children and the panel is wider than the sidebar.
-  function placeZonePop(){
-    var r = els.ftpHelp.getBoundingClientRect();
-    var pop = els.zonePop;
-    pop.classList.add('open');
-    var w = pop.offsetWidth, h = pop.offsetHeight;
-    // Clear the sidebar rather than sitting on top of it.
-    var sideRight = els.sidebar.getBoundingClientRect().right;
-    var left = Math.max(r.right + 12, sideRight + 12);
-    if(left + w > window.innerWidth - 10) left = Math.max(10, r.left - w - 12);
-    var top = Math.min(Math.max(10, r.top - 10), window.innerHeight - h - 10);
-    pop.style.left = Math.round(left) + 'px';
-    pop.style.top = Math.round(top) + 'px';
-  }
-  function hideZonePop(){ els.zonePop.classList.remove('open'); }
-  // Click to open / close (was hover). stopPropagation keeps the menu open
-  // behind it; an outside click or Escape dismisses.
-  els.ftpHelp.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(els.zonePop.classList.contains('open')) hideZonePop(); else placeZonePop();
-  });
-  document.addEventListener('click', function(e){
-    if(els.zonePop.classList.contains('open') && !els.zonePop.contains(e.target) && !els.ftpHelp.contains(e.target)) hideZonePop();
-  });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideZonePop(); });
-  window.addEventListener('resize', function(){ if(els.zonePop.classList.contains('open')) placeZonePop(); });
 
   function renderSortMenu(){
     els.sortMenu.innerHTML = '';
@@ -10462,46 +10367,6 @@
   });
   applyTheme(currentTheme());
 
-  // ---- quick guide ----
-  // Click toggles it open (was hover); Esc or clicking elsewhere closes.
-  // Positioned beside the button and clamped so it never opens off-screen.
-  // On desktop the guide is triggered from the rail util button, so anchor the
-  // popover to whichever trigger is actually visible (the menu's guideBtn is
-  // hidden on desktop and would give a zero rect at 0,0).
-  function guideAnchor(){
-    var rg = document.getElementById('railGuide');
-    return (rg && rg.offsetParent !== null) ? rg : els.guideBtn;
-  }
-  function placeGuide(){
-    var pop = els.guidePop, r = guideAnchor().getBoundingClientRect();
-    pop.style.display = 'block';
-    var pw = pop.offsetWidth, ph = pop.offsetHeight, m = 12;
-    // Prefer to the right of the button, bottom-aligned with it; fall back
-    // to above/anywhere that fits.
-    var left = r.right + 10;
-    if(left + pw > window.innerWidth - m) left = Math.max(m, window.innerWidth - m - pw);
-    var top = r.bottom - ph;
-    if(top < m) top = m;
-    if(top + ph > window.innerHeight - m) top = Math.max(m, window.innerHeight - m - ph);
-    pop.style.left = left + 'px';
-    pop.style.top = top + 'px';
-  }
-  function guideOpen(){ return els.guidePop.style.display !== 'none' && els.guidePop.style.display !== ''; }
-  function showGuide(){ placeGuide(); els.guideBtn.classList.add('on'); }
-  function hideGuide(){ els.guidePop.style.display = 'none'; els.guideBtn.classList.remove('on'); }
-  els.guideBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(guideOpen()) hideGuide(); else showGuide();
-  });
-  document.addEventListener('click', function(e){
-    var rg = document.getElementById('railGuide');
-    if(guideOpen() && !els.guidePop.contains(e.target) && !els.guideBtn.contains(e.target) && !(rg && rg.contains(e.target))) hideGuide();
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && guideOpen()) hideGuide();
-  });
-  window.addEventListener('resize', function(){ if(guideOpen()) placeGuide(); });
-
   // Spacebar: pause while riding, "Resume now" while paused. Ignored when
   // typing in a field, and the default is swallowed so a focused button
   // doesn't also get "clicked" by the same press.
@@ -10539,8 +10404,6 @@
   updateStarFilterUI();
   els.ftpInput.value = hasFtp() ? ftp : '';
   els.maxHrInput.value = maxHr || '';
-  els.zonePopFtp.textContent = hasFtp() ? ftp : '—';
-  renderZoneTable();
 
   // ============================================================
   // RIDE LOG
@@ -14011,6 +13874,124 @@
   }
   loadLibrary();
 
+  // ---------- GUIDE AND ZONES ----------
+  // Two reference pages that share one shell (#refPage): a full page on a phone,
+  // a large panel on desktop. Opened from Settings or the desktop's ... menu.
+  var REF = {page:null, tab:'power', step:0, from:null};
+  var REF_X = '<button class="ref-x" type="button" data-ref-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
+
+  // Hardest first. A range is [low, high) as text, in the unit given.
+  function refBand(key, name, feel, value, unit, cls){
+    return '<div class="ref-z' + (cls || '') + '" style="background:var(--c-' + key + ');color:var(--on-' + key + ')"><span><b>' + name + '</b><small>' + feel + '</small></span>' +
+      '<span class="ref-v">' + value + '<i>' + unit + '</i></span></div>';
+  }
+  function refPowerHtml(){
+    var has = hasFtp(), v = function(p){ return has ? watts(p) : p; }, unit = has ? 'W' : '%';
+    var out = '';
+    ZONE_BANDS.slice().reverse().forEach(function(b){
+      var next = ZONE_BANDS[ZONE_BANDS.indexOf(b) + 1];
+      out += refBand(b.key, b.label, b.feel, b.hi === null ? v(b.lo) + '+' : b.lo === 0 ? 'Under ' + v(next.lo) : v(b.lo) + ' to ' + v(b.hi), unit);
+      if(b.key === 'threshold') out += refBand('sweetspot', 'Sweet Spot', 'Hard but steady', v(SWEET_SPOT_BAND.lo) + ' to ' + v(SWEET_SPOT_BAND.hi), unit, ' in');
+    });
+    return out + '<p class="ref-note">Sweet Spot overlaps the top of Tempo and the bottom of Threshold. Strava has no Sweet Spot, so those rides show there as Tempo and Threshold.</p>';
+  }
+  function refHrHtml(){
+    var bpm = maxHr ? hrZoneBpm(maxHr) : HR_ZONES.map(function(z){ return {lo:Math.round(z.lo), hi:z.hi === null ? null : Math.round(z.hi)}; });
+    var unit = maxHr ? 'bpm' : '%';
+    return HR_ZONES.map(function(z, i){
+      return refBand(z.key, z.label, z.feel, bpm[i].hi === null ? bpm[i].lo + '+' : i === 0 ? 'Under ' + bpm[1].lo : bpm[i].lo + ' to ' + bpm[i].hi, unit);
+    }).reverse().join('');
+  }
+  function refZonesHtml(){
+    var ftpText = hasFtp() ? 'From your FTP of <b>' + ftp + ' W</b>' : 'Percent of FTP. Set yours to see watts.';
+    var hrText = maxHr ? 'From your max of <b>' + maxHr + ' bpm</b>' : 'Percent of max. Set yours to see bpm.';
+    var col = function(id, title, sub, body){
+      return '<section class="ref-col" data-col="' + id + '"><h3>' + title + '</h3><p class="ref-sub">' + sub + '</p><div class="ref-stack">' + body + '</div></section>';
+    };
+    var tab = function(id, title){ return '<button type="button" data-ref-tab="' + id + '" aria-pressed="' + (REF.tab === id) + '">' + title + '</button>'; };
+    return '<div class="ref-tabs" role="group" aria-label="Zones by">' + tab('power', 'Power') + tab('hr', 'Heart rate') + '</div>' +
+      '<div class="ref-cols" data-show="' + REF.tab + '">' + col('power', 'Power', ftpText, refPowerHtml()) + col('hr', 'Heart rate', hrText, refHrHtml()) + '</div>';
+  }
+
+  function refGuideHtml(){
+    var phone = mqMobile.matches, tap = phone ? 'Tap' : 'Click';
+    var steps = [
+      ['Set up', [
+        '<b>Wake your trainer and strap</b>, then ' + (phone ? 'tap their tiles on the You tab' : 'open Connect your gear at the top') + ' to connect.',
+        '<b>Set your FTP.</b> Every target is worked out from it. Not sure what yours is? Do a fitness test.',
+        '<b>Log in to Strava</b> once if you want to send rides there.',
+        'Use Chrome or Edge on a computer or Android phone. Safari and iPhone browsers don\'t allow Bluetooth trainers.']],
+      ['Pick a ride', [
+        '<b>Quick Pick</b> asks how long and how hard, then finds rides that fit.',
+        'Or narrow the list with <b>Duration</b> and <b>Zone</b>.',
+        '<b>Chillies</b> show how tough a ride is compared with others in its zone.',
+        tap + ' the <b>star</b> on a ride to save it.']],
+      ['Ride', [
+        'Press <b>Start</b> and pedal. It counts 3, 2, 1 and goes.',
+        'The colour <b>drains</b> as each block runs out. The skyline is your whole ride.',
+        'Too hard? The <b>arrows</b> beside Target turn it up or down.',
+        '<b>Stop pedalling</b> to pause. Pedal to carry on.',
+        '<b>Skip</b> jumps to the next block. <b>End</b> finishes early.']],
+      ['Finish', [
+        'Your ride <b>saves itself</b> when the clock runs out.',
+        tap + ' how hard it felt, from 1 to 10.',
+        '<b>Sync to Strava</b>, share an image, or save the .fit file.',
+        'After a fitness test, you can set your new FTP right there.']]
+    ];
+    return '<div class="ref-steps">' + steps.map(function(s, i){
+      var open = !phone || i === REF.step, head = '<i>' + (i + 1) + '</i><span>' + s[0] + '</span>';
+      return '<section class="ref-step' + (open ? ' open' : '') + '"><h3>' + (phone
+        ? '<button type="button" data-ref-step="' + i + '" aria-expanded="' + open + '">' + head + '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5v15M1.5 9h15"/></svg></button>'
+        : head) + '</h3><div class="ref-body"' + (open ? '' : ' hidden') + '>' + s[1].map(function(l){ return '<p>' + l + '</p>'; }).join('') + '</div></section>';
+    }).join('') + '</div>' + (phone ? '' :
+      '<div class="ref-keys"><span><kbd>Enter</kbd>start</span><span><kbd>Space</kbd>pause or resume</span><span><kbd>\u2191</kbd><kbd>\u2193</kbd>browse, or change intensity while riding</span><span><kbd>Esc</kbd>close</span></div>');
+  }
+
+  function paintRef(){
+    if(!REF.page) return;
+    var guide = REF.page === 'guide';
+    els.refPage.setAttribute('aria-label', guide ? 'Guide' : 'Zones');
+    els.refPage.firstElementChild.innerHTML = '<header class="ref-head"><h2>' + (guide ? 'Guide' : 'Zones') + '</h2>' + REF_X + '</header>' + (guide ? refGuideHtml() : refZonesHtml());
+  }
+  // Repaint, keeping the keyboard on the button that was just used.
+  function repaintRef(sel){ paintRef(); var b = els.refPage.querySelector(sel); if(b) b.focus({preventScroll:true}); }
+  function openRef(page){
+    REF.page = page; REF.step = 0;
+    REF.from = document.activeElement;
+    paintRef();
+    els.refPage.hidden = false;
+    els.refPage.firstElementChild.scrollTop = els.refPage.scrollTop = 0;
+    document.getElementById('appShell').inert = true;
+    els.refPage.querySelector('.ref-x').focus({preventScroll:true});
+  }
+  function closeRef(){
+    if(!REF.page) return;
+    REF.page = null;
+    els.refPage.hidden = true;
+    document.getElementById('appShell').inert = false;
+    var back = REF.from && REF.from.offsetParent ? REF.from : document.getElementById('tbMore');
+    if(back && back.offsetParent) back.focus({preventScroll:true});
+  }
+  els.guideBtn.addEventListener('click', function(){ openRef('guide'); });
+  els.zonesBtn.addEventListener('click', function(){ openRef('zones'); });
+  els.refPage.addEventListener('click', function(e){
+    var b;
+    if(e.target === els.refPage || e.target.closest('[data-ref-close]')) closeRef();
+    else if((b = e.target.closest('[data-ref-tab]'))){ REF.tab = b.getAttribute('data-ref-tab'); repaintRef('[data-ref-tab="' + REF.tab + '"]'); }
+    else if((b = e.target.closest('[data-ref-step]'))){
+      var i = +b.getAttribute('data-ref-step');
+      REF.step = REF.step === i ? -1 : i;
+      repaintRef('[data-ref-step="' + i + '"]');
+    }
+  });
+  // While a page is open the list underneath mustn't react to the keyboard.
+  document.addEventListener('keydown', function(e){
+    if(!REF.page) return;
+    if(e.key === 'Escape') closeRef();
+    e.stopImmediatePropagation();
+  }, true);
+  mqMobile.addEventListener('change', paintRef);
+
   // ============================================================
   // DESKTOP SHELL — left-rail nav + top bar
   // ============================================================
@@ -14071,7 +14052,7 @@
     function proxy(id, targetId){ var b = document.getElementById(id), t = document.getElementById(targetId); if(b && t) b.addEventListener('click', function(){ t.click(); }); }
     proxy('railTheme', 'themeToggle');
     proxy('railGuide', 'guideBtn');
-    proxy('railZones', 'ftpHelp');
+    proxy('railZones', 'zonesBtn');
 
     // Each top-bar chip opens the menu as a dropdown beneath it, showing only
     // its own section: the numbers chip -> Your numbers (which open the keypad),
