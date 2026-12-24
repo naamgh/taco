@@ -1841,6 +1841,8 @@
   .needle .lv-needle{display:block;}
   .needle .lv-bot{flex-wrap:wrap;}
   .needle .lv-needle{flex:0 0 100%;}
+  .lv-sky u i{display:none;}
+  .res .lv-sky u i:not([hidden]){display:block;position:absolute;left:50%;width:28px;height:8px;margin:0 0 -4px -14px;border-radius:4px;background:currentColor;box-shadow:0 0 0 2px var(--inv);transition:bottom .5s linear;}
   .lv-needle i{position:absolute;top:9px;left:0;right:0;height:16px;border-radius:8px;background:currentColor;opacity:.17;}
   .lv-needle i:nth-child(2){left:41.8%;right:41.8%;border-radius:4px;opacity:.42;}
   .lv-needle i:last-child{top:0;left:50%;right:auto;width:8px;height:34px;margin-left:-4px;border-radius:4px;opacity:1;transition:left .5s linear;}
@@ -4314,7 +4316,7 @@
             <h2 class="lv-seg" id="liveSegmentLabel" data-f="seg"></h2>
             <p class="lv-next" id="liveNext" data-f="next"></p>
             <p class="live-cue" id="liveCue" data-f="cue" style="display:none;" aria-live="polite"></p>
-            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly, using your gears or the hill.</p>
+            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly, using your gears or the gradient.</p>
           </div>
           <div class="live-top-actions">
             <button class="lv-pill live-fs-btn" id="liveFullscreenBtn" type="button" aria-label="Full screen">
@@ -4345,10 +4347,10 @@
             <div class="lv-num lv-el"><span>Elapsed</span><b id="trTotalTime" data-f="el">0:00</b><small data-f="total"></small></div>
             <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
             <div class="lv-num lv-tgt"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
-            <!-- ERG: scales the whole ride. Resistance: moves the hill. -->
+            <!-- ERG: scales the whole ride. Resistance: changes the gradient. -->
             <div class="lv-trim" id="liveIntensity" data-c="effort" role="group" aria-label="Effort">
               <button class="lv-pill" id="intMinus" type="button" aria-label="Easier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5L12 19l6.5-6.5"/></svg></button>
-              <div class="lv-num lv-hill"><span>Hill</span><b data-f="hill">Flat</b><small></small></div>
+              <div class="lv-num lv-hill"><span>Gradient</span><b data-f="hill">0%</b><small></small></div>
               <button class="lv-pill" id="intPlus" type="button" aria-label="Harder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
             </div>
           </div>
@@ -4359,7 +4361,7 @@
           </div>
         </div>
         <!-- The whole workout as a skyline along the bottom, inside the liquid. -->
-        <div class="lv-sky" id="lvSky" role="img" aria-label="The whole workout"><div class="lv-past"></div><div class="lv-ahead"></div><u></u><em data-f="at"></em></div>
+        <div class="lv-sky" id="lvSky" role="img" aria-label="The whole workout"><div class="lv-past"></div><div class="lv-ahead"></div><u><i data-f="level"></i></u><em data-f="at"></em></div>
       </div>
     </div>
   </div>
@@ -9848,8 +9850,15 @@
     return step && hasFtp() && rideMode(step) === 'res' ? targetWatts(step) : null;
   }
   function paintNeedle(){
-    var tw = needleTarget(); if(tw === null) return;
-    var p = steadyPower(), d = p === null ? 0 : Math.round(p - tw), on = Math.abs(d) <= tw * ON_TARGET;
+    var p = steadyPower(), tw = needleTarget();
+    // On the skyline, a mark on the playhead at the height a block of this many
+    // watts would be: level with the block's top is on target.
+    lvEach(LV.f.level, function(n){
+      n.hidden = p === null || !hasFtp();
+      if(!n.hidden) n.style.bottom = (Math.min(1, blockFrac(p / rideFtp() * 100)) * 100).toFixed(1) + '%';
+    });
+    if(tw === null) return;
+    var d = p === null ? 0 : Math.round(p - tw), on = Math.abs(d) <= tw * ON_TARGET;
     lvEach(LV.f.needle, function(n){
       n.style.left = (50 + Math.max(-1, Math.min(1, d / tw / NEEDLE_SPAN)) * 49).toFixed(1) + '%';
       n.hidden = p === null;
@@ -9861,7 +9870,7 @@
     var was = LV.tank.className;
     LV.tank.classList.toggle('res', res);
     LV.tank.classList.toggle('needle', needle);
-    lvPut('hill', hill ? hill + '%' : 'Flat');
+    lvPut('hill', hill + '%');
     lvEach(LV.c.mode, function(n){
       n.classList.toggle('locked', forced);
       [].forEach.call(n.children, function(b){
@@ -9869,7 +9878,7 @@
         b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = forced;
       });
     });
-    els.liveIntensity.setAttribute('aria-label', res ? 'Hill' : 'Effort');
+    els.liveIntensity.setAttribute('aria-label', res ? 'Gradient' : 'Effort');
     els.intMinus.setAttribute('aria-label', res ? 'Flatter' : 'Easier');
     els.intPlus.setAttribute('aria-label', res ? 'Steeper' : 'Harder');
     if(was !== LV.tank.className) layoutLive();   // the needle takes a row, so the clock and plots resize
@@ -13348,7 +13357,7 @@
         'Press <b>Start</b> and pedal. It counts 3, 2, 1 and goes.',
         'The colour <b>drains</b> as each block runs out. The skyline is your whole ride.',
         'Too hard? The <b>arrows</b> beside Target turn it up or down.',
-        '<b>ERG</b> holds the watts for you. <b>Resistance</b> feels like a road: you hit the target with your legs and gears, and the arrows change the hill.',
+        '<b>ERG</b> holds the watts for you. <b>Resistance</b> feels like a road: you hit the target with your legs and gears, and the arrows change the gradient.',
         '<b>Stop pedalling</b> to pause. Pedal to carry on.',
         '<b>Skip</b> jumps to the next block. <b>End</b> finishes early.']],
       ['Finish', [
