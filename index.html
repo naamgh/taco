@@ -3551,6 +3551,7 @@
   .act-main>section{margin-top:24px;}
   .act-top{display:flex;gap:22px;align-items:flex-start;}
   .act-hero span{display:block;font-size:15px;font-weight:500;white-space:nowrap;}
+  .act-hero small{display:block;margin-top:8px;font-size:13px;line-height:1.35;color:var(--text-dim);}
   .act-hero b{display:block;margin-top:4px;font:400 98px/.86 var(--head);font-variant-numeric:tabular-nums;}
   .act-nums{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;}
   .act-nums .wide{grid-column:1/-1;}
@@ -10419,7 +10420,7 @@
           var k = dayKey(d.getTime()), list = byDay[k] || [];
           var out = d.getMonth() !== m;
           // Planned workouts don't count toward the week's done totals.
-          list.forEach(function(r){ if(r.planned) return; wkTss += r.tss || 0; wkSec += r.durationSec || 0; wkN++; });
+          list.forEach(function(r){ if(r.planned) return; wkTss += effLoad(r); wkSec += r.durationSec || 0; wkN++; });
           var future = k >= todayKey;   // today and later get the plan +
           var sel = mobile && k === dockDay;
           cells += '<div class="log-day' + (out ? ' out' : '') + (i >= 5 ? ' weekend' : '') + (k === todayKey ? ' today' : '') + (sel ? ' sel' : '') + '" data-day="' + k + '">' +
@@ -10430,11 +10431,11 @@
               var det = entryDetail(r);
               // An activity feeds Fitness/Fatigue/Form only through TSS, or failing
               // that an RPE. With neither it's invisible to those charts — flag it.
-              var needsRpe = !r.planned && !r.tss && !r.rpe;
-              var tip = (r.planned ? 'Planned · ' : '') + entryName(r) + (det ? ' · ' + det : '') + (r.tss ? ' · TSS ' + r.tss : needsRpe ? ' · needs an RPE to count toward Fitness/Form' : '');
+              var ld = r.planned ? 0 : effLoad(r), needsRpe = !r.planned && !ld && !r.rpe, ldTxt = ld ? (r.tss ? '' : '~') + ld : '';
+              var tip = (r.planned ? 'Planned · ' : '') + entryName(r) + (det ? ' · ' + det : '') + (ld ? ' · TSS ' + ldTxt : needsRpe ? ' · rate how hard it was so it counts' : '');
               return '<button type="button" class="log-entry' + (r.planned ? ' planned' : '') + (needsRpe ? ' needs-rpe' : '') + (r.id === selectedId ? ' selected' : '') + '" data-id="' + r.id + '" style="--c:' + entryColor(r) + ';--ci:' + (r.type === 'indoor' && r.zone && ZONES[r.zone] ? 'var(--on-' + r.zone + ')' : 'var(--bg)') +
                 ';--h:' + Math.round(26 + Math.min(1, (r.planned ? 0 : effLoad(r) || 0) / 120) * 34) + 'px" title="' + tip.replace(/"/g, '&quot;') + '">' +
-                '<i></i><span>' + entryName(r) + '</span>' + (r.tss ? '<b>' + r.tss + '</b>' : needsRpe ? '<em class="rpe-flag">RPE</em>' : '') +
+                '<i></i><span>' + entryName(r) + '</span>' + (ld ? '<b>' + ldTxt + '</b>' : needsRpe ? '<em class="rpe-flag">RPE</em>' : '') +
                 (r.planned ? '<span class="plan-del" data-del="' + r.id + '" title="Delete plan" aria-label="Delete plan">×</span>' : '') + '</button>';
             }).join('') +
             (future ? '<button type="button" class="log-day-add" data-plan="' + k + '" title="Plan a workout on this day" aria-label="Plan a workout">+</button>' : '')) +
@@ -10479,7 +10480,8 @@
     var thumb = dockThumb(r);
     var bits = [];
     if(r.durationSec) bits.push('<span class="dock-stat">' + Math.round(r.durationSec / 60) + ' min</span>');
-    if(r.tss) bits.push('<span class="dock-stat">TSS ' + r.tss + '</span>');
+    var ld = r.planned ? 0 : effLoad(r);
+    if(ld) bits.push('<span class="dock-stat">TSS ' + (r.tss ? '' : '~') + ld + '</span>');
     else if(r.rpe) bits.push('<span class="dock-stat">RPE ' + r.rpe + '</span>');
     var struct = r.type === 'indoor'
       ? (r.key && typeof byKey === 'function' && byKey(r.key) && typeof shortLabel === 'function' ? shortLabel(byKey(r.key)) : '')
@@ -10856,6 +10858,12 @@
 
   var ACT_STRAVA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="#FC4C02"/></svg>';
 
+  // The load this activity counts for, saying so when it is an estimate.
+  function actLoadHtml(rec){
+    var l = loadOf(rec); if(!l.v && rec.tss == null) return '';
+    return '<div class="act-hero"><span>Training stress</span><b>' + l.v + '</b>' + (l.from === 'power' ? '' : '<small>Estimated from<br>' + (l.from === 'rating' ? 'your rating' : l.from) + '</small>') + '</div>';
+  }
+
   function openEntry(rec){
     if(rec.type === 'indoor' && !rec.planned && rec.samples && rec.samples.length) openSavedRide(rec.id);
     else showDetail(rec);
@@ -10960,7 +10968,7 @@
     actOpen('detail',
       actBand(entryName(rec), label + ', ' + prettyDate(rec.day), route) +
       '<div class="act-main">' +
-        '<div class="act-top">' + (rec.tss != null ? '<div class="act-hero"><span>Training stress</span><b>' + rec.tss + '</b></div>' : '') +
+        '<div class="act-top">' + actLoadHtml(rec) +
           '<div class="act-nums">' + actNums(rec) + '</div></div>' +
         '<section id="actHr" hidden></section>' +
         '<section id="actRpe">' + rpeLadderHtml() + '</section>' +
@@ -10975,7 +10983,9 @@
       var v = +b.getAttribute('data-rpe');
       rec.rpe = rec.rpe === v ? null : v;   // tap again to clear
       paintRpeLadder(this, rec.rpe);
-      ridePatch(rec.id, {rpe:rec.rpe}).then(function(){ renderLog(); refreshDoneMarks(); });
+      var h = actEl('.act-hero'); if(h) h.remove();   // the rating can change an estimated load
+      actEl('.act-top').insertAdjacentHTML('afterbegin', actLoadHtml(rec));
+      ridePatch(rec.id, {rpe:rec.rpe}).then(function(){ renderLog(); refreshDoneMarks(); refreshReadiness(); });
     });
     var edit = actEl('#actEdit'); if(edit) edit.addEventListener('click', function(){ showLogForm(rec); });
     var del = actEl('#actDelete'); if(del) del.addEventListener('click', function(){ deleteActivity(rec.id); });
@@ -11188,15 +11198,24 @@
   // Fitness chart and the page's tabs; 08h lays the tabs out.
   var DAY_MS = 86400000;
 
-  // A single load number, on the TSS scale, for any activity.
-  //   power ride  → its TSS
-  //   otherwise   → RPE-based estimate: hours × (RPE/10)² × 100
-  // (RPE/10 stands in for intensity factor; an hour at RPE 7 ≈ 49.)
-  function effLoad(a){
-    if(a.tss !== null && a.tss !== undefined) return a.tss;
-    if(a.rpe && a.durationSec){ var IF = a.rpe / 10; return Math.round(a.durationSec / 3600 * IF * IF * 100); }
-    return 0;
+  // A single load number, on the TSS scale, for any activity, and where it came
+  // from. In order of trust:
+  //   power       the ride's TSS
+  //   rating      hours × (RPE/10)² × 100, an hour at 7 being about 49
+  //   heart rate  the same sum with effort read from average heart rate: 60 bpm
+  //               is no effort, 90% of max (about threshold) is an all-out hour.
+  //               Needs a max heart rate.
+  function loadOf(a){
+    if(a.tss !== null && a.tss !== undefined) return {v:a.tss, from:'power'};
+    var hrs = (a.durationSec || 0) / 3600, hr = a.avgHr || (a.stats && a.stats.avgHr);
+    if(a.rpe && hrs) return {v:Math.round(hrs * a.rpe * a.rpe), from:'rating'};
+    if(hr && hrs && maxHr){
+      var f = Math.max(0, Math.min(1.1, (hr - 60) / (maxHr * 0.9 - 60)));
+      return {v:Math.round(hrs * f * f * 100), from:'heart rate'};
+    }
+    return {v:0, from:null};
   }
+  function effLoad(a){ return loadOf(a).v; }
 
   // CTL/ATL/TSB day by day from the first activity to today.
   //   CTL (Fitness) — 42-day exponential average of daily load
@@ -11820,6 +11839,32 @@
   var LEVELS = ['Rest', 'Easy', 'Steady', 'Hard', 'Very hard'];
   var ZONE_LEVEL = {recovery:2, endurance:2, tempo:3, sweetspot:3, threshold:4, vo2:5, anaerobic:5};
   function escTxt(t){ return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]; }); }
+  // Back from time off: two weeks or more with nothing logged, until two weeks
+  // after the first activity back. Form reads very fresh then, which says
+  // nothing about being ready for hard work.
+  //   off   how long the break was, in words
+  //   day   days since coming back, counting the first as 1 (0 = still off)
+  //   until the last day of taking it easy
+  var BREAK_DAYS = 14;
+  function comeback(acts){
+    function noon(k){ var p = k.split('-'); return new Date(+p[0], p[1] - 1, +p[2], 12).getTime(); }
+    var days = acts.map(function(a){ return a.day; }).sort(), now = noon(dayKey(Date.now()));
+    if(!days.length) return null;
+    function gap(a, b){ return Math.round((b - a) / DAY_MS) - 1; }
+    function words(n){ var w = Math.round(n / 7); return w > 12 ? 'more than 12 weeks' : w + ' weeks'; }
+    var last = noon(days[days.length - 1]), idle = gap(last, now);
+    if(idle >= BREAK_DAYS) return {off:words(idle), day:0, until:null};
+    for(var i = days.length - 1; i > 0; i--){
+      var b = noon(days[i]), since = Math.round((now - b) / DAY_MS);
+      if(since >= 14) return null;
+      var g = gap(noon(days[i - 1]), b);
+      if(g >= BREAK_DAYS){
+        var u = new Date(b); u.setDate(u.getDate() + 13);
+        return {off:words(g), day:since + 1, until:u.getDate() + ' ' + WK_MONS[u.getMonth()]};
+      }
+    }
+    return null;
+  }
   function todayCall(all, acts, pmc){
     if(!pmc.today) return null;
     var tk = cKey(Date.now()), yk = daysAgoKey(1), tsb = pmc.today.tsb;
@@ -11864,6 +11909,15 @@
         : {level:2, zone:'endurance', v:'Easy week, ride easy', zones:['endurance'], max:2, cap:left, why:'It’s a recovery week: ' + wkTxt + ' so far. Easy endurance, with a few short openers if you like.'};
       basis = 'Recovery week';
     }
+    var back = comeback(acts);
+    if(back && band.max > 2 && !(bs && bs.easy)){
+      band = back.day < 8
+        ? {level:2, zone:'endurance', v:'Ease back in', zones:['endurance'], max:1,
+            why:back.day ? 'You’re just back from ' + back.off + ' off. Keep it easy this week and let your legs remember.' : 'You’ve had ' + back.off + ' off. Start with something easy and see how it feels.'}
+        : {level:3, zone:'tempo', v:'Steady, not hard', zones:['tempo', 'endurance'], max:2,
+            why:'Second week back after ' + back.off + ' off. Steady riding is fine. Save hard intervals until after ' + back.until + '.'};
+      basis = 'Easing back in';
+    } else back = null;
     var seed = tk, cap = band.cap;
 
     // The calendar wins when there's a plan for today.
@@ -11877,13 +11931,14 @@
       if(plan.type === 'indoor' && plan.zone && ZONE_RANK[plan.zone] !== undefined){
         var pz = plan.zone;
         if(ZONE_RANK[pz] <= band.max){
-          return call({level:ZONE_LEVEL[pz], zone:pz, v:'On the plan: ' + zLabel(pz), why:'Your calendar and your legs agree. ' + (band.level > ZONE_LEVEL[pz] ? 'You have a bit in hand, so enjoy it.' : 'Go for it.'),
+          return call({level:ZONE_LEVEL[pz], zone:pz, v:'On the plan: ' + zLabel(pz), why:(back ? 'A good way back in. ' : 'Your calendar and your legs agree. ') + (band.level > ZONE_LEVEL[pz] ? 'You have a bit in hand, so enjoy it.' : 'Go for it.'),
             picks:pickWorkouts(pz, 2, recent, seed, cap)});
         }
         var alt = band.zones[0];
         return call({level:band.level, zone:band.zone, v:'Ease off today',
           why:'You planned <b>' + zLabel(pz) + '</b>, but ' + (cap != null
             ? 'this is your recovery week (' + wkTxt + ' so far). Ride <b>' + zLabel(alt) + '</b> and save it for next week.'
+            : back ? 'you’ve had ' + back.off + ' off. <b>' + zLabel(alt) + '</b> is a better way back in.'
             : 'your form is <b>' + signed(tsb) + '</b>' + (hardY ? ' and yesterday was hard' : '') + '. ' + (band.level === 1 ? 'Rest will do more for you today.' : '<b>' + zLabel(alt) + '</b> would build more today.')),
           picks:pickWorkouts(alt, 1, recent, seed, cap).concat(pickWorkouts(pz, 1, recent, seed))});
       }
@@ -12693,7 +12748,7 @@
   //   Form     the Form number, the Fitness line, what each level means
   //   Power    FTP, what the rides say about it, its history, best efforts
   var FP_GO = '<svg class="fp-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  var fpBs = null, fpWeekSel = null;
+  var fpBs = null, fpBack = null, fpWeekSel = null;
 
   function fpEmpty(){
     return '<section class="fp-empty"><h2>Nothing here yet</h2><p class="fp-say">Once your rides are in, this shows how hard to go, how your weeks are building and how fresh you are.</p>' +
@@ -12703,7 +12758,7 @@
   // ---- Summary ----
   function fpSummaryHTML(all, acts, pmc, chk){
     if(!pmc.today) return fpEmpty();
-    fpBs = blockState(acts, pmc); fpWeekSel = null;
+    fpBs = blockState(acts, pmc); fpBack = comeback(acts); fpWeekSel = null;
     var hint = ftpHintOn(chk)
       ? '<button type="button" class="fp-hint" data-pane-go="power"><span>Your rides suggest an FTP of <b>' + chk.to + ' W</b></span>' + FP_GO + '</button>' : '';
     return hint + '<div class="fp-tri">' + fpTodayHTML(all, acts, pmc) + fpWeekHTML(all, acts) + '<section class="fp-sec" id="fpWeeks">' + fpWeeksHTML(acts, pmc) + '</section></div>';
@@ -12723,7 +12778,7 @@
   // would build fitness. None while there is too little history, or when fitness
   // is slipping (the advice then is to rebuild gently, not to chase a number).
   function fpAim(){
-    if(!fpBs) return null;
+    if(!fpBs || fpBack) return null;
     if(fpBs.easy) return {tss:fpBs.easyTss, max:true};
     return fpBs.ramp < -1 ? null : {tss:fpBs.buildTss, max:false};
   }
@@ -12749,11 +12804,12 @@
   function fpBlockLine(pmc){
     var b = fpBs;
     if(!b) return '<b>Building your picture.</b> This needs about three weeks of rides.';
+    if(fpBack) return '<b>' + (fpBack.day ? 'Easing back in.' : 'Time to ease back in.') + '</b> You’ve had ' + fpBack.off + ' off. ' + (fpBack.day ? 'Keep rides easy or steady until ' + fpBack.until + ', then build.' : 'Ride easy for a week, steady for another, then build.');
     if(b.ramp > 7) return '<b>Building too fast.</b> Take an easy week now, about ' + b.easyTss + ' TSS with nothing above tempo.';
     if(b.streak >= 3) return '<b>Recovery week due.</b> That’s ' + b.streak + ' build weeks in a row. Keep this one to about ' + b.easyTss + ' TSS, then build again.';
     if(b.ramp < -1){
       var was = b.back.ctl, now = pmc.series[pmc.series.length - 1].ctl;
-      return '<b>Fitness is slipping</b>, down ' + (was > 0 ? Math.round((was - now) / was * 100) : 0) + '% in 4 weeks. Ride 3 times a week, mostly easy, for 2 weeks before adding hard intervals.';
+      return '<b>Fitness is slipping</b>, down ' + (was > 0 ? Math.round((was - now) / was * 100) : 0) + '% in 4 weeks. Riding a little more often each week will turn it around.';
     }
     if(b.ramp < 2) return (pmc.today.tsb > 5 ? '<b>Fresh, time to build.</b> Aim' : '<b>Holding steady.</b> To build, aim') + ' for about ' + b.buildTss + ' TSS a week.';
     return '<b>Building well.</b> ' + (b.streak === 2 ? 'One more week at about ' + b.buildTss + ' TSS, then an easy one.' : 'Keep to about ' + b.buildTss + ' TSS a week.');
@@ -12781,7 +12837,8 @@
     var aim = fpAim();
     return '<span>' + day(weeks[0]) + '</span><span>This week' + (aim && aim.max && weekMetric === 'tss' ? ', ' + aim.tss + ' max' : '') + '</span>';
   }
-  // Easy / moderate / hard, from time in power zones over 28 days.
+  // Easy / moderate / hard, from time in power zones over 28 days. Trainer rides
+  // only: Strava's list gives outdoor rides no time in zone.
   function fpMixHTML(acts){
     var mix = [0, 0, 0], since = daysAgoKey(28);
     acts.forEach(function(a){
@@ -12792,7 +12849,7 @@
     var tot = mix[0] + mix[1] + mix[2];
     if(tot < 3 * 3600) return '';
     var rows = [['Easy', 'endurance'], ['Moderate', 'tempo'], ['Hard', 'anaerobic']].map(function(r, i){ return {l:r[0], c:'var(--c-' + r[1] + ')', v:mix[i], pct:Math.round(mix[i] / tot * 100)}; }).filter(function(r){ return r.pct > 0; });
-    return '<div class="fp-mix"><p>How hard you rode, last 4 weeks</p><div class="fp-mb">' + rows.map(function(r){ return '<i style="flex:' + r.pct + ' 1 0;background:' + r.c + '"></i>'; }).join('') + '</div>' +
+    return '<div class="fp-mix"><p>How hard you rode indoors, last 4 weeks</p><div class="fp-mb">' + rows.map(function(r){ return '<i style="flex:' + r.pct + ' 1 0;background:' + r.c + '"></i>'; }).join('') + '</div>' +
       '<div class="fp-ky">' + rows.map(function(r){ return '<span><i style="background:' + r.c + '"></i>' + r.l + ' <b>' + r.pct + '%</b></span>'; }).join('') + '</div>' +
       (mix[0] / tot < .5 ? '<p class="fp-say">Less than half was easy. Make one ride a week easy endurance.</p>' : '') + '</div>';
   }
