@@ -1897,11 +1897,12 @@
   .log-add-btn{margin-left:8px;}
   .log-import-btn{display:flex;align-items:center;gap:7px;}
   .log-import-btn svg{display:block;}
-  /* Cloud-sync status beside the Import button: Syncing… / Synced / Offline. */
+  /* Cloud-sync status inside the Import button, after a hairline: Syncing… / Synced / Offline. */
   .cloud-status{
-    display:inline-flex;align-items:center;gap:5px;margin-left:4px;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;margin-left:5px;padding-left:12px;border-left:1.5px solid var(--border);white-space:nowrap;
     font-size:11.5px;font-weight:600;color:var(--text-faint);
   }
+  .cloud-status[hidden]{display:none;}
   .cloud-status .cs-icon{display:block;flex:none;}
   .cloud-status.syncing{color:var(--accent);}
   .cloud-status.synced{color:var(--ok);}
@@ -2952,7 +2953,6 @@
     #logModal #logPrev{order:2;}#logModal #logNext{order:3;}
     #logModal .log-head .icon-btn{width:44px;height:44px;font-size:28px;line-height:1;color:var(--text-strong);}
     #logModal .log-import-btn{order:4;margin:0;}
-    #logModal .cloud-status{order:5;}
     #logModal .log-spacer{display:none;}
     #trendsModal .trends-head{border:0;padding:0;}
     #trendsModal .tr-subtabs{background:var(--bg);padding-top:8px;}
@@ -3109,7 +3109,7 @@
     #logModal .log-head{gap:6px;padding-bottom:18px;}
     #logModal .log-month{order:-1;margin-right:14px!important;min-width:0;text-align:left;}
     #logModal .log-head .icon-btn{width:44px;height:44px;border-radius:22px;font-size:28px;line-height:1;color:var(--text-strong);}
-    #logModal .log-import-btn{order:3;}#logModal .cloud-status{order:4;}
+    #logModal .log-import-btn{order:3;}
     #logModal .log-spacer{order:2;}
     #logModal .log-body{padding-top:0;}
     #logModal .log-gridwrap{padding-bottom:30px;}
