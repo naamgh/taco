@@ -82,7 +82,7 @@
 
   async function stravaFetchStreams(id){
     var token = await stravaAccessToken();
-    var url = 'https://www.strava.com/api/v3/activities/' + id + '/streams?keys=time,heartrate,watts,velocity_smooth&key_by_type=true';
+    var url = 'https://www.strava.com/api/v3/activities/' + id + '/streams?keys=time,heartrate,watts,velocity_smooth,altitude,distance&key_by_type=true';
     var res = await fetch(url, {headers:{Authorization:'Bearer ' + token}});
     if(res.status === 404) return null;
     if(!res.ok){ var j = await res.json().catch(function(){ return {}; }); throw new Error(j.message || ('HTTP ' + res.status)); }
@@ -99,7 +99,29 @@
       var wv = bucket(w, i); P.push(wv != null ? Math.round(wv) : null);
       var vv = bucket(v, i); PA.push(vv && vv > 0.5 ? Math.round(1000 / vv) : null);   // m/s → sec/km
     }
-    return {t:T, hr:H, watts:P, pace:PA};
+    return {t:T, hr:H, watts:P, pace:PA, alt:altProfile((d.distance && d.distance.data) || [], (d.altitude && d.altitude.data) || [])};
+  }
+  // Height along the way: 160 points evenly spaced by distance (by time when
+  // there is none), each the average of its stretch and lightly smoothed so GPS
+  // wobble doesn't turn into spikes. null = no elevation to show.
+  function altProfile(dist, alt){
+    var N = 160, n = alt.length; if(n < 10) return null;
+    var byDist = dist.length === n && dist[n - 1] > dist[0], a0 = byDist ? dist[0] : 0, len = byDist ? dist[n - 1] - a0 : n - 1;
+    var sum = [], cnt = [], out = [], i, k;
+    for(i = 0; i < N; i++){ sum.push(0); cnt.push(0); }
+    for(i = 0; i < n; i++){
+      if(alt[i] === null || alt[i] === undefined) continue;
+      k = Math.min(N - 1, Math.floor(((byDist ? dist[i] : i) - a0) / len * N)); sum[k] += alt[i]; cnt[k]++;
+    }
+    var at = []; for(i = 0; i < N; i++) if(cnt[i]) at.push(i);
+    if(at.length < 2) return null;
+    for(i = 0, k = 0; i < N; i++){   // stretches with no reading sit on the line between their neighbours
+      while(k < at.length - 2 && at[k + 1] < i) k++;
+      var a = at[k], b = at[k + 1], va = sum[a] / cnt[a], vb = sum[b] / cnt[b];
+      out.push(va + (vb - va) * Math.max(0, Math.min(1, (i - a) / (b - a))));
+    }
+    for(k = 0; k < 2; k++) out = out.map(function(v, i){ return (out[Math.max(0, i - 1)] + 2 * v + out[Math.min(N - 1, i + 1)]) / 4; });
+    return out.map(function(v){ return Math.round(v * 10) / 10; });
   }
 
   // Access tokens last six hours; refresh a minute early.

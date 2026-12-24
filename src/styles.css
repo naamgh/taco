@@ -3533,6 +3533,11 @@
   .act-route{display:block;width:100%;height:210px;margin-top:14px;}
   .act-route path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:actDraw 1.6s cubic-bezier(.5,0,.2,1) both;}
   .act-route circle{fill:currentColor;}
+  .act-band{position:relative;overflow:hidden;}
+  .act-band>*{position:relative;}
+  .act-band>.act-hills{position:absolute;left:0;bottom:0;width:100%;height:56%;opacity:.13;pointer-events:none;}
+  .act-hills path{fill:currentColor;transform-origin:bottom;animation:actRise .9s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes actRise{from{transform:scaleY(0);}}
   @keyframes actDraw{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
   .act-main{display:block;margin:0;padding:18px 20px 28px;}
   .act-main>section{margin-top:24px;}
@@ -3600,7 +3605,7 @@
     .two .act-top{padding-right:40px;}
     .two .act-x{color:var(--text-strong);}
   }
-  @media(prefers-reduced-motion:reduce){.act-route path{animation:none;}}
+  @media(prefers-reduced-motion:reduce){.act-route path,.act-hills path{animation:none;}}
 
   /* ============================================================
      FITNESS PAGE (08h-fitness.js): Summary, Form and Power

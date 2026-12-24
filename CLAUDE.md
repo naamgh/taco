@@ -133,3 +133,6 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
   and the calendar shows the RPE tag.
 - `comeback()` (08f): after 14+ days with nothing logged, Today is easy for a week and
   steady for the next, whatever Form says. The 12-week line uses the same rule.
+- Activity band: `actHills` draws elevation behind the route, always stretched to the same
+  height (his pick, as Strava does). `streams.alt` = 160 points by distance, fetched with
+  heart rate; undefined = fetched before elevation was kept, null = none to show.

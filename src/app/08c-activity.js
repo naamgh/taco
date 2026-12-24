@@ -86,27 +86,40 @@
     return '<p class="sum-l">Heart rate zones</p><div class="tz-bar">' + rows.map(function(r){ return '<i style="flex:' + r.share.toFixed(4) + ' 1 0;background:var(--c-' + r.z.key + ')"></i>'; }).join('') + '</div>' +
       '<div class="tz-key">' + top.map(function(r){ return '<span><i style="background:var(--c-' + r.z.key + ')"></i>' + r.z.label + ' <b>' + Math.round(r.share * 100) + '%</b></span>'; }).join('') + '</div>';
   }
-  function renderActHr(rec){
-    var box = actEl('#actHr'); if(!box) return;
+  // The climbs, as a shadow behind the route. Stretched to one height whatever
+  // the ride, like Strava does (his pick), so compare shapes, not sizes.
+  function actHills(alt){
+    var lo = Math.min.apply(null, alt), hi = Math.max.apply(null, alt), rg = Math.max(hi - lo, 5), n = alt.length;
+    return '<svg class="act-hills" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Elevation, from ' + Math.round(lo) + ' to ' + Math.round(hi) + ' metres"><path d="M0 100L' +
+      alt.map(function(v, i){ return (i / (n - 1) * 1000).toFixed(1) + ' ' + (1 + (hi - v) / rg * 78).toFixed(1); }).join('L') + 'L1000 100Z"/></svg>';
+  }
+
+  // Heart rate zones and hills both come from Strava's detail of the ride,
+  // fetched once and kept on this device.
+  function renderActStreams(rec){
+    var box = actEl('#actHr'), band = actEl('.act-band'); if(!box) return;
+    var outside = !!rec.route && rec.type !== 'indoor';
     function show(html){ if(box.isConnected){ box.innerHTML = html; box.hidden = !html; } }   // gone if the page has moved on
     function paint(){
       var hr = hrSeriesFor(rec), ref = maxHr || rec.maxHr;
       if(!hr || !hr.length) show('');
       else show(ref ? actHrHtml(hr, ref) : '<p class="act-quiet">Set your max HR to see heart rate zones.</p>');
+      var alt = rec.streams && rec.streams.alt;
+      if(outside && alt && band.isConnected && !band.querySelector('.act-hills')) band.insertAdjacentHTML('afterbegin', actHills(alt));
     }
-    // Not on this device: fetch it from Strava once and keep it.
-    if(!hrSeriesFor(rec) && !rec.streams && rec.stravaActivityId && typeof stravaCanRead === 'function' && stravaCanRead()){
-      show('<p class="act-quiet">Loading heart rate</p>');
-      stravaFetchStreams(rec.stravaActivityId).then(function(sr){
-        if(sr){ rec.streams = sr; ridePatch(rec.id, {streams:sr}); }
-        paint();
-      }).catch(function(e){
-        console.log('Heart rate not loaded:', e && e.message);
-        show('<p class="act-quiet">Couldn\u2019t load heart rate from Strava.</p>');
-      });
-      return;
-    }
+    var hasHr = !!hrSeriesFor(rec);
+    // Rides opened before elevation was kept have streams without `alt`.
+    var need = rec.streams ? outside && rec.streams.alt === undefined : outside || !hasHr;
     paint();
+    if(!need || !rec.stravaActivityId || typeof stravaCanRead !== 'function' || !stravaCanRead()) return;
+    if(!hasHr && !rec.streams) show('<p class="act-quiet">Loading heart rate</p>');
+    stravaFetchStreams(rec.stravaActivityId).then(function(sr){
+      if(sr){ rec.streams = sr; ridePatch(rec.id, {streams:sr}); }
+      paint();
+    }).catch(function(e){
+      console.log('Ride detail not loaded:', e && e.message);
+      if(!hasHr && !rec.streams) show('<p class="act-quiet">Couldn\u2019t load heart rate from Strava.</p>');
+    });
   }
 
   function showDetail(rec){
@@ -127,7 +140,7 @@
       '</div>', {two:!!route, zone:indoor && ZONES[rec.zone] ? rec.zone : null, label:entryName(rec)});
     selectedId = rec.id; markSelected();
     paintRpeLadder(actEl('#actRpe'), rec.rpe);
-    renderActHr(rec);
+    renderActStreams(rec);
     actEl('#actRpe').addEventListener('click', function(e){
       var b = e.target.closest('[data-rpe]'); if(!b) return;
       var v = +b.getAttribute('data-rpe');
