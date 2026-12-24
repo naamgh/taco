@@ -10469,7 +10469,7 @@
               var det = entryDetail(r);
               // An activity feeds Fitness/Fatigue/Form only through TSS, or failing
               // that an RPE. With neither it's invisible to those charts — flag it.
-              var ld = r.planned ? 0 : effLoad(r), needsRpe = !r.planned && !ld && !r.rpe, ldTxt = ld ? (r.tss ? '' : '~') + ld : '';
+              var ld = r.planned ? 0 : effLoad(r), needsRpe = !r.planned && !ld && !r.rpe, ldTxt = loadText(r);
               var tip = (r.planned ? 'Planned · ' : '') + entryName(r) + (det ? ' · ' + det : '') + (ld ? ' · TSS ' + ldTxt : needsRpe ? ' · rate how hard it was so it counts' : '');
               return '<button type="button" class="log-entry' + (r.planned ? ' planned' : '') + (needsRpe ? ' needs-rpe' : '') + (r.id === selectedId ? ' selected' : '') + '" data-id="' + r.id + '" style="--c:' + entryColor(r) + ';--ci:' + (r.type === 'indoor' && r.zone && ZONES[r.zone] ? 'var(--on-' + r.zone + ')' : 'var(--bg)') +
                 ';--h:' + Math.round(26 + Math.min(1, (r.planned ? 0 : effLoad(r) || 0) / 120) * 34) + 'px" title="' + tip.replace(/"/g, '&quot;') + '">' +
@@ -10519,7 +10519,7 @@
     var bits = [];
     if(r.durationSec) bits.push('<span class="dock-stat">' + Math.round(r.durationSec / 60) + ' min</span>');
     var ld = r.planned ? 0 : effLoad(r);
-    if(ld) bits.push('<span class="dock-stat">TSS ' + (r.tss ? '' : '~') + ld + '</span>');
+    if(ld) bits.push('<span class="dock-stat">TSS ' + loadText(r) + '</span>');
     else if(r.rpe) bits.push('<span class="dock-stat">RPE ' + r.rpe + '</span>');
     var struct = r.type === 'indoor'
       ? (r.key && typeof byKey === 'function' && byKey(r.key) && typeof shortLabel === 'function' ? shortLabel(byKey(r.key)) : '')
@@ -11140,7 +11140,7 @@
           row('Name', '<input type="text" id="lfName" maxlength="60" placeholder="' + typeSpec(type).label + '" value="' + esc(seed.name || '') + '">') +
           row('Date', '<input type="date" id="lfDate" value="' + (seed.day || dayKey(Date.now())) + '">') +
           '<div id="lfFields"></div>' +
-          row('Training stress', '<input type="number" inputmode="numeric" id="lfTss" min="0" max="999" placeholder="Add" value="' + (seed.tss || '') + '">') +
+          row('Training stress', '<input type="number" inputmode="numeric" id="lfTss" min="0" max="999" placeholder="Add" value="' + (foreignTss(seed) ? '' : seed.tss || '') + '">') +
           row('Note', '<input class="txt" type="text" id="lfNote" maxlength="80" placeholder="Add" value="' + esc(seed.note || '') + '">') +
         '</div>' +
         '<section id="lfRpe">' + rpeLadderHtml() + '</section>' +
@@ -11224,6 +11224,7 @@
       };
       // Preserve the Strava link, route, HR and cached streams on an edit.
       ['stravaActivityId', 'imported', 'route', 'avgHr', 'maxHr', 'streams'].forEach(function(k){ if(seed[k] !== undefined && seed[k] !== null) rec[k] = seed[k]; });
+      if(rec.tss !== null) rec.tssOwn = true;   // what's in the box is the rider's own number
       rideSave(rec).then(function(){ renderLog(); refreshDoneMarks(); showDetail(rec); });
     });
   }
@@ -11256,16 +11257,23 @@
   //   heart rate  the same sum with effort read from average heart rate: 60 bpm
   //               is no effort, 90% of max (about threshold) is an all-out hour.
   //               Needs a max heart rate.
+  // A run from Strava can carry a TSS too, but it is running watts against the
+  // cycling FTP, which reads far too hard. It only counts when there is no
+  // rating or heart rate to go on. One typed in by hand (tssOwn) is trusted.
   function loadOf(a){
-    if(a.tss !== null && a.tss !== undefined) return {v:a.tss, from:'power'};
+    var has = a.tss !== null && a.tss !== undefined;
+    if(has && !foreignTss(a)) return {v:a.tss, from:'power'};
     var hrs = (a.durationSec || 0) / 3600, hr = a.avgHr || (a.stats && a.stats.avgHr);
     if(a.rpe && hrs) return {v:Math.round(hrs * a.rpe * a.rpe), from:'rating'};
     if(hr && hrs && maxHr){
       var f = Math.max(0, Math.min(1.1, (hr - 60) / (maxHr * 0.9 - 60)));
       return {v:Math.round(hrs * f * f * 100), from:'heart rate'};
     }
-    return {v:0, from:null};
+    return has ? {v:a.tss, from:'running power'} : {v:0, from:null};
   }
+  function foreignTss(a){ return a.type !== 'ride' && a.type !== 'indoor' && !!a.stravaActivityId && !a.tssOwn; }
+  // The load as shown: ~ marks an estimate, nothing when there is none.
+  function loadText(a){ var l = loadOf(a); return l.v ? (l.from === 'power' ? '' : '~') + l.v : ''; }
   function effLoad(a){ return loadOf(a).v; }
 
   // CTL/ATL/TSB day by day from the first activity to today.
