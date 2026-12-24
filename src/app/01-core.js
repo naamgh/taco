@@ -281,6 +281,7 @@
     logGrid: document.getElementById('logGrid'),
     logDock: document.getElementById('logDock'),
     logAdd: document.getElementById('logAdd'),
+    actPage: document.getElementById('actPage'),
     logPrev: document.getElementById('logPrev'),
     logNext: document.getElementById('logNext'),
     logImportStrava: document.getElementById('logImportStrava'),

@@ -69,6 +69,12 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   on its right. He turned down a pixel-art taco.
 - Any filter that is on carries a corner X (`.pill-x`) that clears just that filter, on phone and desktop.
 
+## One activity (08c-activity.js)
+- `openEntry` from the calendar: an indoor ride with its samples opens the summary; everything else
+  opens `#actPage`. Taco gold band for outside activities, the zone's colour for indoor.
+- Heart rate: the bar shows every zone, the key names only the top two. No heart rate, no section.
+- `rpeLadderHtml` / `paintRpeLadder` are shared with the summary.
+
 ## Guide and Zones (09a-reference.js)
 - One shell (`#refPage`), full page on a phone, panel on desktop. Keep the Guide true when a feature changes.
 - Heart rate zones use the power zones' names and colours: Recovery, Endurance, Tempo, Threshold,

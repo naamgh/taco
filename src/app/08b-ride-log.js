@@ -171,20 +171,22 @@
   // ---- RPE on the summary ----
   // A rising ladder of blocks: taller = harder. They fill up to the one chosen.
   var RPE_WORDS = ['', 'very easy', 'very easy', 'easy', 'easy', 'moderate', 'moderate', 'hard', 'hard', 'very hard', 'everything'];
-  function paintRpe(){
-    var r = liveState.rpe;
-    [].forEach.call(els.rpeRow.querySelectorAll('button'), function(b){
+  function rpeLadderHtml(){
+    return '<p class="sum-l"><span>How hard was that?</span><span class="sm-rpe-v"></span></p><div class="sm-ladder">' + [1,2,3,4,5,6,7,8,9,10].map(function(n){
+      return '<button type="button" data-rpe="' + n + '" aria-label="' + n + ' out of 10, ' + RPE_WORDS[n] + '"><i style="height:' + (18 + n * 8.2) + '%"></i></button>';
+    }).join('') + '</div>';
+  }
+  function paintRpeLadder(row, r){
+    [].forEach.call(row.querySelectorAll('[data-rpe]'), function(b){
       var n = +b.getAttribute('data-rpe');
       b.classList.toggle('on', n === r);
       b.classList.toggle('lit', !!r && n < r);
+      b.setAttribute('aria-pressed', n === r);
     });
-    var meta = els.rpeRow.querySelector('.sm-rpe-v');
-    if(meta) meta.textContent = r ? r + ', ' + RPE_WORDS[r] : '';
+    row.querySelector('.sm-rpe-v').textContent = r ? r + ', ' + RPE_WORDS[r] : '';
   }
-  els.rpeRow.innerHTML = '<p class="sum-l"><span>How hard was that?</span><span class="sm-rpe-v"></span></p>' +
-    '<div class="sm-ladder">' + [1,2,3,4,5,6,7,8,9,10].map(function(n){
-      return '<button type="button" data-rpe="' + n + '" aria-label="' + n + ' out of 10, ' + RPE_WORDS[n] + '"><i style="height:' + (18 + n * 8.2) + '%"></i></button>';
-    }).join('') + '</div>';
+  function paintRpe(){ paintRpeLadder(els.rpeRow, liveState.rpe); }
+  els.rpeRow.innerHTML = rpeLadderHtml();
   els.rpeRow.addEventListener('click', function(e){
     var b = e.target.closest('button[data-rpe]');
     if(!b) return;
@@ -614,7 +616,7 @@
   }
   els.logDock.addEventListener('click', function(e){
     var card = e.target.closest('.dock-card');
-    if(card){ var id = +card.getAttribute('data-id'); rideGet(id).then(function(r){ if(r) showDetail(r); }); return; }
+    if(card){ var id = +card.getAttribute('data-id'); rideGet(id).then(function(r){ if(r) openEntry(r); }); return; }
     if(e.target.closest('[data-dock-add]')){ dockAdding = true; renderDock(dockDay); return; }
     var tgt = e.target.closest('[data-dock-cat][data-dock-t]');
     if(tgt){
@@ -641,7 +643,7 @@
     if(del){
       e.stopPropagation();
       var did = +del.getAttribute('data-del');
-      rideDelete(did).then(function(){ if(selectedId === did) hideSide(); renderLog(); });
+      rideDelete(did).then(function(){ renderLog(); });
       return;
     }
     var plan = e.target.closest('[data-plan]');
@@ -649,7 +651,7 @@
     var en = e.target.closest('.log-entry');
     if(!en) return;
     var id = +en.getAttribute('data-id');
-    rideGet(id).then(function(r){ if(r) showDetail(r); });
+    rideGet(id).then(function(r){ if(r) openEntry(r); });
   });
 
   // ---- plan a workout ----
@@ -729,16 +731,8 @@
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && els.planPop.classList.contains('open')) closePlanPop(); });
 
-  var PENCIL_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16v4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.3 6.7l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  var CHECK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.2 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var TRASH_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2A1.2 1.2 0 0110.7 4h2.6a1.2 1.2 0 011.2 1.2V7M6.5 7l.8 11.2A1.6 1.6 0 008.9 20h6.2a1.6 1.6 0 001.6-1.8L17.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var CLOSE_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  var EXPAND_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var BACK_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // Strava brand mark (orange, keeps its own colour) + an open-in-new-window glyph.
   var STRAVA_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066M12.825 10.2l1.46 2.874h-2.92l1.46-2.874" fill="#FC4C02"/></svg>';
-  var EXTLINK_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var UPLOAD_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
   function prettyDate(day){
     var p = String(day).split('-').map(Number), d = new Date(p[0], p[1]-1, p[2]);
@@ -785,42 +779,7 @@
       '</svg>';
   }
 
-  // ---- read-only detail view ----
-  // Clicking any entry opens this in the side panel: the ride at a glance, with
-  // nothing editable until the pencil is pressed. Indoor rides also get their
-  // zone pies here and a button through to the full summary (exports, sync).
   function gymLabel(g){ var o = MANUAL_TYPES.gym.fields[1].options.filter(function(x){ return x[0] === g; })[0]; return o ? o[1] : g; }
-  function statChip(lab, val){ return '<div class="dv-row"><span>' + lab + '</span><b>' + val + '</b></div>'; }
-  function detailStats(rec){
-    function w(v, u){ return (v !== null && v !== undefined) ? v + (u || '') : '—'; }
-    if(rec.type === 'indoor'){
-      var s = rec.stats || {};
-      return [
-        statChip('Duration', secToClock(rec.durationSec)),
-        statChip('TSS', rec.tss != null ? rec.tss : '—'),
-        statChip('IF', s.IF != null ? s.IF : '—'),
-        statChip('Norm power', w(s.np, ' W')),
-        statChip('Avg power', w(s.avgPower, ' W')),
-        statChip('Max power', w(s.maxPower, ' W')),
-        statChip('Avg HR', w(s.avgHr, ' bpm')),
-        statChip('Max HR', w(s.maxHr, ' bpm')),
-        statChip('Avg cad', w(s.avgCadence, ' rpm')),
-        statChip('Work', w(s.kj, ' kJ'))
-      ].join('');
-    }
-    var f = rec.fields || {}, out = [statChip('Duration', secToClock(rec.durationSec))];
-    if(f.distanceKm) out.push(statChip('Distance', f.distanceKm + ' km'));
-    if(rec.type === 'run' && f.paceSec) out.push(statChip('Pace', secToClock(f.paceSec) + '/km'));
-    if(rec.type === 'ride' && f.avgSpeedKmh) out.push(statChip('Avg speed', f.avgSpeedKmh + ' km/h'));
-    if(f.avgPower) out.push(statChip('Avg power', f.avgPower + ' W'));
-    if(rec.avgHr) out.push(statChip('Avg HR', rec.avgHr + ' bpm'));
-    if(rec.maxHr) out.push(statChip('Max HR', rec.maxHr + ' bpm'));
-    if(f.elevationM) out.push(statChip('Elevation', f.elevationM + ' m'));
-    if(rec.tss != null) out.push(statChip('TSS', rec.tss));
-    if(f.groups && f.groups.length) out.push(statChip('Focus', f.groups.map(gymLabel).join(', ')));
-    return out.join('');
-  }
-
   // ---- heart-rate zone distribution ----
   // Time in each HR zone (Strava-style), as vertical bars, using the app's max
   // HR setting for the boundaries and marking the ride's average. The HR series
@@ -842,459 +801,7 @@
     for(var i = 0; i < HR_ZONES.length; i++){ if(HR_ZONES[i].hi === null || pct < HR_ZONES[i].hi) return i; }
     return HR_ZONES.length - 1;
   }
-  // Time-in-zone as a funnel: one centred segment per HR zone, Z1 at the top to
-  // Z5 at the foot, each segment's width proportional to its share of the ride.
-  // Zone name sits in the left gutter, the share on the right, and the ride's
-  // average HR is a dashed line drawn across the zone it falls in.
-  function drawHrZones(cv, dist, total, avg, m){
-    var W = cv.clientWidth || 300, H = 200, dpr = Math.min(3, window.devicePixelRatio || 1);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var faintC = getComputedStyle(document.documentElement).getPropertyValue('--text-faint').trim();
-    var dimC = getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
-    var strongC = getComputedStyle(document.documentElement).getPropertyValue('--text-strong').trim();
-    var trackC = getComputedStyle(document.documentElement).getPropertyValue('--bg-elev').trim();
-    var bgC = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fff';
-    var bpm = hrZoneBpm(m), n = HR_ZONES.length;
-    ctx.clearRect(0, 0, W, H);
-    var padT = 20, padB = 12, leftW = 84, rightW = 42;
-    var fx0 = leftW, fx1 = Math.max(fx0 + 24, W - rightW), fcx = (fx0 + fx1) / 2, funnelW = fx1 - fx0;
-    var bandH = (H - padT - padB) / n;
-    var maxFrac = Math.max.apply(null, dist.map(function(c){ return total ? c / total : 0; })) || 1;
-    for(var i = 0; i < n; i++){
-      var frac = total ? dist[i] / total : 0;
-      var segW = frac > 0 ? Math.max(6, frac / maxFrac * funnelW) : 0;
-      var bandY = padT + i * bandH, segH = Math.min(26, bandH * 0.66), segY = bandY + (bandH - segH) / 2, midY = bandY + bandH / 2;
-      if(segW > 0){ ctx.fillStyle = bpm[i].color; roundRect(ctx, fcx - segW / 2, segY, segW, segH, 5); ctx.fill(); }
-      else { ctx.fillStyle = trackC; roundRect(ctx, fcx - 3, midY - 1.5, 6, 3, 1.5); ctx.fill(); }   // 0% nub keeps the row on the centreline
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'left'; ctx.fillStyle = bpm[i].color; ctx.font = '700 11px ' + IMG_MONO; ctx.fillText(bpm[i].z, 6, midY);
-      ctx.fillStyle = dimC; ctx.font = '600 10.5px ' + IMG_SANS; ctx.fillText(bpm[i].label, 26, midY);
-      ctx.textAlign = 'right'; ctx.fillStyle = frac > 0 ? strongC : faintC; ctx.font = '700 12px ' + IMG_MONO;
-      ctx.fillText(Math.round(frac * 100) + '%', W - 6, midY);
-    }
-    // average-HR reference: a dashed line across the funnel at the avg's zone.
-    if(avg && m){
-      var zi = hrZoneOf(avg, m), ly = padT + zi * bandH + bandH / 2;
-      ctx.strokeStyle = strongC; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(fx0, ly); ctx.lineTo(fx1, ly); ctx.stroke(); ctx.setLineDash([]);
-      var lbl = 'Avg ' + Math.round(avg) + ' bpm'; ctx.font = '700 9.5px ' + IMG_MONO;
-      var tw = ctx.measureText(lbl).width + 12, pillY = Math.max(2, ly - 19);
-      ctx.fillStyle = strongC; roundRect(ctx, fx0, pillY, tw, 15, 4); ctx.fill();
-      ctx.fillStyle = bgC; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(lbl, fx0 + tw / 2, pillY + 7.5);
-    }
-  }
-  // Heart-rate time-in-zone as a typographic bar list: a zone-colour swatch +
-  // code + name, an ink bar (length = share of the ride), the %, and the zone
-  // the ride averaged in picked out in its own colour. Replaces the canvas
-  // funnel so it matches the DM-Mono theme and themes with light/dark for free.
-  function hrZonesHtml(dist, total, avg, ref){
-    var bpm = hrZoneBpm(ref);
-    var avgZi = (avg && ref) ? hrZoneOf(avg, ref) : -1;
-    var rows = bpm.map(function(b, i){
-      var frac = total ? dist[i] / total : 0, pct = Math.round(frac * 100);
-      var w = frac > 0 ? Math.max(2, frac * 100) : 0;
-      var rng = b.hi === null ? (b.lo + '+') : (b.lo + '–' + b.hi);
-      return '<div class="hz-row' + (i === avgZi ? ' is-avg' : '') + (frac > 0 ? '' : ' zero') + '" title="' + b.label + ' · ' + rng + ' bpm">' +
-        '<span class="hz-lab"><i class="hz-sq" style="background:' + b.color + '"></i><b>' + b.z + '</b> <span class="hz-nm">' + b.label + '</span></span>' +
-        '<span class="hz-bar"><span class="hz-fill" style="width:' + w + '%;--zc:' + b.color + '"></span></span>' +
-        '<b class="hz-pct">' + pct + '%</b>' +
-      '</div>';
-    }).join('');
-    var cap = (avg && avgZi >= 0)
-      ? '<p class="dv-hrz-cap">Average <b>' + Math.round(avg) + ' bpm</b> · ' + bpm[avgZi].z + ' ' + bpm[avgZi].label + '</p>' : '';
-    return '<div class="dv-hrz">' +
-      '<div class="dv-ghead"><h4>Heart-rate zones</h4><span class="dv-gsub">max ' + ref + ' bpm</span></div>' +
-      '<div class="dv-hrz-rows">' + rows + '</div>' + cap +
-    '</div>';
-  }
-  function renderDetailGraph(rec){
-    var box = els.logAdd.querySelector('#dvGraph'); if(!box) return;
-    function paint(hr){
-      var ref = maxHr || rec.maxHr;   // prefer the app's max-HR setting
-      if(!ref){ box.innerHTML = '<p class="dv-nodata">Set your max HR in the menu to see heart-rate zones.</p>'; return; }
-      var dist = HR_ZONES.map(function(){ return 0; }), sum = 0;
-      hr.forEach(function(v){ dist[hrZoneOf(v, ref)]++; sum += v; });
-      var total = hr.length, avg = total ? sum / total : 0;
-      box.innerHTML = hrZonesHtml(dist, total, avg, ref);
-    }
-    var hr = hrSeriesFor(rec);
-    if(hr && hr.length){ paint(hr); return; }
-    // No local samples to read HR from — but any ride linked to Strava (an
-    // import, OR a local indoor ride we kept over its Strava twin / that synced
-    // from another device without its heavy samples) can fetch the streams once
-    // and cache them. The recording device still reads its own samples above.
-    if(rec.stravaActivityId && typeof stravaCanRead === 'function' && stravaCanRead()){
-      box.innerHTML = '<p class="dv-nodata">Loading heart rate from Strava…</p>';
-      stravaFetchStreams(rec.stravaActivityId).then(function(sr){
-        if(sr){ rec.streams = sr; ridePatch(rec.id, {streams:sr}); }
-        var h = hrSeriesFor(rec);
-        if(h && h.length) paint(h);
-        else box.innerHTML = '<p class="dv-nodata">No heart-rate recorded for this activity.</p>';
-      }).catch(function(e){
-        box.innerHTML = '<p class="dv-nodata">Couldn’t load heart rate: ' + (e && e.message || 'Strava error') + '</p>';
-      });
-      return;
-    }
-    box.innerHTML = '<p class="dv-nodata">No heart-rate data for this activity.</p>';
-  }
-  // A planned workout: no actuals yet — show the plan, let the rider move the
-  // day or delete it. (Editing / completing a plan is a later step.)
-  function showPlanDetail(rec){
-    els.logAdd.style.display = '';
-    var typeLabel = rec.type === 'indoor' ? 'Indoor ride' : rec.type === 'other' ? (rec.plan && rec.plan.label || 'Other') : typeSpec(rec.type).label;
-    els.logAdd.innerHTML =
-      '<div class="log-detail">' +
-        '<div class="log-side-head">' +
-          '<div class="dv-title">' +
-            '<span class="dv-name">' + esc(entryName(rec)) + '</span>' +
-            '<span class="dv-sub"><i style="background:' + entryColor(rec) + '"></i>Planned · ' + typeLabel + '</span>' +
-          '</div>' +
-          '<div class="lf-head-btns">' +
-            '<button type="button" class="lf-hbtn del" id="dvDelete" title="Delete" aria-label="Delete">' + TRASH_SVG + '</button>' +
-            '<button type="button" class="lf-hbtn cancel" id="dvClose" title="Close" aria-label="Close">' + CLOSE_SVG + '</button>' +
-          '</div>' +
-        '</div>' +
-        '<p class="dv-plan-note">A planned session — a reminder on the calendar. Reschedule it or remove it below; once you’ve done it, log the actual with the <b>+ Log an activity</b> button.</p>' +
-        planBrowseHtml(rec) +
-        '<label class="lf-date dv-plan-date">Move to <input type="date" id="dvPlanDate" value="' + rec.day + '"></label>' +
-      '</div>';
-    selectedId = rec.id; markSelected();
-    var durBox = els.logAdd.querySelector('.dv-plan-durs');
-    if(durBox) durBox.addEventListener('click', function(e){
-      var b = e.target.closest('[data-dur]'); if(!b) return;
-      browsePlanZone(planBase(rec), +b.getAttribute('data-dur') || null);
-    });
-    els.logAdd.querySelector('#dvClose').addEventListener('click', hideSide);
-    els.logAdd.querySelector('#dvDelete').addEventListener('click', function(){
-      rideDelete(rec.id).then(function(){ hideSide(); renderLog(); });   // plans delete without a prompt
-    });
-    els.logAdd.querySelector('#dvPlanDate').addEventListener('change', function(){
-      var day = this.value; if(!day) return;
-      var p = day.split('-').map(Number), noon = new Date(p[0], p[1] - 1, p[2], 12, 0, 0).getTime();
-      ridePatch(rec.id, {day: day, startDateMs: noon}).then(function(){ rec.day = day; rec.startDateMs = noon; renderLog(); });
-    });
-  }
-  // The library filter an indoor plan maps to. Recovery has no library zone →
-  // easiest endurance (endurance zone, 1 chilli only). Endurance itself is
-  // normal Z2 across all intensities.
-  function planBase(rec){
-    var z = rec.zone, fz = FILTER_ZONES.indexOf(z) >= 0 ? z : (z === 'recovery' ? 'endurance' : null);
-    return {zone: fz, spice: (z === 'recovery') ? 1 : null};
-  }
-  // Durations that actually have a workout for this zone (+ spice), so every
-  // quick-link lands on results.
-  function planDurations(base){
-    var set = {};
-    WORKOUTS.forEach(function(w){
-      if(w.zone === 'test') return;
-      if(base.zone !== null && w.zone !== base.zone) return;
-      if(base.spice !== null && SPICE_GROUPS[spiceGroupOf(base.spice)].indexOf(w.spice) < 0) return;
-      set[w.durationMin] = true;
-    });
-    return Object.keys(set).map(Number).sort(function(a, b){ return a - b; });
-  }
-  function planBrowseHtml(rec){
-    if(rec.type !== 'indoor') return '';
-    var durs = planDurations(planBase(rec));
-    return '<div class="dv-plan-browse-box"><span class="dv-plan-browse-label">Show me ' + esc((rec.plan && rec.plan.label) || '') + ' workouts</span>' +
-      '<div class="dv-plan-durs">' +
-        '<button type="button" class="dv-dur" data-dur="0">Any length</button>' +
-        durs.map(function(d){ return '<button type="button" class="dv-dur" data-dur="' + d + '">' + d + ' min</button>'; }).join('') +
-      '</div></div>';
-  }
-  // Apply the filter and jump back to the library; clears the rest so the list
-  // isn't accidentally empty.
-  function browsePlanZone(base, duration){
-    if(LOG_MODE){   // hand the same filter to the full app
-      location.href = APP_URL + '#browse=' + encodeURIComponent([base.zone || '', base.spice != null ? base.spice : '', duration || ''].join(','));
-      return;
-    }
-    filters.zone = base.zone; filters.spice = base.spice != null ? spiceGroupOf(base.spice) : null; filters.duration = duration || null; filters.shape = null;
-    filters.search = ''; filters.starredOnly = false;
-    if(els.searchBox) els.searchBox.value = '';
-    renderFilters(); renderWorkoutCards();
-    hideSide(); closeLog(); setMobileTab('workouts');
-  }
-  function showDetail(rec){
-    if(rec.planned){ showPlanDetail(rec); return; }
-    els.logAdd.style.display = '';
-    var indoor = rec.type === 'indoor';
-    var typeLabel = indoor ? 'Indoor ride' : typeSpec(rec.type).label;
-    var editBtn = indoor
-      ? '<button type="button" class="lf-hbtn edit" id="dvFull" title="Open full view — export, Strava sync" aria-label="Full view">' + EXPAND_SVG + '</button>'
-      : '<button type="button" class="lf-hbtn edit" id="dvEdit" title="Edit this activity" aria-label="Edit">' + PENCIL_SVG + '</button>';
-    var routeHtml = rec.route ? '<div class="lf-route">' + routeSvg(decodePolyline(rec.route), 246, 120) + '</div>' : '';
-    var rpeHtml = rec.rpe
-      ? '<div class="dv-rpe">RPE <b>' + rec.rpe + '</b> / 10</div>'
-      : '<div class="rpe-row dv-rpe-set" id="dvRpe"><span class="rpe-label">Rate this session <em>RPE 1–10</em></span><span class="rpe-btns">' +
-          [1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<button type="button" data-rpe="' + n + '">' + n + '</button>'; }).join('') +
-        '</span></div>';
-    var noteHtml = rec.note ? '<p class="dv-note">' + esc(rec.note) + '</p>' : '';
-    // When the ride is on Strava, a link straight to it (brand mark keeps its
-    // orange, open-in-new-window glyph so it reads as external). When it's a
-    // local indoor ride not yet on Strava, the same spot offers to Sync it.
-    var stravaLink = rec.stravaActivityId
-      ? '<a class="dv-strava" href="https://www.strava.com/activities/' + rec.stravaActivityId + '" ' +
-          'target="_blank" rel="noopener noreferrer" title="Open this activity on Strava">' +
-          STRAVA_SVG + '<span>View on Strava</span>' + EXTLINK_SVG +
-        '</a>'
-      : (rec.type === 'indoor' && rec.samples && rec.samples.length
-          ? '<button type="button" class="dv-strava dv-strava-sync" id="dvStravaSync" title="Open this ride and sync it to Strava">' +
-              STRAVA_SVG + '<span>Sync to Strava</span>' + UPLOAD_SVG +
-            '</button>'
-          : '');
-    var titleBlock =
-      '<div class="dv-title">' +
-        '<span class="dv-name">' + esc(entryName(rec)) + '</span>' +
-        '<span class="dv-sub"><i style="background:' + entryColor(rec) + '"></i>' + typeLabel + ' · ' + prettyDate(rec.day) + '</span>' +
-        stravaLink +
-      '</div>';
-    // Delete now lives inside the edit flow (edit → form → trash), so the detail
-    // header is just edit + close.
-    var btns = '<div class="lf-head-btns">' + editBtn +
-      '<button type="button" class="lf-hbtn cancel" id="dvClose" title="Close" aria-label="Close">' + CLOSE_SVG + '</button>' +
-      '</div>';
-    // With a route, the title / type / date sit on one line beside the map,
-    // bottom-aligned; the map is bare (no frame). Otherwise the usual header.
-    var head = rec.route
-      ? '<div class="dv-head has-route">' + btns +
-          '<div class="dv-title-route">' + titleBlock +
-            '<div class="lf-route bare">' + routeSvg(decodePolyline(rec.route), 168, 108) + '</div>' +
-          '</div>' +
-        '</div>'
-      : '<div class="log-side-head">' + titleBlock + btns + '</div>';
-    els.logAdd.innerHTML =
-      '<div class="log-detail">' + head +
-        '<div class="dv-stats">' + detailStats(rec) + '</div>' +
-        '<div class="dv-graph-wrap" id="dvGraph"></div>' +
-        rpeHtml + noteHtml +
-      '</div>';
-    selectedId = rec.id; markSelected();
-    renderDetailGraph(rec);
-    var full = els.logAdd.querySelector('#dvFull'); if(full) full.addEventListener('click', function(){ openSavedRide(rec.id); });
-    var edit = els.logAdd.querySelector('#dvEdit'); if(edit) edit.addEventListener('click', function(){ showLogForm(rec); });
-    // Sync to Strava opens the ride's full view, where the upload (and the
-    // connect-first flow when signed out) already lives.
-    var sync = els.logAdd.querySelector('#dvStravaSync'); if(sync) sync.addEventListener('click', function(){ openSavedRide(rec.id); });
-    // One-click RPE: set, auto-save, and re-render as "RPE X/10". To change it
-    // later, use the normal edit flow.
-    var rpeBox = els.logAdd.querySelector('#dvRpe');
-    if(rpeBox) rpeBox.addEventListener('click', function(e){
-      var b = e.target.closest('[data-rpe]'); if(!b) return;
-      rec.rpe = +b.getAttribute('data-rpe');
-      showDetail(rec);
-      ridePatch(rec.id, {rpe:rec.rpe}).then(function(){ renderLog(); refreshDoneMarks(); });
-    });
-    els.logAdd.querySelector('#dvClose').addEventListener('click', hideSide);
-  }
-  function hideSide(){ els.logAdd.style.display = 'none'; selectedId = null; markSelected(); }
-
-  // ---- quick-log form (ride / run / gym) ----
-  // The type picker rebuilds the fields; new and existing entries share the
-  // form, and an existing one also gets Delete. On an existing entry the
-  // identity (name / date / type) is shown read-only until the pencil is
-  // pressed — those rarely change, and locking them stops a stray edit.
-  function showLogForm(seed){
-    var editing = !!seed.id;
-    var type = seed.type === 'outdoor' ? 'ride' : (seed.type && MANUAL_TYPES[seed.type] ? seed.type : 'ride');
-    var rpe = seed.rpe || null;
-    var name = seed.name || '';
-    var idLocked = false;   // in edit mode everything is editable
-
-    els.logAdd.style.display = '';
-    els.logAdd.innerHTML =
-      '<div class="log-form">' +
-        '<div class="log-side-head">' +
-          '<h3>' + (editing ? 'Edit activity' : 'Log an activity') + '</h3>' +
-          '<div class="lf-head-btns">' +
-            '<button type="button" class="lf-hbtn save" id="lfSave" title="Save" aria-label="Save" style="display:none;">' + CHECK_SVG + '</button>' +
-            '<button type="button" class="lf-hbtn del" id="lfDelete" title="Delete" aria-label="Delete"' + (editing ? '' : ' style="display:none;"') + '>' + TRASH_SVG + '</button>' +
-            '<button type="button" class="lf-hbtn cancel" id="lfCancel" title="' + (editing ? 'Back to details' : 'Close') + '" aria-label="' + (editing ? 'Back to details' : 'Close') + '">' + (editing ? BACK_SVG : CLOSE_SVG) + '</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="lf-identity" id="lfIdentity"></div>' +
-        (seed.route ? '<div class="lf-route">' + routeSvg(decodePolyline(seed.route), 246, 120) + '</div>' : '') +
-        '<div class="lf-fields" id="lfFields"></div>' +
-        '<label>TSS <span class="lf-unit"><input type="number" id="lfTss" min="0" max="999" placeholder="optional" value="' + (seed.tss || '') + '"></span></label>' +
-        '<label class="lf-note">Note <input type="text" id="lfNote" maxlength="80" placeholder="optional" value="' + (seed.note ? String(seed.note).replace(/"/g, '&quot;') : '') + '"></label>' +
-        '<div class="rpe-row" id="lfRpe"><span class="rpe-label">RPE <em>1–10</em></span><span class="rpe-btns">' +
-          [1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<button type="button" data-rpe="' + n + '">' + n + '</button>'; }).join('') + '</span></div>' +
-      '</div>';
-
-    var groups = (seed.fields && seed.fields.groups) ? seed.fields.groups.slice() : [];
-    var trioTouched = [];   // recency order of the distance/rate/time fields
-    // Null until first saved; then re-saves update this id rather than adding.
-    var currentId = editing ? seed.id : null;
-
-    // One input per field, from the type's spec.
-    function fieldInput(f){
-      var seedF = seed.fields || {};
-      if(f.kind === 'multi'){
-        return '<div class="lf-field lf-multi"><span class="lf-flabel">' + f.label + '</span><div class="lf-multi-btns" id="lf_' + f.key + '">' +
-          f.options.map(function(o){ return '<button type="button" data-g="' + o[0] + '" class="' + (groups.indexOf(o[0]) >= 0 ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') +
-          '</div></div>';
-      }
-      var val = '';
-      if(f.kind === 'time'){ val = seed.durationSec ? secToClock(seed.durationSec) : ''; }
-      else if(f.kind === 'pace'){ val = seedF.paceSec ? secToClock(seedF.paceSec) : ''; }
-      else { val = (seedF[f.key] !== undefined && seedF[f.key] !== null) ? seedF[f.key] : ''; }
-      var isNum = f.kind === 'num';
-      var ph = f.kind === 'time' ? 'h:mm:ss' : f.kind === 'pace' ? 'm:ss' : 'optional';
-      return '<label class="lf-field"><span class="lf-flabel">' + f.label + '</span><span class="lf-unit">' +
-        '<input ' + (isNum ? 'type="number" inputmode="decimal"' + (f.step ? ' step="' + f.step + '"' : '') + ' min="0"' : 'type="text"') +
-        ' id="lf_' + f.key + '" data-kind="' + f.kind + (f.trio ? '" data-trio="' + f.trio : '') + (f.rate ? '" data-rate="' + f.rate : '') +
-        '" placeholder="' + ph + '" value="' + val + '">' + (f.unit ? '<em>' + f.unit + '</em>' : '') + '</span></label>';
-    }
-
-    function renderFields(){
-      els.logAdd.querySelector('#lfFields').innerHTML = typeSpec(type).fields.map(fieldInput).join('');
-      wireTrio();
-      var mb = els.logAdd.querySelector('.lf-multi-btns');
-      if(mb) mb.addEventListener('click', function(e){
-        var b = e.target.closest('[data-g]'); if(!b) return;
-        var g = b.getAttribute('data-g'), i = groups.indexOf(g);
-        if(i >= 0) groups.splice(i, 1); else groups.push(g);
-        b.classList.toggle('on', groups.indexOf(g) >= 0);
-        markDirty();
-      });
-    }
-
-    // distance / rate / time reconcile: fill whichever the rider omitted.
-    function wireTrio(){
-      var box = els.logAdd.querySelector('#lfFields');
-      var dEl = box.querySelector('[data-trio="dist"]'), rEl = box.querySelector('[data-trio="rate"]'), tEl = box.querySelector('[data-trio="time"]');
-      if(!dEl || !tEl || !rEl) return;   // gym has no trio
-      function num(el){ var v = parseFloat(el.value); return isNaN(v) ? null : v; }
-      function recompute(changed){
-        // Newest first. The two most-recently-touched fields are authoritative;
-        // the third is the one we fill.
-        trioTouched = [changed].concat(trioTouched.filter(function(x){ return x !== changed; }));
-        var dist = num(dEl), time = clockToSec(tEl.value), rate = rEl.value.trim();
-        var rateKind = rEl.getAttribute('data-rate');
-        var rateVal = rateKind === 'pace' ? clockToSec(rate) : (rate === '' ? null : parseFloat(rate));
-        var recent = trioTouched.slice(0, 2);
-        var fill = ['dist','rate','time'].filter(function(x){ return recent.indexOf(x) < 0; })[0];
-        if(fill === 'time' && dist && rateVal){
-          tEl.value = secToClock(rateKind === 'pace' ? rateVal * dist : dist / rateVal * 3600);
-        } else if(fill === 'rate' && dist && time){
-          rEl.value = rateKind === 'pace' ? secToClock(time / dist) : Math.round(dist / (time / 3600) * 10) / 10;
-        } else if(fill === 'dist' && rateVal && time){
-          dEl.value = Math.round((rateKind === 'pace' ? time / rateVal : rateVal * (time / 3600)) * 100) / 100;
-        }
-      }
-      dEl.addEventListener('input', function(){ recompute('dist'); });
-      rEl.addEventListener('input', function(){ recompute('rate'); });
-      tEl.addEventListener('input', function(){ recompute('time'); });
-    }
-
-    // Name and date are always editable in edit mode. The type can be chosen
-    // when logging something new, but not changed on an existing entry — the
-    // fields and any imported data belong to that type, so it stays fixed.
-    function renderIdentity(){
-      var box = els.logAdd.querySelector('#lfIdentity');
-      var typeCtrl = editing
-        ? '<div class="lf-static-type"><i style="background:' + typeSpec(type).color + '"></i>' + typeSpec(type).label + '</div>'
-        : '<div class="log-types">' + Object.keys(MANUAL_TYPES).map(function(k){
-            return '<button type="button" data-type="' + k + '" class="' + (type === k ? 'on' : '') + '" style="--c:' + MANUAL_TYPES[k].color + '"><i></i>' + MANUAL_TYPES[k].label + '</button>';
-          }).join('') + '</div>';
-      box.innerHTML =
-        '<label class="lf-name">Name <input type="text" id="lfName" maxlength="60" placeholder="' + typeSpec(type).label + '" value="' + esc(name) + '"></label>' +
-        typeCtrl +
-        '<label class="lf-date">Date <input type="date" id="lfDate" value="' + (seed.day || dayKey(Date.now())) + '"></label>';
-      var picker = box.querySelector('.log-types');
-      if(picker) picker.addEventListener('click', function(e){
-        var b = e.target.closest('[data-type]'); if(!b) return;
-        type = b.getAttribute('data-type'); groups = []; trioTouched = [];
-        [].forEach.call(box.querySelectorAll('[data-type]'), function(x){ x.classList.toggle('on', x === b); });
-        renderFields();
-        markDirty();
-      });
-      var nm = box.querySelector('#lfName');
-      if(nm) nm.addEventListener('input', function(){ name = this.value; });
-    }
-
-    renderIdentity();
-    renderFields();
-    paintRpeBtns(els.logAdd.querySelector('#lfRpe'), rpe);
-
-    // Save only appears once something's been changed. Any field input, or a
-    // type / focus / RPE tap, marks the form dirty.
-    function markDirty(){ var sb = els.logAdd.querySelector('#lfSave'); if(sb) sb.style.display = ''; }
-    var formEl = els.logAdd.querySelector('.log-form');
-    formEl.addEventListener('input', markDirty);
-    formEl.addEventListener('change', markDirty);
-    els.logAdd.querySelector('#lfRpe').addEventListener('click', function(e){
-      var b = e.target.closest('[data-rpe]'); if(!b) return;
-      var v = +b.getAttribute('data-rpe'); rpe = rpe === v ? null : v;
-      paintRpeBtns(this, rpe); markDirty();
-    });
-    // Close: back to the read-only detail for an existing entry (discarding any
-    // unsaved edits), or shut the panel for a brand-new one.
-    els.logAdd.querySelector('#lfCancel').addEventListener('click', function(){
-      if(currentId != null) showDetail(seed); else hideSide();
-    });
-    els.logAdd.querySelector('#lfSave').addEventListener('click', function(){
-      // Date comes from the field when the identity is unlocked, else it's
-      // unchanged from the existing entry.
-      var dateEl = document.getElementById('lfDate');
-      var day = dateEl ? dateEl.value : seed.day;
-      if(!day) return;
-      var spec = typeSpec(type), fields = {}, durationSec = null;
-      spec.fields.forEach(function(f){
-        var el = document.getElementById('lf_' + f.key);
-        if(f.kind === 'multi'){ if(groups.length) fields.groups = groups.slice(); return; }
-        if(f.kind === 'time'){ durationSec = clockToSec(el.value); return; }
-        if(f.kind === 'pace'){ var pv = clockToSec(el.value); if(pv) fields.paceSec = pv; return; }
-        var v = parseFloat(el.value); if(!isNaN(v)) fields[f.key] = v;
-      });
-      if(!(durationSec > 0)){ alert('Add a ' + (type === 'gym' || type === 'run' ? 'time' : 'duration') + ' so it counts toward the week.'); return; }
-      var tss = parseInt(document.getElementById('lfTss').value, 10);
-      var parts = day.split('-').map(Number);
-      var noon = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0).getTime();
-      // A record that's been saved keeps its timestamp unless the date was
-      // actually changed (so an imported ride's real start time survives).
-      var startMs = (currentId != null) ? (day !== seed.day ? noon : seed.startDateMs) : noon + (Date.now() % 1000);
-      var id = (currentId != null) ? currentId : startMs;
-      var nameEl = document.getElementById('lfName');
-      var finalName = (nameEl ? nameEl.value : name || '').trim() || spec.label;
-      var rec = {
-        id: id, type:type, day:day, startDateMs:startMs,
-        durationSec: durationSec, tss: isNaN(tss) ? null : tss, rpe:rpe,
-        note: document.getElementById('lfNote').value.trim() || null,
-        name: finalName, fields: fields, savedAt: Date.now()
-      };
-      // Preserve the Strava link, route, HR and cached streams on an edit.
-      if(seed.stravaActivityId) rec.stravaActivityId = seed.stravaActivityId;
-      if(seed.imported) rec.imported = true;
-      if(seed.route) rec.route = seed.route;
-      if(seed.avgHr != null) rec.avgHr = seed.avgHr;
-      if(seed.maxHr != null) rec.maxHr = seed.maxHr;
-      if(seed.streams) rec.streams = seed.streams;
-      rideSave(rec).then(function(){
-        // Save only — the panel stays open; the rider clicks X to close.
-        // Track this record so a second save updates it instead of duplicating,
-        // and reveal Delete now that there's something to delete.
-        currentId = id; seed = rec;
-        renderLog(); refreshDoneMarks();
-        var delBtn = els.logAdd.querySelector('#lfDelete');
-        if(delBtn) delBtn.style.display = '';
-        // Flash the tick, then hide Save again — nothing to save until the next edit.
-        var saveBtn = els.logAdd.querySelector('#lfSave');
-        saveBtn.classList.remove('saved'); void saveBtn.offsetWidth; saveBtn.classList.add('saved');
-        setTimeout(function(){ var sb = els.logAdd.querySelector('#lfSave'); if(sb){ sb.classList.remove('saved'); sb.style.display = 'none'; } }, 850);
-      });
-    });
-    els.logAdd.querySelector('#lfDelete').addEventListener('click', function(){
-      if(currentId == null) return;
-      if(!confirm('Delete this activity?')) return;
-      rideDelete(currentId).then(function(){ hideSide(); renderLog(); refreshDoneMarks(); });
-    });
-  }
-  function paintRpeBtns(row, rpe){
-    [].forEach.call(row.querySelectorAll('[data-rpe]'), function(x){ x.classList.toggle('on', +x.getAttribute('data-rpe') === rpe); });
-  }
+  function hideSide(){ els.logAdd.style.display = 'none'; }   // the Strava import panel
 
   // ---- import from Strava ----
   // The athlete's activities done elsewhere (outdoor rides, runs, gym) come
