@@ -734,8 +734,6 @@
     updateStarFilterUI();
     if(mqMobile.matches){ setMobileTab('workouts'); selectWorkout(key, {scrollIntoView:true}); openDetailMobile(); return; }
     selectWorkout(key);
-    var row = els.workoutCards.querySelector('.wk-exp');
-    if(row && row.scrollIntoView) row.scrollIntoView({block:'start'});   // the opened card reads down from the top
   }
 
   // ---- actions (delegated on the Fitness body) ----
