@@ -498,7 +498,7 @@
           var k = dayKey(d.getTime()), list = byDay[k] || [];
           var out = d.getMonth() !== m;
           // Planned workouts don't count toward the week's done totals.
-          list.forEach(function(r){ if(r.planned) return; wkTss += r.tss || 0; wkSec += r.durationSec || 0; wkN++; });
+          list.forEach(function(r){ if(r.planned) return; wkTss += effLoad(r); wkSec += r.durationSec || 0; wkN++; });
           var future = k >= todayKey;   // today and later get the plan +
           var sel = mobile && k === dockDay;
           cells += '<div class="log-day' + (out ? ' out' : '') + (i >= 5 ? ' weekend' : '') + (k === todayKey ? ' today' : '') + (sel ? ' sel' : '') + '" data-day="' + k + '">' +
@@ -509,11 +509,11 @@
               var det = entryDetail(r);
               // An activity feeds Fitness/Fatigue/Form only through TSS, or failing
               // that an RPE. With neither it's invisible to those charts — flag it.
-              var needsRpe = !r.planned && !r.tss && !r.rpe;
-              var tip = (r.planned ? 'Planned · ' : '') + entryName(r) + (det ? ' · ' + det : '') + (r.tss ? ' · TSS ' + r.tss : needsRpe ? ' · needs an RPE to count toward Fitness/Form' : '');
+              var ld = r.planned ? 0 : effLoad(r), needsRpe = !r.planned && !ld && !r.rpe, ldTxt = ld ? (r.tss ? '' : '~') + ld : '';
+              var tip = (r.planned ? 'Planned · ' : '') + entryName(r) + (det ? ' · ' + det : '') + (ld ? ' · TSS ' + ldTxt : needsRpe ? ' · rate how hard it was so it counts' : '');
               return '<button type="button" class="log-entry' + (r.planned ? ' planned' : '') + (needsRpe ? ' needs-rpe' : '') + (r.id === selectedId ? ' selected' : '') + '" data-id="' + r.id + '" style="--c:' + entryColor(r) + ';--ci:' + (r.type === 'indoor' && r.zone && ZONES[r.zone] ? 'var(--on-' + r.zone + ')' : 'var(--bg)') +
                 ';--h:' + Math.round(26 + Math.min(1, (r.planned ? 0 : effLoad(r) || 0) / 120) * 34) + 'px" title="' + tip.replace(/"/g, '&quot;') + '">' +
-                '<i></i><span>' + entryName(r) + '</span>' + (r.tss ? '<b>' + r.tss + '</b>' : needsRpe ? '<em class="rpe-flag">RPE</em>' : '') +
+                '<i></i><span>' + entryName(r) + '</span>' + (ld ? '<b>' + ldTxt + '</b>' : needsRpe ? '<em class="rpe-flag">RPE</em>' : '') +
                 (r.planned ? '<span class="plan-del" data-del="' + r.id + '" title="Delete plan" aria-label="Delete plan">×</span>' : '') + '</button>';
             }).join('') +
             (future ? '<button type="button" class="log-day-add" data-plan="' + k + '" title="Plan a workout on this day" aria-label="Plan a workout">+</button>' : '')) +
@@ -558,7 +558,8 @@
     var thumb = dockThumb(r);
     var bits = [];
     if(r.durationSec) bits.push('<span class="dock-stat">' + Math.round(r.durationSec / 60) + ' min</span>');
-    if(r.tss) bits.push('<span class="dock-stat">TSS ' + r.tss + '</span>');
+    var ld = r.planned ? 0 : effLoad(r);
+    if(ld) bits.push('<span class="dock-stat">TSS ' + (r.tss ? '' : '~') + ld + '</span>');
     else if(r.rpe) bits.push('<span class="dock-stat">RPE ' + r.rpe + '</span>');
     var struct = r.type === 'indoor'
       ? (r.key && typeof byKey === 'function' && byKey(r.key) && typeof shortLabel === 'function' ? shortLabel(byKey(r.key)) : '')

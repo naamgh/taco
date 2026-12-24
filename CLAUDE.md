@@ -128,3 +128,8 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
 - Power: FTP and what the rides say about it, then history and best efforts. One
   "Test your FTP" button covers both tests.
 - Beta is untouched for now; it overlaps Power (best efforts vs how they changed).
+- Load (`loadOf`, 08d): power, else his rating, else average heart rate against max heart
+  rate. Estimates show as ~ on the calendar. Only when all three are missing is it zero,
+  and the calendar shows the RPE tag.
+- `comeback()` (08f): after 14+ days with nothing logged, Today is easy for a week and
+  steady for the next, whatever Form says. The 12-week line uses the same rule.

@@ -7,7 +7,7 @@
   //   Form     the Form number, the Fitness line, what each level means
   //   Power    FTP, what the rides say about it, its history, best efforts
   var FP_GO = '<svg class="fp-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  var fpBs = null, fpWeekSel = null;
+  var fpBs = null, fpBack = null, fpWeekSel = null;
 
   function fpEmpty(){
     return '<section class="fp-empty"><h2>Nothing here yet</h2><p class="fp-say">Once your rides are in, this shows how hard to go, how your weeks are building and how fresh you are.</p>' +
@@ -17,7 +17,7 @@
   // ---- Summary ----
   function fpSummaryHTML(all, acts, pmc, chk){
     if(!pmc.today) return fpEmpty();
-    fpBs = blockState(acts, pmc); fpWeekSel = null;
+    fpBs = blockState(acts, pmc); fpBack = comeback(acts); fpWeekSel = null;
     var hint = ftpHintOn(chk)
       ? '<button type="button" class="fp-hint" data-pane-go="power"><span>Your rides suggest an FTP of <b>' + chk.to + ' W</b></span>' + FP_GO + '</button>' : '';
     return hint + '<div class="fp-tri">' + fpTodayHTML(all, acts, pmc) + fpWeekHTML(all, acts) + '<section class="fp-sec" id="fpWeeks">' + fpWeeksHTML(acts, pmc) + '</section></div>';
@@ -37,7 +37,7 @@
   // would build fitness. None while there is too little history, or when fitness
   // is slipping (the advice then is to rebuild gently, not to chase a number).
   function fpAim(){
-    if(!fpBs) return null;
+    if(!fpBs || fpBack) return null;
     if(fpBs.easy) return {tss:fpBs.easyTss, max:true};
     return fpBs.ramp < -1 ? null : {tss:fpBs.buildTss, max:false};
   }
@@ -63,11 +63,12 @@
   function fpBlockLine(pmc){
     var b = fpBs;
     if(!b) return '<b>Building your picture.</b> This needs about three weeks of rides.';
+    if(fpBack) return '<b>' + (fpBack.day ? 'Easing back in.' : 'Time to ease back in.') + '</b> You’ve had ' + fpBack.off + ' off. ' + (fpBack.day ? 'Keep rides easy or steady until ' + fpBack.until + ', then build.' : 'Ride easy for a week, steady for another, then build.');
     if(b.ramp > 7) return '<b>Building too fast.</b> Take an easy week now, about ' + b.easyTss + ' TSS with nothing above tempo.';
     if(b.streak >= 3) return '<b>Recovery week due.</b> That’s ' + b.streak + ' build weeks in a row. Keep this one to about ' + b.easyTss + ' TSS, then build again.';
     if(b.ramp < -1){
       var was = b.back.ctl, now = pmc.series[pmc.series.length - 1].ctl;
-      return '<b>Fitness is slipping</b>, down ' + (was > 0 ? Math.round((was - now) / was * 100) : 0) + '% in 4 weeks. Ride 3 times a week, mostly easy, for 2 weeks before adding hard intervals.';
+      return '<b>Fitness is slipping</b>, down ' + (was > 0 ? Math.round((was - now) / was * 100) : 0) + '% in 4 weeks. Riding a little more often each week will turn it around.';
     }
     if(b.ramp < 2) return (pmc.today.tsb > 5 ? '<b>Fresh, time to build.</b> Aim' : '<b>Holding steady.</b> To build, aim') + ' for about ' + b.buildTss + ' TSS a week.';
     return '<b>Building well.</b> ' + (b.streak === 2 ? 'One more week at about ' + b.buildTss + ' TSS, then an easy one.' : 'Keep to about ' + b.buildTss + ' TSS a week.');
@@ -95,7 +96,8 @@
     var aim = fpAim();
     return '<span>' + day(weeks[0]) + '</span><span>This week' + (aim && aim.max && weekMetric === 'tss' ? ', ' + aim.tss + ' max' : '') + '</span>';
   }
-  // Easy / moderate / hard, from time in power zones over 28 days.
+  // Easy / moderate / hard, from time in power zones over 28 days. Trainer rides
+  // only: Strava's list gives outdoor rides no time in zone.
   function fpMixHTML(acts){
     var mix = [0, 0, 0], since = daysAgoKey(28);
     acts.forEach(function(a){
@@ -106,7 +108,7 @@
     var tot = mix[0] + mix[1] + mix[2];
     if(tot < 3 * 3600) return '';
     var rows = [['Easy', 'endurance'], ['Moderate', 'tempo'], ['Hard', 'anaerobic']].map(function(r, i){ return {l:r[0], c:'var(--c-' + r[1] + ')', v:mix[i], pct:Math.round(mix[i] / tot * 100)}; }).filter(function(r){ return r.pct > 0; });
-    return '<div class="fp-mix"><p>How hard you rode, last 4 weeks</p><div class="fp-mb">' + rows.map(function(r){ return '<i style="flex:' + r.pct + ' 1 0;background:' + r.c + '"></i>'; }).join('') + '</div>' +
+    return '<div class="fp-mix"><p>How hard you rode indoors, last 4 weeks</p><div class="fp-mb">' + rows.map(function(r){ return '<i style="flex:' + r.pct + ' 1 0;background:' + r.c + '"></i>'; }).join('') + '</div>' +
       '<div class="fp-ky">' + rows.map(function(r){ return '<span><i style="background:' + r.c + '"></i>' + r.l + ' <b>' + r.pct + '%</b></span>'; }).join('') + '</div>' +
       (mix[0] / tot < .5 ? '<p class="fp-say">Less than half was easy. Make one ride a week easy endurance.</p>' : '') + '</div>';
   }

@@ -8,6 +8,12 @@
 
   var ACT_STRAVA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" fill="#FC4C02"/></svg>';
 
+  // The load this activity counts for, saying so when it is an estimate.
+  function actLoadHtml(rec){
+    var l = loadOf(rec); if(!l.v && rec.tss == null) return '';
+    return '<div class="act-hero"><span>Training stress</span><b>' + l.v + '</b>' + (l.from === 'power' ? '' : '<small>Estimated from<br>' + (l.from === 'rating' ? 'your rating' : l.from) + '</small>') + '</div>';
+  }
+
   function openEntry(rec){
     if(rec.type === 'indoor' && !rec.planned && rec.samples && rec.samples.length) openSavedRide(rec.id);
     else showDetail(rec);
@@ -112,7 +118,7 @@
     actOpen('detail',
       actBand(entryName(rec), label + ', ' + prettyDate(rec.day), route) +
       '<div class="act-main">' +
-        '<div class="act-top">' + (rec.tss != null ? '<div class="act-hero"><span>Training stress</span><b>' + rec.tss + '</b></div>' : '') +
+        '<div class="act-top">' + actLoadHtml(rec) +
           '<div class="act-nums">' + actNums(rec) + '</div></div>' +
         '<section id="actHr" hidden></section>' +
         '<section id="actRpe">' + rpeLadderHtml() + '</section>' +
@@ -127,7 +133,9 @@
       var v = +b.getAttribute('data-rpe');
       rec.rpe = rec.rpe === v ? null : v;   // tap again to clear
       paintRpeLadder(this, rec.rpe);
-      ridePatch(rec.id, {rpe:rec.rpe}).then(function(){ renderLog(); refreshDoneMarks(); });
+      var h = actEl('.act-hero'); if(h) h.remove();   // the rating can change an estimated load
+      actEl('.act-top').insertAdjacentHTML('afterbegin', actLoadHtml(rec));
+      ridePatch(rec.id, {rpe:rec.rpe}).then(function(){ renderLog(); refreshDoneMarks(); refreshReadiness(); });
     });
     var edit = actEl('#actEdit'); if(edit) edit.addEventListener('click', function(){ showLogForm(rec); });
     var del = actEl('#actDelete'); if(del) del.addEventListener('click', function(){ deleteActivity(rec.id); });

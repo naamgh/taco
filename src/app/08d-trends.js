@@ -7,15 +7,24 @@
   // Fitness chart and the page's tabs; 08h lays the tabs out.
   var DAY_MS = 86400000;
 
-  // A single load number, on the TSS scale, for any activity.
-  //   power ride  → its TSS
-  //   otherwise   → RPE-based estimate: hours × (RPE/10)² × 100
-  // (RPE/10 stands in for intensity factor; an hour at RPE 7 ≈ 49.)
-  function effLoad(a){
-    if(a.tss !== null && a.tss !== undefined) return a.tss;
-    if(a.rpe && a.durationSec){ var IF = a.rpe / 10; return Math.round(a.durationSec / 3600 * IF * IF * 100); }
-    return 0;
+  // A single load number, on the TSS scale, for any activity, and where it came
+  // from. In order of trust:
+  //   power       the ride's TSS
+  //   rating      hours × (RPE/10)² × 100, an hour at 7 being about 49
+  //   heart rate  the same sum with effort read from average heart rate: 60 bpm
+  //               is no effort, 90% of max (about threshold) is an all-out hour.
+  //               Needs a max heart rate.
+  function loadOf(a){
+    if(a.tss !== null && a.tss !== undefined) return {v:a.tss, from:'power'};
+    var hrs = (a.durationSec || 0) / 3600, hr = a.avgHr || (a.stats && a.stats.avgHr);
+    if(a.rpe && hrs) return {v:Math.round(hrs * a.rpe * a.rpe), from:'rating'};
+    if(hr && hrs && maxHr){
+      var f = Math.max(0, Math.min(1.1, (hr - 60) / (maxHr * 0.9 - 60)));
+      return {v:Math.round(hrs * f * f * 100), from:'heart rate'};
+    }
+    return {v:0, from:null};
   }
+  function effLoad(a){ return loadOf(a).v; }
 
   // CTL/ATL/TSB day by day from the first activity to today.
   //   CTL (Fitness) — 42-day exponential average of daily load

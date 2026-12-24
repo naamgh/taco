@@ -177,6 +177,32 @@
   var LEVELS = ['Rest', 'Easy', 'Steady', 'Hard', 'Very hard'];
   var ZONE_LEVEL = {recovery:2, endurance:2, tempo:3, sweetspot:3, threshold:4, vo2:5, anaerobic:5};
   function escTxt(t){ return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]; }); }
+  // Back from time off: two weeks or more with nothing logged, until two weeks
+  // after the first activity back. Form reads very fresh then, which says
+  // nothing about being ready for hard work.
+  //   off   how long the break was, in words
+  //   day   days since coming back, counting the first as 1 (0 = still off)
+  //   until the last day of taking it easy
+  var BREAK_DAYS = 14;
+  function comeback(acts){
+    function noon(k){ var p = k.split('-'); return new Date(+p[0], p[1] - 1, +p[2], 12).getTime(); }
+    var days = acts.map(function(a){ return a.day; }).sort(), now = noon(dayKey(Date.now()));
+    if(!days.length) return null;
+    function gap(a, b){ return Math.round((b - a) / DAY_MS) - 1; }
+    function words(n){ var w = Math.round(n / 7); return w > 12 ? 'more than 12 weeks' : w + ' weeks'; }
+    var last = noon(days[days.length - 1]), idle = gap(last, now);
+    if(idle >= BREAK_DAYS) return {off:words(idle), day:0, until:null};
+    for(var i = days.length - 1; i > 0; i--){
+      var b = noon(days[i]), since = Math.round((now - b) / DAY_MS);
+      if(since >= 14) return null;
+      var g = gap(noon(days[i - 1]), b);
+      if(g >= BREAK_DAYS){
+        var u = new Date(b); u.setDate(u.getDate() + 13);
+        return {off:words(g), day:since + 1, until:u.getDate() + ' ' + WK_MONS[u.getMonth()]};
+      }
+    }
+    return null;
+  }
   function todayCall(all, acts, pmc){
     if(!pmc.today) return null;
     var tk = cKey(Date.now()), yk = daysAgoKey(1), tsb = pmc.today.tsb;
@@ -221,6 +247,15 @@
         : {level:2, zone:'endurance', v:'Easy week, ride easy', zones:['endurance'], max:2, cap:left, why:'It’s a recovery week: ' + wkTxt + ' so far. Easy endurance, with a few short openers if you like.'};
       basis = 'Recovery week';
     }
+    var back = comeback(acts);
+    if(back && band.max > 2 && !(bs && bs.easy)){
+      band = back.day < 8
+        ? {level:2, zone:'endurance', v:'Ease back in', zones:['endurance'], max:1,
+            why:back.day ? 'You’re just back from ' + back.off + ' off. Keep it easy this week and let your legs remember.' : 'You’ve had ' + back.off + ' off. Start with something easy and see how it feels.'}
+        : {level:3, zone:'tempo', v:'Steady, not hard', zones:['tempo', 'endurance'], max:2,
+            why:'Second week back after ' + back.off + ' off. Steady riding is fine. Save hard intervals until after ' + back.until + '.'};
+      basis = 'Easing back in';
+    } else back = null;
     var seed = tk, cap = band.cap;
 
     // The calendar wins when there's a plan for today.
@@ -234,13 +269,14 @@
       if(plan.type === 'indoor' && plan.zone && ZONE_RANK[plan.zone] !== undefined){
         var pz = plan.zone;
         if(ZONE_RANK[pz] <= band.max){
-          return call({level:ZONE_LEVEL[pz], zone:pz, v:'On the plan: ' + zLabel(pz), why:'Your calendar and your legs agree. ' + (band.level > ZONE_LEVEL[pz] ? 'You have a bit in hand, so enjoy it.' : 'Go for it.'),
+          return call({level:ZONE_LEVEL[pz], zone:pz, v:'On the plan: ' + zLabel(pz), why:(back ? 'A good way back in. ' : 'Your calendar and your legs agree. ') + (band.level > ZONE_LEVEL[pz] ? 'You have a bit in hand, so enjoy it.' : 'Go for it.'),
             picks:pickWorkouts(pz, 2, recent, seed, cap)});
         }
         var alt = band.zones[0];
         return call({level:band.level, zone:band.zone, v:'Ease off today',
           why:'You planned <b>' + zLabel(pz) + '</b>, but ' + (cap != null
             ? 'this is your recovery week (' + wkTxt + ' so far). Ride <b>' + zLabel(alt) + '</b> and save it for next week.'
+            : back ? 'you’ve had ' + back.off + ' off. <b>' + zLabel(alt) + '</b> is a better way back in.'
             : 'your form is <b>' + signed(tsb) + '</b>' + (hardY ? ' and yesterday was hard' : '') + '. ' + (band.level === 1 ? 'Rest will do more for you today.' : '<b>' + zLabel(alt) + '</b> would build more today.')),
           picks:pickWorkouts(alt, 1, recent, seed, cap).concat(pickWorkouts(pz, 1, recent, seed))});
       }

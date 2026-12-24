@@ -3538,6 +3538,7 @@
   .act-main>section{margin-top:24px;}
   .act-top{display:flex;gap:22px;align-items:flex-start;}
   .act-hero span{display:block;font-size:15px;font-weight:500;white-space:nowrap;}
+  .act-hero small{display:block;margin-top:8px;font-size:13px;line-height:1.35;color:var(--text-dim);}
   .act-hero b{display:block;margin-top:4px;font:400 98px/.86 var(--head);font-variant-numeric:tabular-nums;}
   .act-nums{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;}
   .act-nums .wide{grid-column:1/-1;}
