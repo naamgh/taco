@@ -69,6 +69,11 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   on its right. He turned down a pixel-art taco.
 - Any filter that is on carries a corner X (`.pill-x`) that clears just that filter, on phone and desktop.
 
+## Guide and Zones (09a-reference.js)
+- One shell (`#refPage`), full page on a phone, panel on desktop. Keep the Guide true when a feature changes.
+- Heart rate zones use the power zones' names and colours: Recovery, Endurance, Tempo, Threshold,
+  Anaerobic. Strava calls the first two Endurance and Moderate; that difference is deliberate.
+
 ## Phone layout
 - Four real tabs: Ride, Calendar, Fitness, You (`setMobileTab` in 02-filtering.js). No
   pop-ups or Close buttons for these; `#sideMenu` moves into the You page on phones.

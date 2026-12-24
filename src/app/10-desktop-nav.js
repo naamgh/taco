@@ -58,7 +58,7 @@
     function proxy(id, targetId){ var b = document.getElementById(id), t = document.getElementById(targetId); if(b && t) b.addEventListener('click', function(){ t.click(); }); }
     proxy('railTheme', 'themeToggle');
     proxy('railGuide', 'guideBtn');
-    proxy('railZones', 'ftpHelp');
+    proxy('railZones', 'zonesBtn');
 
     // Each top-bar chip opens the menu as a dropdown beneath it, showing only
     // its own section: the numbers chip -> Your numbers (which open the keypad),

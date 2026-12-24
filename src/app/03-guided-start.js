@@ -17,54 +17,36 @@
   els.resetFilters.addEventListener('click', clearAllFilters);
 
 
-  // The reference table shows the standard Coggan seven, which is what Strava
+  // The Zones page shows the standard Coggan seven, which is what Strava
   // reports against. The library's own categories differ in two deliberate
-  // ways (Sweet Spot as a focus, Z6+Z7 merged as Anaerobic); the table notes
-  // Sweet Spot as a band rather than pretending it's a zone.
+  // ways (Sweet Spot as a focus, Z6+Z7 merged as Anaerobic); the page shows
+  // Sweet Spot as an overlapping band rather than pretending it's a zone.
   var ZONE_BANDS = [
-    {key:'recovery',  z:'Z1', label:'Active recovery', lo:0,   hi:55},
-    {key:'endurance', z:'Z2', label:'Endurance',       lo:56,  hi:75},
-    {key:'tempo',     z:'Z3', label:'Tempo',           lo:76,  hi:90},
-    {key:'threshold', z:'Z4', label:'Threshold',       lo:91,  hi:105},
-    {key:'vo2',       z:'Z5', label:'VO\u2082max',          lo:106, hi:120},
-    {key:'anaerobic', z:'Z6', label:'Anaerobic',       lo:121, hi:150},
-    {key:'anaerobic', z:'Z7', label:'Neuromuscular',   lo:151, hi:null}
+    {key:'recovery',  label:'Recovery',  lo:0,   hi:55,   feel:'Barely trying'},
+    {key:'endurance', label:'Endurance', lo:56,  hi:75,   feel:'Can chat all day'},
+    {key:'tempo',     label:'Tempo',     lo:76,  hi:90,   feel:'Short sentences'},
+    {key:'threshold', label:'Threshold', lo:91,  hi:105,  feel:'A word or two at most'},
+    {key:'vo2',       label:'VO2 Max',   lo:106, hi:120,  feel:'Gasping, a few minutes'},
+    {key:'anaerobic', label:'Anaerobic', lo:121, hi:150,  feel:'Flat out for a minute'},
+    {key:'anaerobic', label:'Sprint',    lo:151, hi:null, feel:'Seconds only'}
   ];
   var SWEET_SPOT_BAND = {lo:88, hi:94};
 
-  function renderZoneTable(){
-    function wattsRange(lo, hi){
-      if(!hasFtp()) return '\u2014';
-      return hi === null ? watts(lo) + '+ W' : watts(lo) + '\u2013' + watts(hi) + ' W';
-    }
-    var rows = ZONE_BANDS.map(function(b){
-      return '<tr>' +
-        '<td class="zone-name"><span class="zone-swatch" style="background:' + ZONES[b.key].color + '"></span>' +
-          '<span class="zone-z">' + b.z + '</span>' + b.label + '</td>' +
-        '<td class="zone-watts">' + wattsRange(b.lo, b.hi) + '</td>' +
-      '</tr>';
-    }).join('');
-    rows += '<tr class="zone-band-row">' +
-      '<td class="zone-name"><span class="zone-swatch" style="background:' + ZONES.sweetspot.color + '"></span>' +
-        '<span class="zone-z">Z3\u20134</span>Sweet Spot <i>band</i></td>' +
-      '<td class="zone-watts">' + wattsRange(SWEET_SPOT_BAND.lo, SWEET_SPOT_BAND.hi) + '</td>' +
-    '</tr>';
-    els.zoneTable.innerHTML = '<thead><tr><th>Zone</th><th>Watts</th></tr></thead><tbody>' + rows + '</tbody>';
-    renderHrZoneTable();
-  }
-
-  // HR zones as % of max, matched to Strava's default names and boundaries.
+  // HR zones as % of max. The boundaries match Strava's defaults; the names and
+  // colours follow the power zones (Nam's call: Strava says Endurance and
+  // Moderate for the first two, most guides say Recovery and Endurance).
   // Strava doesn't publish exact figures, so these are reverse-engineered from
   // a real Strava HR-zone display (192 bpm max → 0-113 / 114-150 / 151-168 /
   // 169-186 / 187+), which they reproduce to the beat. The odd decimals are
   // what make the bpm land exactly; the % column rounds them for display.
   var HR_ZONES = [
-    {z:'Z1', label:'Endurance',  lo:0,    hi:59.4, color:'#7F9FE0'},
-    {z:'Z2', label:'Moderate',   lo:59.4, hi:78.6, color:'#5FB84C'},
-    {z:'Z3', label:'Tempo',      lo:78.6, hi:88,   color:'#FFD04F'},
-    {z:'Z4', label:'Threshold',  lo:88,   hi:97.4, color:'#FF8A30'},
-    {z:'Z5', label:'Anaerobic',  lo:97.4, hi:null, color:'#F2465C'}
+    {z:'Z1', key:'recovery',  label:'Recovery',  lo:0,    hi:59.4, feel:'Easy'},
+    {z:'Z2', key:'endurance', label:'Endurance', lo:59.4, hi:78.6, feel:'Can chat'},
+    {z:'Z3', key:'tempo',     label:'Tempo',     lo:78.6, hi:88,   feel:'Short sentences'},
+    {z:'Z4', key:'threshold', label:'Threshold', lo:88,   hi:97.4, feel:'A word or two at most'},
+    {z:'Z5', key:'anaerobic', label:'Anaerobic', lo:97.4, hi:null, feel:'Flat out'}
   ];
+  HR_ZONES.forEach(function(z){ z.color = ZONES[z.key].hex; });
   function hrZoneIndex(bpm){
     var m = rideMaxHr();
     if(!m || bpm === null || bpm === undefined) return -1;
@@ -72,28 +54,9 @@
     for(var i = 0; i < HR_ZONES.length; i++){ if(HR_ZONES[i].hi === null || pct < HR_ZONES[i].hi) return i; }
     return HR_ZONES.length - 1;
   }
-  function renderHrZoneTable(){
-    document.getElementById('zonePopMaxHr').textContent = maxHr || '—';
-    if(!maxHr){
-      els.hrZoneTable.innerHTML = '<tbody><tr><td class="zone-pct" style="white-space:normal">Set your max HR in the Rider box to see bpm ranges.</td></tr></tbody>';
-      return;
-    }
-    var rows = HR_ZONES.map(function(z){
-      var lo = Math.round(maxHr * z.lo / 100), hi = z.hi === null ? null : Math.round(maxHr * z.hi / 100) - 1;
-      return '<tr>' +
-        '<td class="zone-name"><span class="zone-swatch" style="background:' + z.color + '"></span><span class="zone-z">' + z.z + '</span>' + z.label + '</td>' +
-        '<td class="zone-pct">' + (z.hi === null ? Math.round(z.lo) + '%+' : Math.round(z.lo) + '–' + Math.round(z.hi) + '%') + '</td>' +
-        '<td class="zone-watts">' + (hi === null ? lo + '+ bpm' : lo + '–' + hi + ' bpm') + '</td>' +
-      '</tr>';
-    }).join('');
-    els.hrZoneTable.innerHTML = '<thead><tr><th>Zone</th><th>% max</th><th>bpm</th></tr></thead><tbody>' + rows + '</tbody>';
-  }
-
   function render(){
     renderFilters();
     renderWorkoutCards();
-    renderZoneTable();
-    els.zonePopFtp.textContent = hasFtp() ? ftp : '\u2014';
     updateStarFilterUI();
   }
 
@@ -123,7 +86,7 @@
     maxHr = v;
     try{ localStorage.setItem(MAXHR_KEY, String(maxHr)); }catch(e){}
     if(parseInt(els.maxHrInput.value, 10) !== maxHr) els.maxHrInput.value = maxHr;
-    renderZoneTable();
+    paintRef();
     if(typeof savePrefs === 'function' && !applyingPrefs) savePrefs();   // sync to cloud
   }
   els.maxHrInput.addEventListener('input', function(){
@@ -322,34 +285,6 @@
     if(!this.value) els.listActions.classList.remove('searching');
   });
 
-  // ---- power zone popover ----
-  // Sits on <body> and is positioned here, because the sidebar clips its
-  // children and the panel is wider than the sidebar.
-  function placeZonePop(){
-    var r = els.ftpHelp.getBoundingClientRect();
-    var pop = els.zonePop;
-    pop.classList.add('open');
-    var w = pop.offsetWidth, h = pop.offsetHeight;
-    // Clear the sidebar rather than sitting on top of it.
-    var sideRight = els.sidebar.getBoundingClientRect().right;
-    var left = Math.max(r.right + 12, sideRight + 12);
-    if(left + w > window.innerWidth - 10) left = Math.max(10, r.left - w - 12);
-    var top = Math.min(Math.max(10, r.top - 10), window.innerHeight - h - 10);
-    pop.style.left = Math.round(left) + 'px';
-    pop.style.top = Math.round(top) + 'px';
-  }
-  function hideZonePop(){ els.zonePop.classList.remove('open'); }
-  // Click to open / close (was hover). stopPropagation keeps the menu open
-  // behind it; an outside click or Escape dismisses.
-  els.ftpHelp.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(els.zonePop.classList.contains('open')) hideZonePop(); else placeZonePop();
-  });
-  document.addEventListener('click', function(e){
-    if(els.zonePop.classList.contains('open') && !els.zonePop.contains(e.target) && !els.ftpHelp.contains(e.target)) hideZonePop();
-  });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideZonePop(); });
-  window.addEventListener('resize', function(){ if(els.zonePop.classList.contains('open')) placeZonePop(); });
 
   function renderSortMenu(){
     els.sortMenu.innerHTML = '';

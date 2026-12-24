@@ -98,11 +98,11 @@
           <span class="ico-theme-label">Dark mode</span>
           <i class="switch" aria-hidden="true"></i>
         </button>
-        <button class="menu-item guide-btn" id="guideBtn" aria-label="Quick guide" aria-describedby="guidePop">
+        <button class="menu-item guide-btn" id="guideBtn" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7v.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
           <span>Guide</span>
         </button>
-        <button class="menu-item" id="ftpHelp" type="button" aria-label="Show power and heart-rate zone reference">
+        <button class="menu-item" id="zonesBtn" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="13" width="4.6" height="7.5" rx="1.3" fill="currentColor"/><rect x="9.7" y="8.5" width="4.6" height="12" rx="1.3" fill="currentColor"/><rect x="15.9" y="4" width="4.6" height="16.5" rx="1.3" fill="currentColor"/></svg>
           <span>Zones</span>
         </button>
@@ -372,16 +372,6 @@
   </div>
 </div>
 
-<!-- Lives outside the sidebar: it would otherwise be clipped by the sidebar's
-     overflow, and it's wider than the sidebar is. Positioned in JS. -->
-<div class="zone-pop" id="zonePop">
-  <span class="zone-pop-title">Power zones at <b id="zonePopFtp">&#8212;</b> W</span>
-  <table class="zone-table" id="zoneTable"></table>
-  <p class="zone-pop-note">Standard seven-zone model (Coggan), the same one Strava uses. <b>Sweet Spot</b> isn’t a zone of its own — it’s the 88–94% band across the top of Tempo and the bottom of Threshold, so a sweet-spot ride shows on Strava as Z3/Z4 time. That’s expected.</p>
-  <span class="zone-pop-title zone-pop-title-hr">Heart rate zones at <b id="zonePopMaxHr">—</b> bpm max</span>
-  <table class="zone-table" id="hrZoneTable"></table>
-</div>
-
 <!-- Form-zones help, shown on hover of the (?) in the Training charts. On <body>
      so it isn't clipped by the modal; positioned in JS. -->
 <div class="zone-pop form-pop" id="formPop">
@@ -403,56 +393,8 @@
 <div class="ble-warning no-print" id="bleWarning" style="display:none;"></div>
 
 
-<!-- Quick guide. Lives on <body> as position:fixed so it can never be clipped
-     by the sidebar; positioned by JS next to the Guide button. -->
-<div class="guide-pop" id="guidePop" role="tooltip" style="display:none;">
-  <div class="guide-title">Quick guide</div>
-  <div class="guide-cols">
-    <div>
-      <h4>Before a ride</h4>
-      <ol>
-        <li>Wake the trainer and strap, then open <b>Connect your gear</b> (the You tab on a phone), click the two tiles and pick them from the list. Click a connected tile twice to disconnect.</li>
-        <li><b>Log in</b> to Strava once and rides can be uploaded straight from the summary.</li>
-        <li>Set your <b>FTP</b> and <b>max HR</b> from the FTP button, or the You tab on a phone (Fitness tests can find your FTP for you) — every target scales from FTP.</li>
-        <li>Filter by time, zone, spice or shape; ★ marks favourites.</li>
-        <li><b>Start Workout</b>, then pedal — the clock starts after a 3-2-1.</li>
-      </ol>
-      <h4>During</h4>
-      <ul>
-        <li>Stop pedalling and it pauses itself; pedal to resume, or <b>Resume now</b>.</li>
-        <li><b>Skip</b> jumps to the next segment. <b>End</b> finishes early.</li>
-        <li>Beeps count 3-2-1 into each segment. The colour drains as each interval runs out, and the blocks along the bottom are the whole workout.</li>
-      </ul>
-      <h4>After</h4>
-      <ul>
-        <li><b>Sync to Strava</b> sends the ride with laps matching the intervals; <b>Download .fit</b> if you'd rather upload by hand.</li>
-        <li><b>Download Timeline Image</b> gives a 4:3 summary to attach as a photo.</li>
-        <li>Two pies show time in <b>power zones</b> (focus zone pushed out) and <b>heart-rate zones</b> — the HR one needs your max HR.</li>
-        <li>Ramp and 20-min tests offer an FTP estimate with a <b>Set</b> button.</li>
-      </ul>
-    </div>
-    <div>
-      <h4>Keys</h4>
-      <table class="guide-keys">
-        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>move through the list</td></tr>
-        <tr><td><kbd>Enter</kbd></td><td>start the selected workout</td></tr>
-        <tr><td><kbd>Space</kbd></td><td>pause · resume now</td></tr>
-        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>intensity ±1% while riding</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>close the summary or this guide</td></tr>
-      </table>
-      <h4>Good to know</h4>
-      <ul>
-        <li>Use <b>Chrome or Edge</b> — Bluetooth pairing isn't available in Firefox or Safari.</li>
-        <li><b>Skip the picker next time:</b> enable <code>chrome://flags/#enable-web-bluetooth-new-permissions-backend</code>, relaunch, connect once — from then on the app finds your trainer and strap by itself when you open it (the tiles show <i>Looking</i>).</li>
-        <li>Chilli rating is heat <i>within</i> a focus area, not across them: a 🌶🌶🌶🌶🌶 sweet spot ride is still easier than a 🌶 threshold ride.</li>
-        <li><b>Sweet Spot</b> is a training focus, not a Strava zone — those rides show as Tempo/Threshold (Z3/Z4) time on Strava. See the <b>?</b> next to FTP.</li>
-        <li>Est. avg power and Normalised on a workout are what the plan asks for at your FTP, not a prediction of your ride.</li>
-        <li>Nothing leaves this browser except what you send to Strava: settings live in the browser, exports in Downloads.</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
+<!-- Guide and Zones (09a-reference.js fills it in). -->
+<div class="ref no-print" id="refPage" role="dialog" aria-modal="true" hidden><div class="ref-in"></div></div>
 
 <div id="livePlayer" class="live-player no-print" style="display:none;" role="dialog" aria-modal="true" aria-label="Live workout player">
   <div class="live-inner">

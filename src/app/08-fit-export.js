@@ -228,46 +228,6 @@
   });
   applyTheme(currentTheme());
 
-  // ---- quick guide ----
-  // Click toggles it open (was hover); Esc or clicking elsewhere closes.
-  // Positioned beside the button and clamped so it never opens off-screen.
-  // On desktop the guide is triggered from the rail util button, so anchor the
-  // popover to whichever trigger is actually visible (the menu's guideBtn is
-  // hidden on desktop and would give a zero rect at 0,0).
-  function guideAnchor(){
-    var rg = document.getElementById('railGuide');
-    return (rg && rg.offsetParent !== null) ? rg : els.guideBtn;
-  }
-  function placeGuide(){
-    var pop = els.guidePop, r = guideAnchor().getBoundingClientRect();
-    pop.style.display = 'block';
-    var pw = pop.offsetWidth, ph = pop.offsetHeight, m = 12;
-    // Prefer to the right of the button, bottom-aligned with it; fall back
-    // to above/anywhere that fits.
-    var left = r.right + 10;
-    if(left + pw > window.innerWidth - m) left = Math.max(m, window.innerWidth - m - pw);
-    var top = r.bottom - ph;
-    if(top < m) top = m;
-    if(top + ph > window.innerHeight - m) top = Math.max(m, window.innerHeight - m - ph);
-    pop.style.left = left + 'px';
-    pop.style.top = top + 'px';
-  }
-  function guideOpen(){ return els.guidePop.style.display !== 'none' && els.guidePop.style.display !== ''; }
-  function showGuide(){ placeGuide(); els.guideBtn.classList.add('on'); }
-  function hideGuide(){ els.guidePop.style.display = 'none'; els.guideBtn.classList.remove('on'); }
-  els.guideBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(guideOpen()) hideGuide(); else showGuide();
-  });
-  document.addEventListener('click', function(e){
-    var rg = document.getElementById('railGuide');
-    if(guideOpen() && !els.guidePop.contains(e.target) && !els.guideBtn.contains(e.target) && !(rg && rg.contains(e.target))) hideGuide();
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && guideOpen()) hideGuide();
-  });
-  window.addEventListener('resize', function(){ if(guideOpen()) placeGuide(); });
-
   // Spacebar: pause while riding, "Resume now" while paused. Ignored when
   // typing in a field, and the default is swallowed so a focused button
   // doesn't also get "clicked" by the same press.
@@ -305,5 +265,3 @@
   updateStarFilterUI();
   els.ftpInput.value = hasFtp() ? ftp : '';
   els.maxHrInput.value = maxHr || '';
-  els.zonePopFtp.textContent = hasFtp() ? ftp : '—';
-  renderZoneTable();
