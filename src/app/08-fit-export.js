@@ -217,8 +217,10 @@
     if(theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
     else document.documentElement.removeAttribute('data-theme');
     try{ localStorage.setItem(THEME_KEY, theme); }catch(e){}
-    els.themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-    els.themeToggle.title = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+    ['themeToggle', 'railTheme'].forEach(function(id){   // the phone's switch and the desktop menu's
+      var b = document.getElementById(id);
+      if(b) b.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+    });
     layoutLive();
   }
   els.themeToggle.addEventListener('click', function(){

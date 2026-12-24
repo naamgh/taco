@@ -271,10 +271,10 @@
     els.menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   els.menuBtn.addEventListener('click', function(e){ e.stopPropagation(); setMenu(els.sideMenu.hidden); });
-  // A pick inside the menu (theme, guide, zones) closes it; the rider inputs
-  // don't, so FTP can be nudged without it snapping shut.
+  // Opening the guide or zones closes the menu. The dark mode switch and the
+  // rider inputs don't, so you can see what they did.
   els.sideMenu.addEventListener('click', function(e){
-    if(e.target.closest('.menu-item')) setMenu(false);
+    if(e.target.closest('.menu-item:not(#themeToggle)')) setMenu(false);
   });
   document.addEventListener('click', function(e){
     if(!els.sideMenu.hidden && !els.sideMenu.contains(e.target) && e.target !== els.menuBtn && !els.menuBtn.contains(e.target)) setMenu(false);
