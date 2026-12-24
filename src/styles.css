@@ -1808,6 +1808,64 @@
     .lv-trim{margin-left:-6px;}.lv-trim .lv-pill{width:42px;height:42px;}
   }
 
+  /* ERG or Resistance (06c-resistance.js). --inv is the ink's opposite: the page
+     on the dry face, the zone colour in the liquid. */
+  .lv-face{--inv:var(--bg);}
+  .lv-wet{--inv:var(--z);}
+  .lv-mode{display:inline-flex;flex:none;padding:3px;border:1.5px solid currentColor;border-radius:24px;}
+  .lv-mode button{height:35px;padding:0 13px;border:0;border-radius:19px;background:none;color:inherit;font:600 14px/1 var(--sans);cursor:pointer;}
+  .lv-mode b{font:inherit;}
+  .lv-mode .on{background:currentColor;}
+  .lv-mode .on b{color:var(--inv);}
+  .lv-mode button:focus-visible{outline:2px solid currentColor;outline-offset:4px;}
+  .lv-mode.locked button:not(.on){opacity:.35;cursor:default;}
+  .lv-nums .lv-hill{display:none;min-width:62px;text-align:center;}
+  .lv-hill b{min-width:0!important;}
+  .res .lv-hill{display:block;}
+  .res .lv-trim{gap:6px;margin-left:0;align-self:flex-start;align-items:center;}
+  .needle [data-f="pwAvg"]{font-size:15px;font-weight:600;opacity:1;}
+  .lv-needle{display:none;position:relative;height:34px;}
+  .needle .lv-needle{display:block;}
+  .needle .lv-bot{flex-wrap:wrap;}
+  .needle .lv-needle{flex:0 0 100%;}
+  .lv-needle i{position:absolute;top:9px;left:0;right:0;height:16px;border-radius:8px;background:currentColor;opacity:.17;}
+  .lv-needle i:nth-child(2){left:41.8%;right:41.8%;border-radius:4px;opacity:.42;}
+  .lv-needle i:last-child{top:0;left:50%;right:auto;width:8px;height:34px;margin-left:-4px;border-radius:4px;opacity:1;transition:left .5s linear;}
+  @media(max-width:1180px){.res .lv-nums{gap:22px;}}
+  @media(max-width:760px),(max-aspect-ratio:1/1){
+    .needle .lv-bot{flex-wrap:nowrap;}
+    .needle .lv-needle{flex:none;}
+    .res .lv-nums{gap:18px;}
+    .res .lv-trim{margin-left:auto;}
+    .res .lv-trim .lv-pill{width:48px;height:48px;}
+    .lv-nums .lv-hill{min-width:50px;}
+    .lv-ctl .lv-pill{padding:0 8px;}
+    .lv-mode button{height:39px;padding:0 12px;}
+  }
+  @media(max-height:740px) and (max-aspect-ratio:1/1){
+    .needle .lv-plots{row-gap:8px;padding:0;}
+    .needle .lv-plots .lv-num b{font-size:32px;margin:0;}
+    .needle .lv-needle{height:26px;}
+    .needle .lv-needle i{top:7px;height:12px;}
+    .needle .lv-needle i:last-child{top:0;height:26px;}
+    .needle .lv-bot{gap:9px;}
+  }
+  @media(max-width:374px){
+    .res .lv-nums{gap:10px;}
+    .res .lv-trim{gap:3px;}
+    .res .lv-trim .lv-pill{width:44px;height:44px;}
+    .lv-mode button{padding:0 9px;font-size:13px;}
+  }
+  @media(max-height:520px) and (min-aspect-ratio:1/1){
+    .lv-needle{height:16px;margin-bottom:-14px;}
+    .lv-needle i{top:4px;height:8px;}
+    .lv-needle i:last-child{height:16px;}
+    .needle .lv-num [data-f="pwAvg"]{display:block;font-size:12px;}
+    .lv-mode button{height:29px;padding:0 10px;font-size:13px;}
+    .res .lv-trim .lv-pill{width:42px;height:42px;}
+    .lv-nums .lv-hill{min-width:42px;}
+  }
+
   /* ---------- FIRST-RUN FTP PROMPT ---------- */
   .intro-card{
     width:100%;max-width:520px;margin:auto;background:var(--bg-card);

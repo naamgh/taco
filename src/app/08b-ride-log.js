@@ -94,6 +94,9 @@
   }
   function rideRecordFromLive(){
     var wo = liveState.workout, stats = computeSummary(liveState.samples);
+    var eff = (typeof effortSummary === 'function') ? (effortSummary(liveState.samples, wo ? wo.key : null, liveState.ftp) || false) : undefined;
+    // Mostly ridden in Resistance mode: the rider paced it, not the trainer.
+    if(eff && liveState.resSec > liveState.samples.length / 2) eff.res = true;
     return {
       id: liveState.startDateMs,
       type: 'indoor',
@@ -112,7 +115,7 @@
       tss: stats.tss,
       tiz: zoneSeconds(liveState.samples),
       // Light sweet spot / threshold summary for the FTP check (syncs; see 08f).
-      effort: (typeof effortSummary === 'function') ? (effortSummary(liveState.samples, wo ? wo.key : null, liveState.ftp) || false) : undefined,
+      effort: eff,
       rpe: liveState.rpe || null,
       stravaActivityId: liveState.stravaActivityId || null,
       savedAt: Date.now()

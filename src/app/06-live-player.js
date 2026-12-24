@@ -164,6 +164,8 @@
     liveState.laps = [];
     liveState.lapStartSec = 0;
     liveState.workFactor = 1;
+    liveState.resSec = 0;
+    hill = 0;
     liveState.rampBelow = 0;
     liveState.rampFailedAtStep = null;
     liveState.idleSec = 0;
@@ -555,7 +557,8 @@
   function applyCurrentTarget(){
     var step = liveState.flat[liveState.idx];
     if(!step) return;
-    if(trainerState.connected && trainerState.controlChar && step.type !== 'test'){
+    if(trainerState.connected && trainerState.controlChar){
+      if(rideMode(step) === 'res'){ setHill(hill); liveState.lastErgWatts = null; return; }
       var w = targetWatts(step);
       setErgTarget(w);
       liveState.lastErgWatts = w;
@@ -568,7 +571,7 @@
   function updateRampTarget(){
     var step = liveState.flat[liveState.idx];
     if(!step || !isRamp(step)) return;
-    if(!(trainerState.connected && trainerState.controlChar) || step.type === 'test') return;
+    if(!(trainerState.connected && trainerState.controlChar) || rideMode(step) === 'res') return;
     var w = targetWatts(step);
     if(w === null) return;
     if(liveState.lastErgWatts === null || Math.abs(w - liveState.lastErgWatts) >= ERG_RAMP_STEP_W){
@@ -587,6 +590,7 @@
   function adjustOverall(deltaPct){
     if(!liveState.active || liveState.phase !== 'running') return;
     if(intensityLocked()) return;
+    if(rideMode(liveState.flat[liveState.idx]) === 'res'){ moveHill(deltaPct); return; }   // the same buttons, moving the hill
     var next = Math.round(liveState.workFactor * 100) + deltaPct;
     next = Math.max(INTENSITY_MIN, Math.min(INTENSITY_MAX, next));
     if(next === Math.round(liveState.workFactor * 100)) return;
@@ -661,6 +665,7 @@
         cadence: liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : null,
         hr: liveReadouts.hr
       });
+      if(rideMode(liveState.flat[liveState.idx]) === 'res') liveState.resSec++;
       stepped = true;
       if(liveState.remaining <= 0){
         advanceLiveStep();
@@ -870,6 +875,7 @@
   function updateLiveReadoutsUI(){
     if(!liveState.active) return;
     lvNum('pw', liveReadouts.power);
+    paintNeedle();
     lvNum('hr', liveReadouts.hr);
     lvNum('cad', liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : null);
   }
@@ -926,7 +932,8 @@
     lvPut('tgtNote', note.join(', '));
     lvShow('test', step.pct === null ? els.liveTestNote.textContent : '');
 
-    lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked || step.pct === null); });
+    lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked); });
+    paintRideMode(step);
 
     var cue = step.pct === null ? '' : (step.cue || '');
     if(cue !== liveState.shownCue){
@@ -957,7 +964,7 @@
       if(x.hr != null){ hS += x.hr; hC++; }
       if(x.cadence != null && x.cadence > 0){ cS += x.cadence; cC++; }
     }
-    lvPut('pwAvg', pC ? 'avg ' + Math.round(pS / pC) : '');
+    if(needleTarget() === null) lvPut('pwAvg', pC ? 'avg ' + Math.round(pS / pC) : '');   // otherwise it says under or over
     lvPut('hrAvg', hC ? 'avg ' + Math.round(hS / hC) : liveReadouts.hr === null ? 'Not connected' : '');
     lvPut('cadAvg', cC ? 'avg ' + Math.round(cS / cC) : '');
   }
@@ -1276,6 +1283,7 @@
         ftp: liveState.ftp || null,
         maxHr: liveState.maxHr || null,
         rpe: liveState.rpe || null,
+        resSec: liveState.resSec || 0,
         savedId: liveState.savedId || null,
         upload: !!uploadIntent
       }));
@@ -1301,6 +1309,7 @@
     liveState.ftp = s.ftp || null;
     liveState.maxHr = s.maxHr || null;
     liveState.rpe = s.rpe || null;
+    liveState.resSec = s.resSec || 0;
     liveState.savedId = s.savedId || null;   // already in the log; don't save it twice
     liveState.stravaActivityId = null;
     liveState.workFactor = 1;

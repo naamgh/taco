@@ -25,6 +25,7 @@
   //           in ERG the trainer holds target × trim, so this recovers it)
   //   cov   — share of that planned work actually ridden (skips cut it)
   //   pw/hr — averages where both were recorded, for HR-at-power trends
+  //   res   — true when mostly ridden in Resistance mode (added at save)
   //   dec   — HR drift (aerobic decoupling, %) when power held steady
   // null when the ride had under 10 min of such work (stored as false).
   var EFFORT_BAND = {lo:84, hi:110, minSec:600};
@@ -500,7 +501,8 @@
     var sig = [], es = atCur.map(function(a){ return a.effort; }), n = es.length, need = Math.ceil(n * 0.6);
     // 1 — intensity actually ridden vs the plan
     var hiN = es.filter(function(e){ return e.ratio >= 1.03 && e.cov >= 0.9; }).length;
-    var loN = es.filter(function(e){ return e.ratio <= 0.97 || e.cov < 0.8; }).length;
+    // Under target in Resistance mode can just be pacing, so it isn't held against the FTP.
+    var loN = es.filter(function(e){ return (e.ratio <= 0.97 && !e.res) || e.cov < 0.8; }).length;
     var span = pctSpan(es.map(function(e){ return e.ratio; }));
     if(hiN >= need) sig.push({dir:'up', w:'strong', text:'Rode your sweet spot / threshold work at <b>' + span + '</b> on ' + hiN + ' of your last ' + n + ' rides', sub:'Measured power vs the plan’s targets. You turned the intensity up and held it'});
     else if(loN >= need) sig.push({dir:'down', w:'strong', text:'Turned down or cut short on <b>' + loN + ' of your last ' + n + '</b> sweet spot / threshold rides (' + span + ')', sub:'Measured power vs the plan’s targets, and intervals skipped'});

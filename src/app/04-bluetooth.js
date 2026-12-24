@@ -4,6 +4,7 @@
   var FTMS_SERVICE = 0x1826;
   var INDOOR_BIKE_DATA_CHAR = 0x2ad2;
   var FTMS_CONTROL_POINT = 0x2ad9;
+  var FTMS_FEATURE = 0x2acc, FTMS_LEVEL_RANGE = 0x2ad6;
   var HR_SERVICE = 0x180d;
   var HR_MEASUREMENT_CHAR = 0x2a37;
 
@@ -86,7 +87,14 @@
     updateLiveReadoutsUI();
   }
 
-  async function ftmsWrite(opcode, paramBytes){
+  // One write at a time: Bluetooth refuses a second while one is in flight, and
+  // quick presses of the hill or effort buttons would otherwise be lost.
+  var ftmsLast = Promise.resolve();
+  function ftmsWrite(opcode, paramBytes){
+    var run = function(){ return ftmsWriteNow(opcode, paramBytes); };
+    return (ftmsLast = ftmsLast.then(run, run));
+  }
+  async function ftmsWriteNow(opcode, paramBytes){
     if(!trainerState.controlChar) return;
     var buf = new Uint8Array(1 + (paramBytes ? paramBytes.length : 0));
     buf[0] = opcode;
@@ -110,6 +118,46 @@
     var buf = new Uint8Array(2);
     new DataView(buf.buffer).setInt16(0, val, true);
     try{ await ftmsWrite(0x05, buf); }catch(e){}
+  }
+
+  // Resistance mode: a hill, in percent. Trainers that can simulate a road get
+  // the grade with ordinary tyres and wind (Crr 0.004, Cw 0.51, no wind). The
+  // rest get a plain resistance level, a share of whatever range they report.
+  async function setHill(pct){
+    if(trainerState.canHill !== false){
+      var buf = new Uint8Array(6), v = new DataView(buf.buffer);
+      v.setInt16(0, 0, true);
+      v.setInt16(2, Math.round(pct * 100), true);
+      v.setUint8(4, 40);
+      v.setUint8(5, 51);
+      try{ await ftmsWrite(0x11, buf); return; }catch(e){}
+    }
+    await setHillLevel(pct);
+  }
+  async function setHillLevel(pct){
+    var r = trainerState.levels || {min:0, max:100}, b = new Uint8Array(2);
+    new DataView(b.buffer).setInt16(0, Math.round((r.min + (r.max - r.min) * (0.15 + pct / HILL_MAX * 0.65)) * 10), true);
+    try{ await ftmsWrite(0x04, b); }catch(e){}
+  }
+  // What the trainer says it can do. Unknown counts as yes: the reply to the
+  // first hill settles it (onFtmsReply).
+  async function readTrainerFeatures(service){
+    trainerState.canHill = null; trainerState.levels = null;
+    try{
+      var f = await (await service.getCharacteristic(FTMS_FEATURE)).readValue();
+      trainerState.canHill = !!(f.getUint32(4, true) & 0x2000);
+    }catch(e){}
+    try{
+      var r = await (await service.getCharacteristic(FTMS_LEVEL_RANGE)).readValue();
+      trainerState.levels = {min:r.getInt16(0, true) / 10, max:r.getInt16(2, true) / 10};
+    }catch(e){}
+  }
+  // Replies read [0x80, the command, 1 = done]. A hill turned down becomes a level.
+  function onFtmsReply(e){
+    var v = e.target.value;
+    if(!v || v.byteLength < 3 || v.getUint8(0) !== 0x80 || v.getUint8(1) !== 0x11 || v.getUint8(2) === 1) return;
+    trainerState.canHill = false;
+    if(liveState.active && !liveState.paused && rideMode(liveState.flat[liveState.idx]) === 'res') setHillLevel(hill);
   }
 
   // Not every trainer puts FTMS in its advertising packet, so if the filtered
@@ -141,7 +189,8 @@
     bikeChar.addEventListener('characteristicvaluechanged', handleBikeData);
     try{
       trainerState.controlChar = await service.getCharacteristic(FTMS_CONTROL_POINT);
-      try{ await trainerState.controlChar.startNotifications(); }catch(e){}
+      try{ await trainerState.controlChar.startNotifications(); trainerState.controlChar.addEventListener('characteristicvaluechanged', onFtmsReply); }catch(e){}
+      await readTrainerFeatures(service);
     }catch(e){ trainerState.controlChar = null; }
     trainerState.connected = true;
     trainerState.reconnecting = false;
