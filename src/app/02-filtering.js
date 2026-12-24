@@ -1200,15 +1200,14 @@
     [].forEach.call(document.querySelectorAll('.tests-btn'), function(b){ b.classList.toggle('on', filters.zone === 'test'); });
     var host = document.getElementById('mChips');
     if(!host || !filterOpts) return;
+    var zs = function(){ return filterOpts.zones.filter(function(z){ return z !== 'test'; }); };
     if(!host.firstChild){
-      var zs = filterOpts.zones.filter(function(z){ return z !== 'test'; });
       var x = '<span class="pill-x" aria-hidden="true"></span>';
       host.innerHTML = '<button type="button" class="mc-go" data-quick>Quick Pick</button>' +
         '<button type="button" data-time aria-haspopup="dialog"><i class="dial"></i><span>Duration</span>' + x + '</button>' +
         // Quick Pick can set these two; they only show while they're on, and a tap clears them.
         ['spice', 'shape'].map(function(k){ return '<button type="button" class="on" data-f="' + k + '" hidden><span></span>' + x + '</button>'; }).join('') +
-        zs.map(function(z){ return '<button type="button" data-z="' + z + '"><i style="background:' + ZONES[z].color + '"></i>' + ZONES[z].label + x + '</button>'; }).join('') +
-        (filterOpts.zones.indexOf('test') >= 0 ? '<button type="button" data-z="test">Fitness tests' + x + '</button>' : '');   // least used, so last
+        '<button type="button" data-zone aria-haspopup="dialog"><span class="zdots">' + zs().map(function(z){ return '<i style="background:' + ZONES[z].color + '"></i>'; }).join('') + '</span><span></span>' + x + '</button>';
       host.addEventListener('click', function(e){
         if(e.target.closest('[data-quick]')){ openFindModal(); return; }
         if(e.target.closest('[data-time]')){
@@ -1217,12 +1216,8 @@
         }
         var f = e.target.closest('[data-f]');
         if(f){ filters[f.getAttribute('data-f')] = null; renderFilters(); renderWorkoutCards(); return; }
-        var b = e.target.closest('[data-z]'); if(!b) return;
-        var stuck = els.listPane.scrollTop > host.offsetTop + 2 || document.getElementById('listTop').classList.contains('is-stuck');
-        var z = b.getAttribute('data-z');
-        filters.zone = filters.zone === z ? null : z;   // tapping the one that's on clears it
-        renderFilters(); renderWorkoutCards();
-        if(stuck) scrollToList();
+        if(!e.target.closest('[data-zone]')) return;
+        if(filters.zone && e.target.closest('.pill-x')) pickZone(null); else openZoneSheet();
       });
     }
     // The tests have fixed lengths, so Time stands down while they're showing.
@@ -1239,13 +1234,37 @@
         b.setAttribute('aria-label', 'Clear ' + k + ' filter: ' + b.firstChild.textContent);
       }
     });
-    [].forEach.call(host.querySelectorAll('[data-z]'), function(b){
-      var on = b.getAttribute('data-z') === filters.zone;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if(on && (b.offsetLeft < host.scrollLeft + 12 || b.offsetLeft + b.offsetWidth > host.scrollLeft + host.clientWidth - 12)) host.scrollTo({left:b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2, behavior:'smooth'});
-    });
+    var zb = host.querySelector('[data-zone]'), zn = filters.zone;
+    zb.children[1].textContent = zn === 'test' ? 'Fitness tests' : zn ? ZONES[zn].label : 'Zone';
+    zb.classList.toggle('on', !!zn);
+    // All six colours until one is picked, then just that one.
+    [].forEach.call(zb.firstChild.children, function(d, i){ d.hidden = !!zn && zs()[i] !== zn; });
   }
+
+  // ---- what are you training (phone) ----
+  function pickZone(z){
+    var stuck = document.getElementById('listTop').classList.contains('is-stuck');
+    filters.zone = z;
+    renderFilters(); renderWorkoutCards();
+    if(stuck) scrollToList();
+  }
+  function openZoneSheet(){
+    if(!filterOpts) return;
+    var btn = function(z, cls, text, style){
+      var on = filters.zone === z;
+      return '<button type="button" data-pick="' + (z || '') + '" class="' + cls + (on && z ? ' on" aria-pressed="true' : '') + '"' + (style ? ' style="' + style + '"' : '') +
+        (z && !on && !anyMatch(probeFilters('zone', z)) ? ' disabled' : '') + '>' + text + '</button>';
+    };
+    document.getElementById('zoneGrid').innerHTML = filterOpts.zones.filter(function(z){ return z !== 'test'; }).map(function(z){
+      return btn(z, 'zt', ZONES[z].label, 'background:var(--c-' + z + ');color:var(--on-' + z + ')');
+    }).join('') + (filterOpts.zones.indexOf('test') >= 0 ? btn('test', 'any', 'Fitness tests') : '') + btn(null, 'any', 'Any zone');
+    openSheet(document.getElementById('zoneSheet'));
+  }
+  document.getElementById('zoneSheet').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick]');
+    if(b) pickZone(b.getAttribute('data-pick') || null);
+    if(b || e.target.closest('[data-close]')) closeSheet(this);
+  });
 
   // ---- how long have you got (phone) ----
   function pickTime(min){

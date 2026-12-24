@@ -199,7 +199,7 @@
          quick refining while scrolling. -->
     <div class="list-top" id="listTop">
     <div class="pane-head">
-      <span class="m-brand"><i aria-hidden="true"></i><span class="wordmark" role="img" aria-label="Taaco"></span></span>   <!-- phone only; the desktop logo is in the top bar -->
+      <span class="m-brand"><span class="wordmark" role="img" aria-label="Taaco"></span><i aria-hidden="true"></i></span>   <!-- phone only; the desktop logo is in the top bar -->
       <!-- Quick Pick re-entry: replaces the old result counter. Opens the Find
            modal, which pre-fills itself from any filters already set. Keeps the
            id="resultCount" so boot's loading text still has a home. -->
@@ -230,7 +230,7 @@
         </div>
       </div>
     </div>
-    <!-- Phone: Quick Pick, Time, zones and tests in one row that sticks to the
+    <!-- Phone: Quick Pick, Duration and Zone in one row that sticks to the
          top while the list scrolls. -->
     <div class="m-chips" id="mChips" role="group" aria-label="Filters"></div>
     <!-- Mobile host for the relocated filter sliders (stays empty on desktop). -->
@@ -291,6 +291,14 @@
   <div class="sheet-panel">
     <div class="sheet-head"><h3>How long have you got?</h3></div>
     <div class="time-grid" id="timeGrid"></div>
+  </div>
+</div>
+<!-- Phone: pick a zone, or the fitness tests. -->
+<div class="sheet time-sheet" id="zoneSheet" role="dialog" aria-modal="true" aria-label="Zone" hidden>
+  <div class="sheet-scrim" data-close></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>What are you training?</h3></div>
+    <div class="zone-grid" id="zoneGrid"></div>
   </div>
 </div>
 <!-- Find a workout: a centred modal of big buttons. Pick duration / effort /

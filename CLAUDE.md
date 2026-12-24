@@ -62,10 +62,11 @@ records). Hosted on GitHub Pages at naamgh.github.io.
 - Phone: no Test your FTP button on You. The Fitness tests chip on Ride covers it.
 
 ## Filter row
-- Phone: logo and tools on top, then one sticky row: Quick Pick, Duration, zones, Fitness tests (least used, so last). Duration must
-  stay one tap away; it opens `#timeSheet`.
+- Phone: logo and tools on top, then one sticky row that never needs swiping: Quick Pick, Duration
+  (`#timeSheet`) and Zone (`#zoneSheet`, six colour tiles plus Fitness tests).
 - Quick Pick is taco gold (`--taco`): black is kept for a filter that is on.
-- The Taaco lettering (`--word`) is Nam's own pixel art, 64 x 37 squares. Show it at whole multiples.
+- Logo: Nam's own lettering (`--word`, traced from his PNG) first, then the original taco (`--logo`)
+  on its right. He turned down a pixel-art taco.
 - Any filter that is on carries a corner X (`.pill-x`) that clears just that filter, on phone and desktop.
 
 ## Phone layout
