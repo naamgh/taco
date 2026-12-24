@@ -3,9 +3,8 @@
   // ============================================================
   // Everything is computed from the ride log. Load is TSS where a power ride
   // recorded it, otherwise estimated from RPE and duration — so runs and gym
-  // sessions still count toward the picture. The three sections are the
-  // performance-management chart (Fitness / Fatigue / Form), a this-week
-  // summary, and the all-time power curve with any new personal bests.
+  // sessions still count toward the picture. This file holds the sums, the
+  // Fitness chart and the page's tabs; 08h lays the tabs out.
   var DAY_MS = 86400000;
 
   // A single load number, on the TSS scale, for any activity.
@@ -145,8 +144,8 @@
   // on rather than snapped in. Honours prefers-reduced-motion.
   var fitAnim = null;
   function drawFitness(cv, series, rangeDays, noAnim){
-    var W = cv.clientWidth || 720, H = W < 600 ? 200 : 260, ctx = setupCanvas(cv, W, H);
-    var padL = 34, padR = 12, padT = 12, padB = 26, thick = W < 600 ? 3.5 : 4.5;
+    var W = cv.clientWidth || 720, H = W < 600 ? 250 : 400, ctx = setupCanvas(cv, W, H);
+    var padL = 34, padR = 12, padT = 12, padB = 26, thick = 2;
     var accent = cssVar('--accent') || '#6E8BFF';
     var faint = cssVar('--text-faint') || '#7E869E', grid = gridColor();
     var freshFill = tint('--ok', 0.34), fatigFill = tint('--danger', 0.30);
@@ -188,7 +187,7 @@
       ctx.restore();
       if(p >= 1){   // today
         var e = view[view.length - 1];
-        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x(e.t), y(e.ctl), thick * 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x(e.t), y(e.ctl), 4.5, 0, Math.PI * 2); ctx.fill();
       }
     }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -203,46 +202,9 @@
     fitAnim = requestAnimationFrame(stepFrame);
   }
 
-  // Tall, narrow bar chart: one horizontal bar per duration, shortest (15s) at
-  // the top to longest (60m) at the bottom, power along the x-axis. Fills the
-  // right column's height. unit: 'w' or 'wkg' (falls back to watts, no weight).
-  function drawPowerCurve(cv, curve, unit){
-    var W = cv.clientWidth || 240, H = cv.clientHeight || 320, ctx = setupCanvas(cv, W, H);
-    var padL = 42, padR = 46, padT = 8, padB = 24;
-    var accent = cssVar('--accent') || '#6E8BFF', gold = cssVar('--star') || '#D99A00', faint = cssVar('--text-faint') || '#7E869E';
-    var strong = cssVar('--text-strong') || '#FFFFFF', grid = gridColor();
-    var wkg = unit === 'wkg' && hasWeight();
-    function val(w){ return wkg ? w / weight : w; }
-    function axisLabel(v){ return wkg ? v.toFixed(0) : Math.round(v); }
-    function barLabel(w){ return wkg ? (w / weight).toFixed(1) : w; }
-    ctx.clearRect(0, 0, W, H);
-    var pts = curve.points.map(function(p, i){ return p ? {label:PC_TARGETS[i][1], w:Math.round(p.w)} : null; }).filter(Boolean);
-    if(pts.length < 1){ ctx.fillStyle = faint; ctx.font = '12px ' + IMG_SANS; ctx.textAlign = 'center'; ctx.fillText('Ride indoors with power', W/2, H/2); return; }
-    var n = pts.length, rowH = (H - padT - padB) / n;
-    var vMax = niceMax(Math.max.apply(null, pts.map(function(p){ return val(p.w); })));
-    function xf(v){ return padL + v / vMax * (W - padL - padR); }
-    // vertical gridlines + x-axis labels
-    ctx.font = '10px ' + IMG_MONO; ctx.textAlign = 'center';
-    for(var g = 0; g <= 2; g++){
-      var lv = vMax * g / 2, gx = xf(lv);
-      ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, H - padB); ctx.stroke();
-      ctx.fillStyle = faint; ctx.textBaseline = 'alphabetic'; ctx.fillText(axisLabel(lv), gx, H - 9);
-    }
-    var prLabels = {}; curve.prs.forEach(function(p){ prLabels[p.label] = true; });
-    pts.forEach(function(p, i){
-      var mid = padT + rowH * i + rowH / 2, barH = Math.min(18, rowH * 0.52), by = mid - barH / 2;
-      var isPr = prLabels[p.label], bw = Math.max(2, xf(val(p.w)) - padL);
-      ctx.fillStyle = faint; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = '10px ' + IMG_MONO;
-      ctx.fillText(p.label, padL - 8, mid);
-      ctx.fillStyle = isPr ? gold : accent; roundRect(ctx, padL, by, bw, barH, 4); ctx.fill();
-      ctx.fillStyle = isPr ? gold : strong; ctx.textAlign = 'left'; ctx.font = '600 11px ' + IMG_MONO;
-      ctx.fillText(barLabel(p.w), padL + bw + 6, mid);
-    });
-  }
-
   // ---- the view ----
   var trendsRange = 90;   // days; 0 = all
-  var RANGES = [[42,'6w'],[90,'3m'],[180,'6m'],[365,'1y'],[0,'All']];
+  var RANGES = [[42,'6w'],[90,'3m'],[180,'6m'],[0,'All']];
   var pcUnit = 'w';       // power-curve unit: 'w' or 'wkg'
   var lastCurve = null;   // kept so the unit toggle can redraw without recomputing
   var WEEKMETRIC_KEY = 'ftpPlan_weekMetric_v1';
@@ -250,10 +212,10 @@
   try{ var _wm = localStorage.getItem(WEEKMETRIC_KEY); if(_wm === 'hours' || _wm === 'tss') weekMetric = _wm; }catch(e){}
   var lastActs = null;    // kept so the trend toggle can redraw without recomputing
   var lastPmc = null;     // kept so a sub-tab switch can redraw its charts
-  var trendsTab = 'summary';   // Fitness sub-tab: 'summary' | 'power' | 'beta'
+  var trendsTab = 'summary';   // Fitness sub-tab: 'summary' | 'form' | 'power' | 'beta'
   function fmtHrs(sec){ var h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h ? h + 'h ' + (m<10?'0':'') + m + 'm' : m + 'm'; }
 
-  // ---- 12-week trend (weekly TSS or hours) — a line chart ----
+  // ---- the last 12 weeks ----
   function computeWeeks(acts){
     // Build each week-start with setDate rather than fixed-ms subtraction, so
     // every one is a true local-midnight Monday. With fixed ms a daylight-saving
@@ -267,178 +229,25 @@
     });
     return weeks;
   }
-  // Bar shading: lighter weeks by the coach's rule (under 70% of the three
-  // before, or empty) over the 11 completed weeks, plus the build streak and —
-  // in a recovery week — the easy-week cap, both from blockState.
+  // Lighter weeks by the coach's rule: under 70% of the three before, or empty.
   function weekChartInfo(acts){
     var base = new Date(mondayOf(Date.now())), wk = [], light = [];
     for(var i = 14; i >= 1; i--){ var d = new Date(base); d.setDate(d.getDate() - i * 7); wk.push(weekStats(acts, d.getTime()).tss); }
     for(var j = 3; j < 14; j++){ var prev = (wk[j - 1] + wk[j - 2] + wk[j - 3]) / 3; light.push(wk[j] <= 0 || (prev > 0 && wk[j] < prev * 0.7)); }
     light.push(false);   // this week, in progress
-    var bs = lastPmc ? blockState(acts, lastPmc) : null;
-    return {light:light, streak:bs ? bs.streak : 0, cap:bs && bs.easy ? bs.easyTss : null};
+    return {light:light};
   }
-  function drawWeeklyBars(cv, weeks, metric, info, hoverIdx){
-    var W = cv.clientWidth || 280, H = cv.clientHeight > 40 ? cv.clientHeight : 150, dpr = Math.min(3, window.devicePixelRatio || 1);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
-    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var faint = cssVar('--text-faint') || '#7E869E', strong = cssVar('--text-strong') || '#111';
-    var buildC = tint('--text-dim', 0.85), lightC = tint('--text', 0.16), easyC = cssVar('--c-endurance') || '#3F79E8';
-    var vals = weeks.map(function(w){ return metric === 'tss' ? w.tss : w.sec / 3600; }), n = vals.length;
-    var cap = metric === 'tss' ? info.cap : null, nowC = info.cap ? easyC : strong;
-    var top = Math.max.apply(null, vals.concat([cap || 0]));
-    var max = top > 0 ? top * 1.1 : (metric === 'tss' ? 100 : 1);
-    var padT = 26, padB = 20, gap = Math.max(3, Math.round(W / 70)), bw = (W - gap * (n - 1)) / n;
-    function bx(i){ return i * (bw + gap); }
-    function y(v){ return padT + (1 - v / max) * (H - padT - padB); }
-    function fmt(v){ return metric === 'tss' ? Math.round(v) : (Math.round(v * 10) / 10) + 'h'; }
-    ctx.strokeStyle = gridColor(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y(0) + .5); ctx.lineTo(W, y(0) + .5); ctx.stroke();
-    vals.forEach(function(v, i){
-      var h = v > 0 ? Math.max(2, y(0) - y(v)) : 0; if(!h) return;
-      ctx.globalAlpha = (hoverIdx != null && hoverIdx !== i) ? 0.5 : 1;
-      ctx.fillStyle = i === n - 1 ? nowC : info.light[i] ? lightC : buildC;
-      roundRect(ctx, bx(i), y(0) - h, bw, h, 5); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-    if(cap){   // this week's ceiling, dashed
-      ctx.strokeStyle = easyC; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-      ctx.strokeRect(bx(n - 1) + .5, y(cap) + .5, bw - 1, y(0) - y(cap) - 1); ctx.setLineDash([]);
-    }
-    ctx.font = '9.5px ' + IMG_MONO; ctx.textBaseline = 'alphabetic';
-    if(info.streak >= 2){   // bracket over the build streak (the completed weeks before this one)
-      var a = bx(n - 1 - info.streak), b = bx(n - 2) + bw;
-      ctx.strokeStyle = faint; ctx.beginPath(); ctx.moveTo(a + .5, padT - 6); ctx.lineTo(a + .5, padT - 10.5); ctx.lineTo(b - .5, padT - 10.5); ctx.lineTo(b - .5, padT - 6); ctx.stroke();
-      ctx.fillStyle = faint; ctx.textAlign = 'center'; ctx.fillText(info.streak + ' build weeks', (a + b) / 2, padT - 14);
-    }
-    var lv = vals[n - 1];
-    ctx.fillStyle = strong; ctx.textAlign = 'center';
-    ctx.fillText(fmt(lv), bx(n - 1) + bw / 2, y(Math.max(lv, cap || 0)) - 5);
-    var d0 = new Date(weeks[0].start);
-    ctx.fillStyle = faint; ctx.textAlign = 'left'; ctx.fillText(d0.getDate() + ' ' + WK_MONS[d0.getMonth()], 0, H - 5);
-    ctx.textAlign = 'right'; ctx.fillText('This week', W, H - 5);
-    cv._trend = {W:W, n:n, bw:bw, gap:gap, padT:padT};
-  }
-  function wkToggleHTML(){
-    return '<div class="trends-range wk-toggle">' +
-      '<button type="button" class="tr-range-btn wk-btn' + (weekMetric === 'tss' ? ' on' : '') + '" data-wk="tss">TSS</button>' +
-      '<button type="button" class="tr-range-btn wk-btn' + (weekMetric === 'hours' ? ' on' : '') + '" data-wk="hours">Hours</button></div>';
-  }
-  function drawWeeklyTrend(acts){
-    var cv = document.getElementById('wkCanvas'); if(!cv) return;
-    cv._info = weekChartInfo(acts);
-    drawWeeklyBars(cv, computeWeeks(acts), weekMetric, cv._info);
-    wireWkHover(cv);
-  }
-  // Desktop scrub: hover a bar to read the week's date + TSS/hours.
   var WK_MONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function wireWkHover(cv){
-    if(!cv || cv._wired) return; cv._wired = true;
-    var tip = document.getElementById('wkTip');
-    cv.addEventListener('mousemove', function(e){
-      var g = cv._trend; if(!g || !lastActs || !tip) return;
-      var rect = cv.getBoundingClientRect();
-      var idx = Math.max(0, Math.min(g.n - 1, Math.floor((e.clientX - rect.left) / (g.bw + g.gap))));
-      var weeks = computeWeeks(lastActs);
-      drawWeeklyBars(cv, weeks, weekMetric, cv._info, idx);
-      var w = weeks[idx], d = new Date(w.start);
-      var val = weekMetric === 'tss' ? Math.round(w.tss) + ' TSS' : (Math.round(w.sec / 3600 * 10) / 10) + ' h';
-      tip.innerHTML = '<b>Wk of ' + d.getDate() + ' ' + WK_MONS[d.getMonth()] + '</b><span>' + val + '</span>';
-      tip.hidden = false;
-      var hx = idx * (g.bw + g.gap) + g.bw / 2;
-      tip.style.left = Math.max(0, Math.min(g.W - tip.offsetWidth, hx - tip.offsetWidth / 2)) + 'px';
-      tip.style.top = '0px';
-    });
-    cv.addEventListener('mouseleave', function(){
-      if(tip) tip.hidden = true;
-      if(lastActs) drawWeeklyBars(cv, computeWeeks(lastActs), weekMetric, cv._info);
-    });
-  }
   function formWord(tsb){
     if(tsb > 15) return 'Fresh'; if(tsb > 5) return 'Rested'; if(tsb >= -10) return 'Maintaining';
     if(tsb >= -30) return 'Building'; return 'Overreaching';
   }
 
-  // ============================================================
-  // TODAY'S READINESS CARD
-  // ============================================================
-  // A glanceable summary of the same PMC the charts show — Fitness / Form /
-  // Fatigue plus a Form-driven meter — surfaced on the opening screen so the
-  // numbers are seen without opening Charts. Renders instantly from whatever
-  // the ride log already holds; the background Strava sync re-paints it when
-  // new activity lands, so it's never blocked on the network.
-  var readinessData = null;   // cached {ctl, atl, tsb, word, trend}
-  var RC_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14l4-5 4 4 5-7 5 6"/></svg>';
-  var RC_CHEV = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-
-  // Direction of each metric vs ~7 days ago, for the little trend arrow.
-  function pmcTrend(series){
-    if(!series || series.length < 2) return {ctl:0, atl:0, tsb:0};
-    var last = series[series.length - 1], back = series[Math.max(0, series.length - 1 - 7)];
-    function sign(a, b){ return a > b + 0.5 ? 1 : (a < b - 0.5 ? -1 : 0); }
-    return {ctl:sign(last.ctl, back.ctl), atl:sign(last.atl, back.atl), tsb:sign(last.tsb, back.tsb)};
-  }
-  function rcArrow(dir){ return dir > 0 ? '↑' : (dir < 0 ? '↓' : ''); }
-  function rcTile(label, unit, val, dir, cls){
-    return '<div class="rc-tile ' + cls + '"><span class="u">' + unit + '</span>' +
-      '<div class="v">' + val + (dir ? ' <span class="ar">' + rcArrow(dir) + '</span>' : '') + '</div>' +
-      '<span class="l">' + label + '</span></div>';
-  }
   function stravaOn(){ return typeof stravaConnected === 'function' && stravaConnected(); }
-  // Shown in place of the scores when Strava isn't connected: the fitness
-  // picture leans on the full activity history, so prompt to connect rather
-  // than show a partial number.
-  function readinessConnectHTML(variant){
-    return '<div class="rc-card rc-' + variant + ' rc-connect">' +
-      '<div class="rc-head">' + RC_ICON + 'Today’s Readiness</div>' +
-      '<p class="rc-connect-msg">Connect Strava to track your Fitness, Form and Fatigue from every ride.</p>' +
-      '<button class="rc-connect-btn" type="button">' + (typeof STRAVA_SVG === 'string' ? STRAVA_SVG : '') + 'Log in to Strava</button>' +
-    '</div>';
-  }
-  // Connect prompt when signed out; '' when connected but there's no history
-  // yet (the card hides until a ride is logged); otherwise the scores.
-  function readinessCardHTML(variant){
-    if(!stravaOn()) return readinessConnectHTML(variant);
-    var d = readinessData;
-    if(!d) return '';
-    var lo = -45, hi = 30, frac = Math.max(0, Math.min(1, (d.tsb - lo) / (hi - lo)));
-    return '<div class="rc-card rc-' + variant + '" role="button" tabindex="0" aria-label="Open training charts">' +
-      '<div class="rc-head">' + RC_ICON + 'Today’s Readiness</div>' +
-      '<div class="rc-tiles">' +
-        rcTile('Fitness', 'CTL', d.ctl, d.trend.ctl, '') +
-        rcTile('Form', 'TSB', (d.tsb > 0 ? '+' : '') + d.tsb, d.trend.tsb, 'form') +
-        rcTile('Fatigue', 'ATL', d.atl, d.trend.atl, 'fatigue') +
-      '</div>' +
-      '<div class="rc-meter">' +
-        '<div class="rc-meter-top"><span>Training Readiness</span>' + RC_CHEV + '</div>' +
-        '<div class="rc-word">' + d.word + '</div>' +
-        '<div class="rc-grad"><span class="rc-thumb" style="left:' + (frac * 100).toFixed(1) + '%"></span></div>' +
-        '<div class="rc-ends"><span>Overloaded</span><span>Fresh</span></div>' +
-      '</div>' +
-    '</div>';
-  }
-  // Paint the landing copy, and refresh the desktop empty-detail copy if that's
-  // what's on screen.
-  function paintReadiness(){
-    if(els.rcLanding) els.rcLanding.innerHTML = readinessCardHTML('landing');
-    if(typeof renderDetail === 'function' && typeof selectedKey !== 'undefined' && !selectedKey) renderDetail();
-  }
-  // Readiness now lives in the Fitness tab (Summary), not the main screen; its
-  // existing callers (boot / Strava / auto-sync / saves) now use this hook to
-  // refresh the FTP check behind the top-bar chip's hint.
+  // Boot, Strava, auto-sync and saves all call this: it refreshes the front
+  // page strip and the FTP chip's hint.
   var lastHistActs = null;
   function refreshReadiness(){ if(typeof refreshCoach === 'function') refreshCoach(); }
-  // The connect prompt's button logs in to Strava; tapping a populated card
-  // opens the full charts. (The connect card isn't itself a tap target.)
-  document.addEventListener('click', function(e){
-    if(!e.target.closest) return;
-    if(e.target.closest('.rc-connect-btn')){ if(typeof stravaConnect === 'function') stravaConnect(); return; }
-    if(e.target.closest('.rc-card:not(.rc-connect)') && typeof openTrends === 'function') openTrends();
-  });
-  document.addEventListener('keydown', function(e){
-    if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('rc-card') && !e.target.classList.contains('rc-connect')){
-      e.preventDefault(); if(typeof openTrends === 'function') openTrends();
-    }
-  });
 
   // Slide the sub-tab indicator under the active tab (relative to the list).
   function moveSubUnderline(){
@@ -460,66 +269,17 @@
       lastHistActs = acts;
       lastCurve = curve;
       if(!hasWeight()) pcUnit = 'w';   // W/kg needs a weight
-      var today = pmc.today;
-
-      var unitToggle = hasWeight()
-        ? '<div class="trends-range pc-unit">' +
-            '<button type="button" class="tr-range-btn pc-unit-btn' + (pcUnit==='w'?' on':'') + '" data-unit="w">W</button>' +
-            '<button type="button" class="tr-range-btn pc-unit-btn' + (pcUnit==='wkg'?' on':'') + '" data-unit="wkg">W/kg</button></div>'
-        : '';
-      var prHtml = curve.prs.length
-        ? '<div class="tr-prs">' + curve.prs.map(function(p){ return '<span class="tr-pr">★ New ' + p.label + ' best · ' + p.w + ' W</span>'; }).join('') + '</div>'
-        : '';
-
       lastPmc = pmc;
       lastActs = acts;
 
-      // Split into sub-tabs so each view breathes (Form was getting squished and
-      // the page scrolled too far): Summary (fitness and fatigue, today, the
-      // weeks), Power (records), Beta (charts on trial, 08g).
-      var subNav = '<div class="tr-subtabs"><div class="tr-subtab-list">' +
-        [['summary','Summary'],['power','Power'],['beta','Beta']].map(function(t){
-          return '<button type="button" class="tr-subtab' + (trendsTab===t[0]?' on':'') + '" data-pane="' + t[0] + '">' + t[1] + '</button>';
-        }).join('') + '<span class="tr-subunderline"></span></div></div>';
-
-      // Summary: two columns, two timescales — Today (verdict, readiness, what
-      // to ride) and the weeks (block verdict, this week, 12-week bars). The
-      // week is shown plain — no "vs last week": beating last week every week
-      // isn't the goal; in a recovery week it's measured against a ceiling.
-      // The chart leads: it's the most useful thing on the page.
-      var fitTop = today ? '<div class="fit-top">' +
-          '<div class="fit-nums">' +
-            '<div class="lv-num"><span>Fitness</span><b>' + today.ctl + '</b><small>42-day load</small></div>' +
-            '<div class="lv-num"><span>Form <button class="help-dot" id="formHelp" type="button" aria-label="What the Form zones mean">?</button></span><b>' + signed(today.tsb) + '</b><small>' + formWord(today.tsb) + '</small></div>' +
-            '<div class="lv-num"><span>Fatigue</span><b>' + today.atl + '</b><small>7-day load</small></div>' +
-          '</div>' +
-          '<div class="fit-chart"><canvas class="tr-canvas" id="fitCanvas"></canvas>' +
-            '<div class="tr-legend"><span class="k ctl">Fitness</span><span class="k fresh fill">Fresh</span><span class="k fatig fill">Fatigued</span></div></div>' +
-        '</div>' : '';
-
-      var summaryPane = '<section class="tr-tab' + (trendsTab==='summary'?' on':'') + '" data-pane="summary">' +
-        fitTop + (today ? coachSummaryHTML(all, acts, pmc, chk) : '<div class="tr-status tr-status-empty"><p>Log a ride to see your fitness.</p></div>') +
-      '</section>';
-
-      var powerPane = '<section class="tr-tab' + (trendsTab==='power'?' on':'') + '" data-pane="power">' +
-        '<button type="button" class="fit-test" data-show-tests><span><b>Test your FTP</b><small>A ramp or a 20-minute test. Every target in the app comes from this number.</small></span><em>Choose a test</em></button>' +
-        ftpCheckHTML(chk) +
-        ftpHistoryHTML() +
-        '<div class="tr-card tr-power">' +
-          '<div class="tr-card-head"><div class="tr-head-titles"><h3>Power Records</h3><span class="tr-subtitle">Best average from indoor rides</span></div>' + unitToggle + '</div>' +
-          prHtml +
-          '<canvas class="tr-canvas" id="pcCanvas"></canvas>' +
-          '<p class="tr-note">' + curve.rides + (curve.rides===1?' ride':' rides') + ' with power · ★ a new best</p>' +
-        '</div>' +
-      '</section>';
-
-      els.trendsBody.innerHTML = subNav + summaryPane + powerPane + betaPaneHTML(acts, trendsTab === 'beta');
-      // Range selector moves inline with the sub-tabs (right side).
-      var subtabsRow = els.trendsBody.querySelector('.tr-subtabs');
-      if(subtabsRow && els.trendsRange) subtabsRow.appendChild(els.trendsRange);
+      function pane(k, html){ return '<section class="tr-tab' + (trendsTab === k ? ' on' : '') + '" data-pane="' + k + '">' + html + '</section>'; }
+      els.trendsBody.innerHTML = '<div class="tr-subtabs"><div class="tr-subtab-list">' +
+        [['summary', 'Summary'], ['form', 'Form'], ['power', 'Power'], ['beta', 'Beta']].map(function(t){
+          return '<button type="button" class="tr-subtab' + (trendsTab === t[0] ? ' on' : '') + '" data-pane="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') + '<span class="tr-subunderline"></span></div></div>' +
+        pane('summary', fpSummaryHTML(all, acts, pmc, chk)) + pane('form', fpFormHTML(pmc)) + pane('power', fpPowerHTML(curve, chk)) +
+        betaPaneHTML(acts, trendsTab === 'beta');
       drawTab(trendsTab);
-      wireFormHelp();
-      updateRangeVisibility();
       moveSubUnderline();
       requestAnimationFrame(moveSubUnderline);   // settle after layout/font
     }).catch(function(e){
@@ -529,88 +289,35 @@
   // Draw only the charts in the active sub-tab — hidden canvases size to 0, so
   // each is (re)drawn when its tab becomes visible.
   function drawTab(t){
-    if(t === 'summary'){
+    if(t === 'form'){
       var fc = document.getElementById('fitCanvas');
       if(fc && lastPmc) drawFitness(fc, lastPmc.series, trendsRange, true);
-      if(lastActs) drawWeeklyTrend(lastActs);
     }
-    else if(t === 'power'){
-      if(lastCurve) drawPowerCurve(document.getElementById('pcCanvas'), lastCurve, pcUnit);
-      if(lastHistActs) drawFtpHistory(document.getElementById('ftpHistCanvas'), lastHistActs);
-    }
+    else if(t === 'power'){ if(lastHistActs) drawFtpHistory(document.getElementById('ftpHistCanvas'), lastHistActs); }
     else if(t === 'beta') drawBeta();
   }
 
-  // Form-zones popover, on hover — the same pattern as the sidebar Zones help.
-  // The (?) is re-created on every render, so re-bind it each time.
-  var formHelpHideT = null;
-  function placeFormPop(trigger){
-    var pop = els.formPop; pop.classList.add('open');
-    var r = trigger.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
-    var left = r.left; if(left + w > window.innerWidth - 10) left = window.innerWidth - 10 - w;
-    var top = r.bottom + 8; if(top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 8);
-    pop.style.left = Math.round(Math.max(10, left)) + 'px';
-    pop.style.top = Math.round(top) + 'px';
-  }
-  function hideFormPop(){ els.formPop.classList.remove('open'); }
-  function scheduleFormHide(){ clearTimeout(formHelpHideT); formHelpHideT = setTimeout(hideFormPop, 120); }
-  function wireFormHelp(){
-    var t = document.getElementById('formHelp'); if(!t) return;
-    t.addEventListener('mouseenter', function(){ clearTimeout(formHelpHideT); placeFormPop(t); });
-    t.addEventListener('focus', function(){ clearTimeout(formHelpHideT); placeFormPop(t); });
-    t.addEventListener('mouseleave', scheduleFormHide);
-    t.addEventListener('blur', scheduleFormHide);
-  }
-  els.formPop.addEventListener('mouseenter', function(){ clearTimeout(formHelpHideT); });
-  els.formPop.addEventListener('mouseleave', scheduleFormHide);
-
-  function openTrends(){ els.trendsModal.style.display = 'flex'; paintRangeButtons(); renderTrends(); }
-  function closeTrends(){ hideFormPop(); els.trendsModal.style.display = 'none'; }
-  function paintRangeButtons(){
-    els.trendsRange.innerHTML = RANGES.map(function(r){ return '<button type="button" class="tr-range-btn' + (r[0] === trendsRange ? ' on' : '') + '" data-days="' + r[0] + '">' + r[1] + '</button>'; }).join('');
-  }
-  // The range only scales the Fitness and Fatigue chart, so it hides elsewhere.
-  function updateRangeVisibility(){
-    if(els.trendsRange) els.trendsRange.style.display = (trendsTab === 'summary') ? '' : 'none';
-  }
-  els.trendsRange.addEventListener('click', function(e){
-    var b = e.target.closest('[data-days]'); if(!b) return;
-    trendsRange = +b.getAttribute('data-days'); paintRangeButtons(); renderTrends();
-  });
+  function openTrends(){ els.trendsModal.style.display = 'flex'; renderTrends(); }
+  function closeTrends(){ els.trendsModal.style.display = 'none'; }
   // Sub-tab switch: show the chosen pane and draw its (previously hidden) charts.
   els.trendsBody.addEventListener('click', function(e){
     var b = e.target.closest('.tr-subtab'); if(!b) return;
-    var t = b.getAttribute('data-pane'); if(t === trendsTab) return;
+    showPane(b.getAttribute('data-pane'));
+  });
+  function showPane(t){
+    if(t === trendsTab) return;
     trendsTab = t;
     [].forEach.call(els.trendsBody.querySelectorAll('.tr-subtab'), function(x){ x.classList.toggle('on', x.getAttribute('data-pane') === t); });
     [].forEach.call(els.trendsBody.querySelectorAll('.tr-tab'), function(x){ x.classList.toggle('on', x.getAttribute('data-pane') === t); });
     els.trendsBody.scrollTop = 0;   // a new pane starts at its top, not mid-scroll under the sticky tabs
     drawTab(t);
-    updateRangeVisibility();
     moveSubUnderline();
-  });
+  }
   // Sticky sub-tabs (mobile) lift off the charts with a shadow once scrolled.
   els.trendsBody.addEventListener('scroll', function(){
     var row = els.trendsBody.querySelector('.tr-subtabs');
     if(row) row.classList.toggle('is-stuck', els.trendsBody.scrollTop > 2);
   }, {passive:true});
-  // Watts vs W/kg: a two-state switch — clicking either side flips it. Only the
-  // power curve redraws, no recompute.
-  els.trendsBody.addEventListener('click', function(e){
-    if(!e.target.closest('.pc-unit-btn')) return;
-    pcUnit = (pcUnit === 'wkg') ? 'w' : 'wkg';
-    els.trendsBody.querySelectorAll('.pc-unit-btn').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-unit') === pcUnit); });
-    if(lastCurve) drawPowerCurve(document.getElementById('pcCanvas'), lastCurve, pcUnit);
-  });
-  // TSS vs Hours on the 12-week trend: a two-state flick switch, same as watts/W·kg.
-  // Only the trend card redraws; the preference is remembered.
-  els.trendsBody.addEventListener('click', function(e){
-    if(!e.target.closest('.wk-btn')) return;
-    weekMetric = (weekMetric === 'tss') ? 'hours' : 'tss';
-    try{ localStorage.setItem(WEEKMETRIC_KEY, weekMetric); }catch(err){}
-    els.trendsBody.querySelectorAll('.wk-btn').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-wk') === weekMetric); });
-    if(lastActs) drawWeeklyTrend(lastActs);
-  });
   els.trendsBtn.addEventListener('click', openTrends);
   els.trendsCloseBtn.addEventListener('click', closeTrends);
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && els.trendsModal.style.display !== 'none' && !mqMobile.matches) closeTrends(); });

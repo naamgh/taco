@@ -11,7 +11,7 @@
   //                  / threshold rides (intensity actually ridden, HR at that
   //                  power vs your own history, HR drift, effort ratings, best
   //                  20 min) and only suggests a small change when most agree.
-  // Everything renders inside the Fitness tabs (08d); the FTP chip in the top
+  // 08h lays all of this out on the Fitness page; the FTP chip in the top
   // bar gets a quiet hint when the check suggests a change.
 
   var ZONE_RANK = {recovery:0, endurance:1, tempo:2, sweetspot:3, threshold:4, vo2:5, anaerobic:6};
@@ -167,17 +167,6 @@
     if(fresh.length >= n) pool = fresh;
     return pool.slice().sort(function(a, b){ return hashStr(seed + a.key) - hashStr(seed + b.key); }).slice(0, n);
   }
-  function workoutRow(w){
-    var meta = zLabel(w.zone) + ' · ' + w.durationMin + ' min' + (w.tss != null ? ' · TSS ' + w.tss : '');
-    return '<button type="button" class="co-wk" data-coach-view="' + w.key + '">' +
-      '<i style="background:' + zHex(w.zone) + '"></i>' +
-      '<span class="co-wk-t"><b>' + w.name + '</b><span>' + meta + '</span></span>' +
-      '<span class="co-go">View ›</span></button>';
-  }
-  function verdictHTML(colour, text){
-    return '<div class="co-verdict"><span class="co-pip" style="--c:' + colour + '"></span>' + text + '</div>';
-  }
-
   // ============================================================
   // TODAY
   // ============================================================
@@ -272,22 +261,6 @@
   }
   function zoneStyle(zone){ return zone ? '--z:var(--c-' + zone + ');--zi:var(--on-' + zone + ')' : ''; }
 
-  function coachToday(all, acts, pmc){
-    var t = todayCall(all, acts, pmc);
-    if(!t) return '';
-    if(pmc.series.length < STRIP_MIN_DAYS){   // same rule as the strip: too early to call
-      return '<div class="co-head"><span class="co-lbl">Today</span></div>' + verdictHTML('var(--text-faint)', 'Getting to know you') +
-        '<p class="co-why">After about two weeks of rides, this will show how hard to go each day.</p>';
-    }
-    var noteHTML = t.note ? '<p class="co-note">' + t.note + '</p>' : '';
-    return '<div class="co-head"><span class="co-lbl">Today</span><span class="co-basis">' + t.basis + '</span></div>' +
-      verdictHTML(t.zone ? zHex(t.zone) : 'var(--ok)', t.v) + '<p class="co-why">' + t.why + '</p>' +
-      (t.level ? '<div class="co-blk" style="' + zoneStyle(t.zone) + '">' + intensityHTML(t.level) + '</div>' : '') +
-      (t.picks.length
-        ? '<div class="co-blk"><div class="co-head"><span class="co-lbl">Ride today</span></div><div class="co-list">' + t.picks.map(workoutRow).join('') + '</div>' + noteHTML + '</div>'
-        : noteHTML);
-  }
-
   // ============================================================
   // FRONT PAGE STRIP
   // ============================================================
@@ -360,13 +333,13 @@
     if(e.target.closest('[data-strip-x]')){ dismissStrip(); return; }
     if(e.target.closest('[data-strip-strava]')){ stravaConnect(); return; }
     if(e.target.closest('[data-strip-fitness]')){
-      trendsTab = 'summary';
+      trendsTab = 'form';
       if(mqMobile.matches) setMobileTab('fitness'); else if(logDeskView) logDeskView('fitness'); else openTrends();
     }
   });
 
   // ============================================================
-  // NEXT 4 WEEKS
+  // THE BLOCK
   // ============================================================
   // A "lighter" week is under 70% of the average of the three before it (an
   // empty week counts). Build weeks in a row = completed weeks since the last
@@ -402,87 +375,6 @@
     };
   }
 
-  function coachBlock(acts, pmc){
-    var s = pmc.series;
-    var bs = blockState(acts, pmc);
-    var head = '<div class="co-head"><span class="co-lbl">Next 4 weeks</span><span class="co-basis">' + (bs ? 'Ramp ' + signed(bs.ramp) + ' / wk' : '') + '</span></div>';
-    if(!bs){
-      return head + verdictHTML('var(--text-faint)', 'Building your picture') +
-        '<p class="co-why">The block view needs about three weeks of rides. Keep logging and it fills in on its own.</p>' +
-        weekBlocksHTML(acts, null);
-    }
-    var last = s[s.length - 1], back = bs.back;
-    var ramp = bs.ramp, light = bs.light, streak = bs.streak;
-
-    // Easy / moderate / hard from time in power zones over 28 days.
-    var mix = [0, 0, 0], since = daysAgoKey(28);
-    acts.forEach(function(a){
-      if(a.day < since || !a.tiz || !a.tiz.power) return;
-      var p = a.tiz.power;
-      mix[0] += (p[0] || 0) + (p[1] || 0); mix[1] += (p[2] || 0) + (p[3] || 0); mix[2] += (p[4] || 0) + (p[5] || 0) + (p[6] || 0);
-    });
-    var mixTot = mix[0] + mix[1] + mix[2];
-    var mixPct = mixTot >= 3 * 3600 ? mix.map(function(v){ return Math.round(v / mixTot * 100); }) : null;
-
-    var rides28 = acts.filter(function(a){ return a.day >= since; }).length;
-    var rides56 = acts.filter(function(a){ return a.day >= daysAgoKey(56) && a.day < since; }).length;
-    var buildTss = bs.buildTss, easyTss = bs.easyTss;
-    var c, v, why, plan;
-    if(ramp > 7){
-      c = 'var(--danger)'; v = 'Building too fast, back off';
-      why = 'Fitness has jumped <b>+' + ramp + '/week</b>, past the ~7/week most riders can absorb. The risk now is illness or burnout, not under-training.';
-      plan = '<b>Take a recovery week now:</b> about <b>' + easyTss + ' TSS</b>, nothing above tempo. You’ll come out of it fitter.';
-    } else if(streak >= 3){
-      c = zHex('endurance'); v = 'Recovery week due';
-      why = '<b>' + streak + ' build weeks</b> in a row without a lighter one. Fitness lands when you back off.';
-      plan = '<b>Make this week easy:</b> about <b>' + easyTss + ' TSS</b> (~60% of usual) with a couple of short openers, then build again.';
-    } else if(ramp < -1){
-      var drop = back.ctl > 0 ? Math.round((back.ctl - last.ctl) / back.ctl * 100) : 0;
-      c = 'var(--warn)'; v = 'Fitness is slipping';
-      why = 'Fitness is down <b>' + drop + '%</b> over 4 weeks (<b>' + Math.round(back.ctl) + ' → ' + Math.round(last.ctl) + '</b>), with <b>' + rides28 + '</b> ride' + (rides28 === 1 ? '' : 's') + ' in that time vs ' + rides56 + ' the 4 weeks before.';
-      plan = '<b>Rebuild gently:</b> 3 rides a week, mostly endurance, for 2 weeks before adding hard intervals back in.';
-    } else if(ramp < 2){
-      c = 'var(--text-dim)'; v = pmc.today.tsb > 5 ? 'Fresh, time to build' : 'Holding steady';
-      why = 'Fitness is flat (<b>' + signed(ramp) + '/week</b>). Fine for maintaining; to improve, the weekly load has to rise.';
-      plan = '<b>To build:</b> about <b>' + buildTss + ' TSS a week</b>. Add a session or extend your longest ride.';
-    } else {
-      c = 'var(--ok)'; v = 'Productive build, keep going';
-      why = 'Fitness is climbing <b>+' + ramp + '/week</b>, a healthy rate you’re absorbing.';
-      plan = streak === 2
-        ? '<b>One more build week</b> at about <b>' + buildTss + ' TSS</b>, then a recovery week.'
-        : '<b>Keep about ' + buildTss + ' TSS a week.</b> Plan a lighter week after your third build week.';
-    }
-    if(mixPct && mixPct[0] < 50 && ramp <= 7) plan += ' Most of your time is moderate-to-hard, so make one ride a week easy endurance.';
-
-    // The plan reads straight on from the verdict; the ramp and intensity mix
-    // sit under the 12-week bars (which show the build streak themselves).
-    var rCls = ramp > 7 ? 'bad' : ramp >= 2 ? 'ok' : 'warn';
-    var rNote = ramp > 7 ? 'too fast · healthy is 2–7' : ramp >= 2 ? 'healthy · 2–7' : ramp >= -1 ? 'flat · healthy is 2–7' : 'losing · healthy is 2–7';
-    var extra = '<div class="co-line"><span>Fitness ramp <b class="' + rCls + '">' + signed(ramp) + ' / week</b></span><span class="q">' + rNote + '</span></div>' +
-      (mixPct ? '<div class="co-line co-mixline"><span>Intensity · 4 wks</span><span class="co-mix"><span style="width:' + mixPct[0] + '%;background:' + zHex('endurance') + '"></span><span style="width:' + mixPct[1] + '%;background:' + zHex('tempo') + '"></span><span style="width:' + mixPct[2] + '%;background:' + zHex('anaerobic') + '"></span></span>' +
-        '<div class="co-mixk"><span><i style="background:' + zHex('endurance') + '"></i>Easy ' + mixPct[0] + '%</span><span><i style="background:' + zHex('tempo') + '"></i>Moderate ' + mixPct[1] + '%</span><span><i style="background:' + zHex('anaerobic') + '"></i>Hard ' + mixPct[2] + '%</span></div></div>' : '');
-    return head + verdictHTML(c, v) + '<p class="co-why">' + why + ' ' + plan + '</p>' + weekBlocksHTML(acts, bs, extra);
-  }
-
-  // This week (against the easy-week cap when a recovery week is due) and the
-  // 12-week bars, drawn by drawWeeklyTrend once the pane is on screen.
-  function weekBlocksHTML(acts, bs, extra){
-    var wk = weekStats(acts, mondayOf(Date.now())), tss = Math.round(wk.tss), easy = !!(bs && bs.easy);
-    var capHTML = '';
-    if(easy){
-      var left = bs.easyTss - tss, pct = bs.easyTss > 0 ? Math.min(100, tss / bs.easyTss * 100) : 100;
-      capHTML = '<div class="co-cap"><div class="co-cap-t"><span><b>' + tss + '</b> of ~' + bs.easyTss + ' TSS easy-week cap</span><span>' + (left >= 20 ? left + ' left' : 'Cap reached') + '</span></div>' +
-        '<div class="co-cap-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
-    }
-    return '<div class="co-blk"><div class="co-head"><span class="co-lbl">This week</span></div>' +
-        '<div class="co-nums"><div><b>' + tss + '</b><span>Load · TSS</span></div><div><b>' + fmtHrs(wk.sec) + '</b><span>Time</span></div><div><b>' + wk.n + '</b><span>' + (wk.n === 1 ? 'Ride' : 'Rides') + '</span></div></div>' +
-        capHTML + '</div>' +
-      '<div class="co-blk"><div class="co-head"><span class="co-lbl">12 weeks</span>' + wkToggleHTML() + '</div>' +
-        '<div class="wk-plot"><canvas class="tr-canvas wk-canvas" id="wkCanvas"></canvas><div class="wk-tip" id="wkTip" hidden></div></div>' +
-        '<div class="co-key"><span><i class="b"></i>Build week</span><span><i class="l"></i>Lighter week</span><span><i class="' + (easy ? 'e' : 'n') + '"></i>This week' + (easy ? ' · cap' : '') + '</span></div>' +
-        (extra || '') + '</div>';
-  }
-
   // ============================================================
   // FTP CHECK
   // ============================================================
@@ -515,8 +407,8 @@
       var top = long.slice().sort(function(a, b){ return outPw(b, b.fields.np) - outPw(a, a.fields.np); })[0];
       var np = top.fields.np, adj = Math.round(outPw(top, np)), mins = Math.round(top.durationSec / 60), IF = Math.round(np / cur * 100) / 100;
       var allow = top.virtual ? '' : ' · counted as ' + adj + ' W after the outdoor allowance';
-      if(adj >= cur) sig.push({dir:'up', w:'strong', text:'Held <b>NP ' + np + ' W for ' + mins + ' min</b> ' + where(top) + ' — above your FTP (IF ' + IF + ')', sub:label(top) + allow});
-      else sig.push({dir:'na', w:'weak', text:'Hardest long ride: <b>NP ' + np + ' W for ' + mins + ' min</b> (IF ' + IF + ')', sub:label(top) + ' — not an FTP-level effort, so no signal'});
+      if(adj >= cur) sig.push({dir:'up', w:'strong', text:'Held <b>NP ' + np + ' W for ' + mins + ' min</b> ' + where(top) + ', above your FTP (IF ' + IF + ')', sub:label(top) + allow});
+      else sig.push({dir:'na', w:'weak', text:'Hardest long ride: <b>NP ' + np + ' W for ' + mins + ' min</b> (IF ' + IF + ')', sub:label(top) + ', not an FTP-level effort, so no signal'});
     }
     // 7 — best 5 and 20 min from full-resolution power. Two estimates, averaged:
     // 20 min × 95%, and critical power from the 5 + 20 min pair
@@ -538,7 +430,7 @@
           (cpOk ? ' → 20-min est ' + Math.round(e20) + ' W, critical power ' + Math.round(cp) + ' W' : '') +
           ((b20.ride.virtual && (!b5 || b5.ride.virtual)) ? '' : ' · after the outdoor allowance');
         if(est >= cur * 1.03) sig.push({dir:'up', w:cpOk ? 'strong' : 'medium', text:'Your best efforts on the road suggest <b>~' + est + ' W</b>', sub:nums});
-        else sig.push({dir:'na', w:'weak', text:'Best efforts on the road → estimate <b>' + est + ' W</b>', sub:nums + ' — no higher than your FTP, so no signal'});
+        else sig.push({dir:'na', w:'weak', text:'Best efforts on the road → estimate <b>' + est + ' W</b>', sub:nums + ', no higher than your FTP, so no signal'});
       }
     }
     return sig;
@@ -565,7 +457,7 @@
       return {state:'thin', cur:cur, to:cur, since:since, working:working, signals:[
         {dir:'na', text:'<b>' + atCur.length + '</b> sweet spot / threshold ride' + (atCur.length === 1 ? '' : 's') + ' at ' + cur + ' W in the last 6 weeks', sub:'The check needs at least 3 to compare'},
         {dir:'na', text:anyHr ? 'Heart rate recorded' : 'No heart rate on those rides', sub:anyHr ? '' : 'Connect a heart-rate strap to unlock the HR signals'},
-        {dir:'na', text:anyRpe ? 'Effort ratings saved' : 'No effort ratings saved', sub:anyRpe ? '' : 'Rate rides when you finish — it sharpens the check'}
+        {dir:'na', text:anyRpe ? 'Effort ratings saved' : 'No effort ratings saved', sub:anyRpe ? '' : 'Rate rides when you finish to sharpen the check'}
       ].concat(outSig)};
     }
 
@@ -574,9 +466,9 @@
     var hiN = es.filter(function(e){ return e.ratio >= 1.03 && e.cov >= 0.9; }).length;
     var loN = es.filter(function(e){ return e.ratio <= 0.97 || e.cov < 0.8; }).length;
     var span = pctSpan(es.map(function(e){ return e.ratio; }));
-    if(hiN >= need) sig.push({dir:'up', w:'strong', text:'Rode your sweet spot / threshold work at <b>' + span + '</b> on ' + hiN + ' of your last ' + n + ' rides', sub:'Measured power vs the plan’s targets — you turned the intensity up and held it'});
+    if(hiN >= need) sig.push({dir:'up', w:'strong', text:'Rode your sweet spot / threshold work at <b>' + span + '</b> on ' + hiN + ' of your last ' + n + ' rides', sub:'Measured power vs the plan’s targets. You turned the intensity up and held it'});
     else if(loN >= need) sig.push({dir:'down', w:'strong', text:'Turned down or cut short on <b>' + loN + ' of your last ' + n + '</b> sweet spot / threshold rides (' + span + ')', sub:'Measured power vs the plan’s targets, and intervals skipped'});
-    else sig.push({dir:'hold', w:'strong', text:'Sweet spot / threshold ridden at <b>' + span + '</b> — about as written', sub:'Measured power vs the plan’s targets'});
+    else sig.push({dir:'hold', w:'strong', text:'Sweet spot / threshold ridden at <b>' + span + '</b>, about as written', sub:'Measured power vs the plan’s targets'});
 
     // 2 — HR at that power vs your own history (efficiency: watts per beat)
     if(rH.length >= 2 && bH.length >= 2){
@@ -588,27 +480,27 @@
       var hrAtSame = Math.round(60 + (rh - 60) * (bp / rp));
       var dBpm = Math.round(bh - hrAtSame);
       var nums = Math.round(bh) + ' bpm at ' + Math.round(bp) + ' W → ' + Math.round(rh) + ' bpm at ' + Math.round(rp) + ' W';
-      if(dEf >= 0.04) sig.push({dir:'up', w:'strong', text:'HR at sweet spot is <b>~' + Math.abs(dBpm) + ' bpm lower</b> for the same power than 6 weeks ago', sub:nums + ' — the classic sign the number has moved'});
-      else if(dEf <= -0.05) sig.push({dir:'down', w:'medium', text:'HR at sweet spot is <b>~' + Math.abs(dBpm) + ' bpm higher</b> for the same power than 6 weeks ago', sub:nums + ' — heat or tiredness can do this too'});
+      if(dEf >= 0.04) sig.push({dir:'up', w:'strong', text:'HR at sweet spot is <b>~' + Math.abs(dBpm) + ' bpm lower</b> for the same power than 6 weeks ago', sub:nums + ', the classic sign the number has moved'});
+      else if(dEf <= -0.05) sig.push({dir:'down', w:'medium', text:'HR at sweet spot is <b>~' + Math.abs(dBpm) + ' bpm higher</b> for the same power than 6 weeks ago', sub:nums + '. Heat or tiredness can do this too'});
       else sig.push({dir:'hold', w:'strong', text:'HR at sweet spot <b>steady</b> vs 6 weeks ago', sub:nums});
     }
     // 3 — HR drift across the steady work
     var decs = es.filter(function(e){ return e.dec !== null && e.dec !== undefined; }).map(function(e){ return e.dec; });
     if(decs.length >= 2){
       var md = Math.round(median(decs));
-      if(md <= 5) sig.push({dir:'up', w:'medium', text:'HR drift <b>' + md + '%</b> across your recent long intervals', sub:'HR held steady to the end — those efforts were well inside your limit'});
+      if(md <= 5) sig.push({dir:'up', w:'medium', text:'HR drift <b>' + md + '%</b> across your recent long intervals', sub:'HR held steady to the end. Those efforts were well inside your limit'});
       // Medium either way: the <5% benchmark comes from long steady rides, and
       // interval sets with rests between are a looser fit.
-      else if(md >= 9) sig.push({dir:'down', w:'medium', text:'HR drift <b>' + md + '%</b> on your recent sweet spot work', sub:'HR kept climbing — those efforts were near your limit'});
-      else sig.push({dir:'hold', w:'medium', text:'HR drift <b>' + md + '%</b> — working, not struggling', sub:''});
+      else if(md >= 9) sig.push({dir:'down', w:'medium', text:'HR drift <b>' + md + '%</b> on your recent sweet spot work', sub:'HR kept climbing. Those efforts were near your limit'});
+      else sig.push({dir:'hold', w:'medium', text:'HR drift <b>' + md + '%</b>, working, not struggling', sub:''});
     }
     // 4 — effort ratings
     var rpes = atCur.filter(function(a){ return a.rpe; }).map(function(a){ return a.rpe; });
     if(rpes.length >= 2){
       var ra = Math.round(rpes.reduce(function(t, x){ return t + x; }, 0) / rpes.length * 10) / 10;
-      if(ra <= 5) sig.push({dir:'up', w:'medium', text:'You rated these rides <b>' + ra + ' / 10</b> — sweet spot should feel ~7', sub:'From your post-ride effort ratings'});
-      else if(ra >= 9) sig.push({dir:'down', w:'medium', text:'You rated these rides <b>' + ra + ' / 10</b> — sweet spot should feel ~7', sub:'From your post-ride effort ratings'});
-      else sig.push({dir:'hold', w:'medium', text:'Rated <b>' + ra + ' / 10</b> — right where it should be', sub:''});
+      if(ra <= 5) sig.push({dir:'up', w:'medium', text:'You rated these rides <b>' + ra + ' / 10</b>. Sweet spot should feel ~7', sub:'From your post-ride effort ratings'});
+      else if(ra >= 9) sig.push({dir:'down', w:'medium', text:'You rated these rides <b>' + ra + ' / 10</b>. Sweet spot should feel ~7', sub:'From your post-ride effort ratings'});
+      else sig.push({dir:'hold', w:'medium', text:'Rated <b>' + ra + ' / 10</b>, right where it should be', sub:''});
     }
     // 5 — best 20 min. ERG holds you to target, so this can only ever argue up.
     var best = 0;
@@ -620,7 +512,7 @@
     if(best){
       var est = Math.round(best * 0.95);
       if(est >= cur * 1.03) sig.push({dir:'up', w:'medium', text:'20-min best <b>' + best + ' W</b> beats what your FTP predicts (→ ' + est + ' W)', sub:'Best 20 min × 95%'});
-      else sig.push({dir:'na', w:'weak', text:'20-min best <b>' + best + ' W</b> → estimate ' + est + ' W', sub:'ERG holds you to the target, so this underestimates — supporting only'});
+      else sig.push({dir:'na', w:'weak', text:'20-min best <b>' + best + ' W</b> → estimate ' + est + ' W', sub:'ERG holds you to the target, so this underestimates'});
     }
     sig = sig.concat(outSig);   // 6 & 7 — outdoor / virtual rides
 
@@ -643,7 +535,7 @@
   function shortDate(ms){ var d = new Date(ms); return WK_MONS[d.getMonth()] + ' ' + d.getDate(); }
   function workingHTML(chk){
     var w = chk.working; if(!w) return '';
-    var cell = function(v){ return v === null || v === undefined || v === '' || v === false ? '<span class="nil">—</span>' : v; };
+    var cell = function(v){ return v === null || v === undefined || v === '' || v === false ? '<span class="nil">-</span>' : v; };
     var rows = w.rides.map(function(a){
       var e = a.effort;
       return '<tr><td>' + shortDate(a.startDateMs) + '</td><td class="nm">' + (a.name || '') + '</td>' +
@@ -657,15 +549,15 @@
       return list.length + ' ride' + (list.length === 1 ? '' : 's') + ' · ' + Math.round(p / list.length) + ' W at ' + Math.round(h / list.length) + ' bpm';
     };
     return '<details class="co-work"><summary>Show working</summary>' +
-      '<p class="co-work-h">Rides used — the plan’s steady 84–110% FTP work, ridden at ' + chk.cur + ' W, last 6 weeks</p>' +
+      '<p class="co-work-h">Rides used: the plan’s steady 84–110% FTP work, ridden at ' + chk.cur + ' W, last 6 weeks</p>' +
       (rows ? '<div class="co-work-scroll"><table class="co-work-tbl"><thead><tr><th>Date</th><th>Workout</th><th>Ridden</th><th>Done</th><th>Power</th><th>HR</th><th>Drift</th><th>RPE</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
             : '<p class="co-work-p">None yet.</p>') +
       '<p class="co-work-h">HR at power</p>' +
       '<p class="co-work-p">Last 3 weeks: ' + grp(w.hrRecent) + '<br>5–12 weeks ago: ' + grp(w.hrBase) + '</p>' +
-      (w.best20 ? '<p class="co-work-h">Best 20 min</p><p class="co-work-p">' + w.best20.w + ' W — ' + (w.best20.ride.name || 'ride') + ', ' + shortDate(w.best20.ride.startDateMs) + '</p>' : '') +
+      (w.best20 ? '<p class="co-work-h">Best 20 min</p><p class="co-work-p">' + w.best20.w + ' W, ' + (w.best20.ride.name || 'ride') + ', ' + shortDate(w.best20.ride.startDateMs) + '</p>' : '') +
       outdoorWorkingHTML(w, chk.cur, cell) +
       '<p class="co-work-h">Rules</p>' +
-      '<p class="co-work-p">Ridden ≥103% with ≥90% done counts up; ≤97% or under 80% done counts down — 60% of rides must agree. ' +
+      '<p class="co-work-p">Ridden ≥103% with ≥90% done counts up; ≤97% or under 80% done counts down. 60% of rides must agree. ' +
         'Watts per heartbeat up ≥4% counts up, down ≥5% counts down. Drift ≤5% up, ≥9% down. RPE ≤5 up, ≥9 down. ' +
         'Best 20 min × 95% only counts up. ' +
         'Outdoor rides need a real power meter and are counted at 97% (the outdoor allowance; virtual rides at 100%): NP held for 45 min+ at or above FTP counts up (strong); ' +
@@ -686,10 +578,10 @@
     }).join('');
     var pending = outs.filter(function(a){ return a.outBest === undefined; }).length;
     var e = w.outEst;
-    return '<p class="co-work-h">Outdoor &amp; virtual rides — real power meter, last 6 weeks</p>' +
+    return '<p class="co-work-h">Outdoor &amp; virtual rides with a power meter, last 6 weeks</p>' +
       '<div class="co-work-scroll"><table class="co-work-tbl"><thead><tr><th>Date</th><th>Ride</th><th>Time</th><th>NP</th><th>IF</th><th>Best 5 min</th><th>Best 20 min</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       (e ? '<p class="co-work-p" style="margin-top:8px">Estimate: 20 min × 95% = ' + e.e20 + ' W' + (e.cp ? ', critical power = ' + e.cp + ' W → average ' + e.est + ' W' : ' → ' + e.est + ' W') + ' (after the outdoor allowance where it applies).</p>' : '') +
-      (pending ? '<p class="co-work-p">' + pending + ' ride' + (pending === 1 ? '' : 's') + ' still to fetch best efforts for — a few are fetched from Strava each time the app opens.</p>' : '');
+      (pending ? '<p class="co-work-p">' + pending + ' ride' + (pending === 1 ? '' : 's') + ' still to fetch best efforts for. A few are fetched from Strava each time the app opens.</p>' : '');
   }
 
   function ftpSnoozed(chk){
@@ -701,59 +593,6 @@
   function ftpHintOn(chk){ return !!(chk && (chk.state === 'up' || chk.state === 'down') && !ftpSnoozed(chk)); }
 
   var ftpUndo = null;   // {from, to} right after Update, for the Undo link
-  function ftpCheckHTML(chk){
-    if(!chk) return '';
-    var head = '<div class="co-head"><span class="co-lbl">FTP check<span class="co-beta">Beta</span></span></div>';
-    if(ftpUndo && ftpUndo.to === ftp){
-      return '<div class="tr-card co-ftp">' + head + verdictHTML('var(--ok)', 'FTP updated to ' + ftp + ' W') +
-        '<p class="co-why">Every workout’s targets now use ' + ftp + ' W. The check starts fresh from your next rides.</p>' +
-        '<div class="co-acts"><button type="button" class="co-btn ghost" data-ftp-undo>Undo — back to ' + ftpUndo.from + ' W</button></div></div>';
-    }
-    var cfg = {
-      up:{c:'var(--ok)', v:'Your FTP looks low', d:'up'},
-      down:{c:'var(--danger)', v:'Your FTP may be set too high', d:'down'},
-      hold:{c:'var(--ok)', v:'Your FTP looks right', d:'hold'},
-      thin:{c:'var(--text-faint)', v:'Not enough to go on yet', d:'hold'}
-    }[chk.state];
-    var change = chk.to - chk.cur, pct = Math.round(Math.abs(change) / chk.cur * 100);
-    var big = chk.to !== chk.cur
-      ? '<span class="from">' + chk.cur + '</span><span class="arr">→</span><span class="to">' + chk.to + '<small>W</small></span>'
-      : '<span class="to">' + chk.cur + '<small>W</small></span>';
-    var delta = chk.to !== chk.cur ? signed(change) + ' W · ' + (change > 0 ? '+' : '−') + pct + '%' : (chk.since ? 'Set ' + chk.since + ' wk' + (chk.since === 1 ? '' : 's') + ' ago' : 'No change');
-    var conf = '';
-    if(chk.state !== 'thin'){
-      var nOn = chk.state === 'hold' ? chk.avail : chk.agree, bars = '';
-      for(var i = 0; i < Math.max(5, chk.avail); i++) bars += '<i class="' + (i < nOn ? 'on' : '') + '"></i>';
-      // "Evidence", not "confidence": the signals overlap (an easy ride lowers
-      // HR, drift and RPE together), so the count says how much points one way,
-      // not how sure the check is.
-      var word = chk.state === 'hold' ? 'Based on ' + chk.avail + ' signal' + (chk.avail === 1 ? '' : 's')
-        : chk.agree + ' of ' + chk.avail + ' signals agree';
-      conf = '<div class="co-conf"><span class="co-lbl">Evidence</span><div class="bars" style="--c:' + cfg.c + '">' + bars + '</div><div class="ct">' + word + '</div></div>';
-    }
-    var rows = chk.signals.map(function(s){
-      var ic = s.dir === 'up' ? '▲' : s.dir === 'down' ? '▼' : '–';
-      var muted = s.dir === 'na' || (s.dir === 'hold' && chk.state !== 'hold');
-      return '<div class="co-ev' + (muted ? ' muted' : '') + '"><span class="ic ' + s.dir + '">' + ic + '</span>' +
-        '<span class="t">' + s.text + (s.sub ? '<small>' + s.sub + '</small>' : '') + '</span>' +
-        '<span class="w">' + (s.w && s.dir !== 'na' && s.dir !== 'hold' ? s.w : '') + '</span></div>';
-    }).join('');
-    var acts = '';
-    if(chk.state === 'up' || chk.state === 'down'){
-      acts = '<button type="button" class="co-btn" data-ftp-apply="' + chk.to + '">' + (chk.state === 'up' ? 'Update' : 'Lower') + ' to ' + chk.to + ' W</button>' +
-        '<button type="button" class="co-btn ghost" data-ftp-ramp>Confirm with a ramp test</button>' +
-        (ftpSnoozed(chk) ? '' : '<button type="button" class="co-btn text" data-ftp-snooze>Not now</button>');
-    } else {
-      acts = '<button type="button" class="co-btn ghost" data-ftp-ramp>' + (chk.state === 'thin' ? 'Do a ramp test' : 'Ramp test anyway') + '</button>';
-    }
-    return '<div class="tr-card co-ftp">' + head +
-      '<div class="co-ftp-top"><div>' + verdictHTML(cfg.c, cfg.v) +
-        '<div class="co-ftp-big">' + big + '</div><span class="co-delta ' + cfg.d + '">' + delta + '</span></div>' + conf + '</div>' +
-      '<div class="co-evs">' + rows + '</div>' +
-      '<div class="co-acts">' + acts + '</div>' +
-      workingHTML(chk) + '</div>';
-  }
-
   // ---- FTP history: rebuilt from the FTP saved on every ride ----
   // Each indoor ride stores the FTP it was ridden at. A ramp test's result is
   // the value that follows it, so the step is drawn at the test.
@@ -774,18 +613,14 @@
     var changedAt = pts.length > 1 ? pts[pts.length - 1].t : (rides.length ? pts[0].t : null);
     return {pts:pts, changedAt:changedAt};
   }
-  function ftpHistoryHTML(){
-    return '<div class="tr-card co-hist"><div class="co-head"><span class="co-lbl">FTP history</span><span class="co-basis" id="ftpHistNote"></span></div>' +
-      '<canvas class="tr-canvas co-hist-cv" id="ftpHistCanvas"></canvas></div>';
-  }
   function drawFtpHistory(cv, acts){
     if(!cv) return;
     var hst = ftpHistory(acts), pts = hst.pts;
-    var W = cv.clientWidth || 600, H = 110, ctx = setupCanvas(cv, W, H);
-    var faint = cssVar('--text-faint') || '#888', ink = cssVar('--text') || '#222', bg = cssVar('--bg-card') || '#fff';
+    var W = cv.clientWidth || 600, H = 170, ctx = setupCanvas(cv, W, H);
+    var faint = cssVar('--text-faint') || '#888', ink = cssVar('--text') || '#222', bg = cssVar('--bg') || '#fff';
     var note = document.getElementById('ftpHistNote');
     ctx.clearRect(0, 0, W, H);
-    if(!pts.length){ ctx.fillStyle = faint; ctx.font = '12px ' + IMG_MONO; ctx.textAlign = 'center'; ctx.fillText('Builds as you ride — every ride saves its FTP', W / 2, H / 2); return; }
+    if(!pts.length){ ctx.fillStyle = faint; ctx.font = '12px ' + IMG_MONO; ctx.textAlign = 'center'; ctx.fillText('Builds as you ride. Every ride saves its FTP', W / 2, H / 2); return; }
     var t0 = pts[0].t, t1 = Date.now();
     if(t1 - t0 < 14 * DAY_MS) t0 = t1 - 14 * DAY_MS;
     var vals = pts.map(function(p){ return p.v; }), vMin = Math.min.apply(null, vals), vMax = Math.max.apply(null, vals);
@@ -793,7 +628,7 @@
     var padL = 38, padR = 12, padT = 18, padB = 22;
     function x(t){ return padL + (t - t0) / (t1 - t0) * (W - padL - padR); }
     function y(v){ return padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB); }
-    ctx.font = '10px ' + IMG_MONO; ctx.textBaseline = 'middle';
+    ctx.font = '500 12px ' + IMG_MONO; ctx.textBaseline = 'middle';
     var grid = gridColor();
     [lo + (hi - lo) * 0.2, (lo + hi) / 2, hi - (hi - lo) * 0.2].forEach(function(v){
       ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(W - padR, y(v)); ctx.stroke();
@@ -822,18 +657,8 @@
   }
 
   // ============================================================
-  // SUMMARY BLOCK + HINTS
+  // HINTS + ACTIONS
   // ============================================================
-  function coachSummaryHTML(all, acts, pmc, chk){
-    if(!pmc.today) return '';
-    var hint = ftpHintOn(chk)
-      ? '<button type="button" class="co-hint" data-goto-power><span class="co-pip" style="--c:' + (chk.state === 'up' ? 'var(--ok)' : 'var(--danger)') + '"></span>' +
-          '<span><b>FTP check</b> · your rides suggest <b>' + chk.to + ' W</b> (' + signed(chk.to - chk.cur) + ')</span><span class="co-go">Review ›</span></button>'
-      : '';
-    return '<div class="tr-card co-card co-sum">' + hint +
-      '<div class="co-grid"><div class="co-col">' + coachToday(all, acts, pmc) + '</div><div class="co-col">' + coachBlock(acts, pmc) + '</div></div></div>';
-  }
-
   // The top-bar FTP chip carries a quiet dot (and a tooltip) while the check
   // suggests a change.
   var lastChk = null;
@@ -843,7 +668,7 @@
     var on = ftpHintOn(chk);
     chip.classList.toggle('has-hint', on);
     chip.classList.toggle('hint-down', on && chk.state === 'down');
-    chip.title = on ? 'FTP check: your rides suggest ' + chk.to + ' W — open Fitness › Power' : '';
+    chip.title = on ? 'FTP check: your rides suggest ' + chk.to + ' W. Open Fitness, then Power' : '';
   }
   // Background refresh (boot, Strava sync, saves): recompute the check for the chip.
   function refreshCoach(){
@@ -881,10 +706,6 @@
   els.trendsBody.addEventListener('click', function(e){
     var t;
     if((t = e.target.closest('[data-coach-view]'))){ viewWorkout(t.getAttribute('data-coach-view')); return; }
-    if(e.target.closest('[data-goto-power]')){
-      var tab = els.trendsBody.querySelector('.tr-subtab[data-pane="power"]'); if(tab) tab.click();
-      return;
-    }
     if((t = e.target.closest('[data-ftp-apply]'))){
       var to = +t.getAttribute('data-ftp-apply');
       ftpUndo = {from:ftp, to:to};
@@ -900,14 +721,5 @@
       try{ localStorage.setItem(FTP_SNOOZE_KEY, JSON.stringify({ftp:lastChk.cur, to:lastChk.to, at:Date.now()})); }catch(err){}
       renderTrends(); paintFtpHint(lastChk);
       return;
-    }
-    if(e.target.closest('[data-ftp-ramp]')){
-      var ramp = WORKOUTS.filter(function(w){ return w.test === 'ramp'; })[0];
-      if(!ramp) return;
-      if(LOG_MODE){ viewWorkout(ramp.key); return; }
-      closeTrends();
-      setMobileTab('workouts');
-      if(typeof selectWorkout === 'function') selectWorkout(ramp.key, {scrollIntoView:true});
-      startWorkout(ramp.key);
     }
   });

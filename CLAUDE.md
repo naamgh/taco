@@ -12,7 +12,7 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   hoist across files. Modules: 01-core, 02-filtering (list, Quick Pick, mobile
   tabs), 03-guided-start, 04-bluetooth, 05-strava, 06-live-player, 06b-finish (Done + summary), 07-download,
   08-fit-export, 08b-ride-log (calendar), 08d-trends (Fitness modal + charts),
-  08e-cloud-sync, 08f-coach (Today / Next 4 weeks / FTP check), 08g-beta-charts,
+  08e-cloud-sync, 08f-coach (Today / Next 4 weeks / FTP check), 08g-beta-charts, 08h-fitness (page layout),
   09-boot, 10-desktop-nav, 11-log-mode.
 - Build: `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1`
   (`-Check` dry-runs). It's plain concatenation, so it can be ported to Node if
@@ -116,3 +116,15 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
   `.claude/launch.json` → serve.ps1 on port 8777.
 - No "beat last week" comparisons — load is shown against healthy targets or
   ceilings, never as a competition.
+
+## Fitness page (08h-fitness.js, classes `.fp-*`)
+- Tabs: Summary, Form, Power, Beta. 08d does the sums and the Fitness chart, 08f the
+  advice and the FTP check, 08h only lays them out. Each fact appears once.
+- Summary order (his pick): Today in the colour of the day, This week, Last 12 weeks.
+  The front page strip already shows the intensity blocks, so they are not repeated here.
+- The week is measured against the load that would build fitness, or a ceiling in a
+  recovery week (`fpAim`). No target while fitness is slipping. Never against last week.
+- Form has one scale: `formWord()` and `FORM_LEVELS` must agree. Fitness line is 2px.
+- Power: FTP and what the rides say about it, then history and best efforts. One
+  "Test your FTP" button covers both tests.
+- Beta is untouched for now; it overlaps Power (best efforts vs how they changed).
