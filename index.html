@@ -9855,7 +9855,7 @@
     // watts would be: level with the block's top is on target.
     lvEach(LV.f.level, function(n){
       n.hidden = p === null || !hasFtp();
-      if(!n.hidden) n.style.bottom = (Math.min(1, blockFrac(p / rideFtp() * 100)) * 100).toFixed(1) + '%';
+      if(!n.hidden) n.style.bottom = 'calc((100% - 8px) * ' + Math.min(1, blockFrac(p / rideFtp() * 100)).toFixed(3) + ')';   // the playhead stands 8px taller than the blocks
     });
     if(tw === null) return;
     var d = p === null ? 0 : Math.round(p - tw), on = Math.abs(d) <= tw * ON_TARGET;
