@@ -47,8 +47,15 @@
     return step && hasFtp() && rideMode(step) === 'res' ? targetWatts(step) : null;
   }
   function paintNeedle(){
-    var tw = needleTarget(); if(tw === null) return;
-    var p = steadyPower(), d = p === null ? 0 : Math.round(p - tw), on = Math.abs(d) <= tw * ON_TARGET;
+    var p = steadyPower(), tw = needleTarget();
+    // On the skyline, a mark on the playhead at the height a block of this many
+    // watts would be: level with the block's top is on target.
+    lvEach(LV.f.level, function(n){
+      n.hidden = p === null || !hasFtp();
+      if(!n.hidden) n.style.bottom = (Math.min(1, blockFrac(p / rideFtp() * 100)) * 100).toFixed(1) + '%';
+    });
+    if(tw === null) return;
+    var d = p === null ? 0 : Math.round(p - tw), on = Math.abs(d) <= tw * ON_TARGET;
     lvEach(LV.f.needle, function(n){
       n.style.left = (50 + Math.max(-1, Math.min(1, d / tw / NEEDLE_SPAN)) * 49).toFixed(1) + '%';
       n.hidden = p === null;
@@ -60,7 +67,7 @@
     var was = LV.tank.className;
     LV.tank.classList.toggle('res', res);
     LV.tank.classList.toggle('needle', needle);
-    lvPut('hill', hill ? hill + '%' : 'Flat');
+    lvPut('hill', hill + '%');
     lvEach(LV.c.mode, function(n){
       n.classList.toggle('locked', forced);
       [].forEach.call(n.children, function(b){
@@ -68,7 +75,7 @@
         b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = forced;
       });
     });
-    els.liveIntensity.setAttribute('aria-label', res ? 'Hill' : 'Effort');
+    els.liveIntensity.setAttribute('aria-label', res ? 'Gradient' : 'Effort');
     els.intMinus.setAttribute('aria-label', res ? 'Flatter' : 'Easier');
     els.intPlus.setAttribute('aria-label', res ? 'Steeper' : 'Harder');
     if(was !== LV.tank.className) layoutLive();   // the needle takes a row, so the clock and plots resize

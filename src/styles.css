@@ -1828,6 +1828,8 @@
   .needle .lv-needle{display:block;}
   .needle .lv-bot{flex-wrap:wrap;}
   .needle .lv-needle{flex:0 0 100%;}
+  .lv-sky u i{display:none;}
+  .res .lv-sky u i:not([hidden]){display:block;position:absolute;left:50%;width:28px;height:8px;margin:0 0 -4px -14px;border-radius:4px;background:currentColor;box-shadow:0 0 0 2px var(--inv);transition:bottom .5s linear;}
   .lv-needle i{position:absolute;top:9px;left:0;right:0;height:16px;border-radius:8px;background:currentColor;opacity:.17;}
   .lv-needle i:nth-child(2){left:41.8%;right:41.8%;border-radius:4px;opacity:.42;}
   .lv-needle i:last-child{top:0;left:50%;right:auto;width:8px;height:34px;margin-left:-4px;border-radius:4px;opacity:1;transition:left .5s linear;}

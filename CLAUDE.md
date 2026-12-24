@@ -142,8 +142,8 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
 ## ERG or Resistance (06c-resistance.js)
 - `rideMode(step)` decides: ramp test always ERG, an all-out effort (pct null) always Resistance,
   otherwise the rider's saved choice. `applyCurrentTarget` sends watts or `setHill`.
-- Resistance = FTMS hill simulation (0x11), or a resistance level (0x04) when the trainer lacks
-  or refuses it. Starts Flat each ride, 1% a press, never moves by itself.
+- Shown as Gradient, 0% up. Resistance = FTMS hill simulation (0x11), or a resistance level (0x04) when the trainer lacks
+  or refuses it. Starts at 0% each ride, 1% a press, never moves by itself.
 - Needle (his pick): on target within 5%, bar spans 30% each side, 3 s average.
 - `ftmsWrite` queues: Bluetooth allows one write at a time.
 - `effort.res` marks rides mostly in Resistance; low power there isn't held against the FTP.

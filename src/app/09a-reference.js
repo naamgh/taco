@@ -54,7 +54,7 @@
         'Press <b>Start</b> and pedal. It counts 3, 2, 1 and goes.',
         'The colour <b>drains</b> as each block runs out. The skyline is your whole ride.',
         'Too hard? The <b>arrows</b> beside Target turn it up or down.',
-        '<b>ERG</b> holds the watts for you. <b>Resistance</b> feels like a road: you hit the target with your legs and gears, and the arrows change the hill.',
+        '<b>ERG</b> holds the watts for you. <b>Resistance</b> feels like a road: you hit the target with your legs and gears, and the arrows change the gradient.',
         '<b>Stop pedalling</b> to pause. Pedal to carry on.',
         '<b>Skip</b> jumps to the next block. <b>End</b> finishes early.']],
       ['Finish', [
