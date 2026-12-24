@@ -5590,6 +5590,7 @@
   function openDesktopExpand(key, opts){
     var host = els.workoutCards;
     var old = host.querySelector('.wk-exp'); if(old) old.parentNode.removeChild(old);
+    host.style.paddingBottom = '';
     Array.prototype.forEach.call(host.querySelectorAll('.wk-row'), function(r){
       r.classList.toggle('sel', r.getAttribute('data-card') === key);
     });
@@ -5609,13 +5610,17 @@
     exp.querySelector('[data-grow]').addEventListener('click', function(e){
       e.stopPropagation(); growStart(wo.key, exp.querySelector('.wp-band'));
     });
-    // Show as much of it as fits, without the band sliding under the filter row.
+    // Always the same place: just under the filter row, whichever row was
+    // clicked (his pick). It jumps rather than scrolls, so the card simply
+    // opens there. Near the end of the list, room is added below to allow it.
     var pane = els.listPane, bar = document.getElementById('listTop'), strip = pane.classList.contains('has-strip');
-    var sc = strip ? pane : document.querySelector('.list-body'), pr = sc.getBoundingClientRect(), er = exp.getBoundingClientRect();
-    var top = pr.top + (strip && bar ? bar.offsetHeight : 0);
-    var gapY = 16, up = er.top - gapY - top;   // leave the frame some air
-    var by = up < 0 ? up : Math.max(0, Math.min(er.bottom + gapY - pr.bottom, up));
-    if(by) sc.scrollBy({top:by, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    var sc = strip ? pane : document.querySelector('.list-body');
+    exp.style.animation = 'none';   // measure it at rest, not mid-entrance
+    var by = exp.getBoundingClientRect().top - 24 - sc.getBoundingClientRect().top - (strip && bar ? bar.offsetHeight : 0);
+    var room = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+    if(by > room) host.style.paddingBottom = Math.ceil(parseFloat(getComputedStyle(host).paddingBottom) + by - room) + 'px';
+    sc.scrollBy({top:by, behavior:'instant'});
+    exp.style.animation = '';
   }
 
   function byKey(k){
@@ -12455,8 +12460,6 @@
     updateStarFilterUI();
     if(mqMobile.matches){ setMobileTab('workouts'); selectWorkout(key, {scrollIntoView:true}); openDetailMobile(); return; }
     selectWorkout(key);
-    var row = els.workoutCards.querySelector('.wk-exp');
-    if(row && row.scrollIntoView) row.scrollIntoView({block:'start'});   // the opened card reads down from the top
   }
 
   // ---- actions (delegated on the Fitness body) ----
