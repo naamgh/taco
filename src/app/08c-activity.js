@@ -252,7 +252,7 @@
           row('Name', '<input type="text" id="lfName" maxlength="60" placeholder="' + typeSpec(type).label + '" value="' + esc(seed.name || '') + '">') +
           row('Date', '<input type="date" id="lfDate" value="' + (seed.day || dayKey(Date.now())) + '">') +
           '<div id="lfFields"></div>' +
-          row('Training stress', '<input type="number" inputmode="numeric" id="lfTss" min="0" max="999" placeholder="Add" value="' + (seed.tss || '') + '">') +
+          row('Training stress', '<input type="number" inputmode="numeric" id="lfTss" min="0" max="999" placeholder="Add" value="' + (foreignTss(seed) ? '' : seed.tss || '') + '">') +
           row('Note', '<input class="txt" type="text" id="lfNote" maxlength="80" placeholder="Add" value="' + esc(seed.note || '') + '">') +
         '</div>' +
         '<section id="lfRpe">' + rpeLadderHtml() + '</section>' +
@@ -336,6 +336,7 @@
       };
       // Preserve the Strava link, route, HR and cached streams on an edit.
       ['stravaActivityId', 'imported', 'route', 'avgHr', 'maxHr', 'streams'].forEach(function(k){ if(seed[k] !== undefined && seed[k] !== null) rec[k] = seed[k]; });
+      if(rec.tss !== null) rec.tssOwn = true;   // what's in the box is the rider's own number
       rideSave(rec).then(function(){ renderLog(); refreshDoneMarks(); showDetail(rec); });
     });
   }

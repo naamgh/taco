@@ -136,3 +136,5 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
 - Activity band: `actHills` draws elevation behind the route, always stretched to the same
   height (his pick, as Strava does). `streams.alt` = 160 points by distance, fetched with
   heart rate; undefined = fetched before elevation was kept, null = none to show.
+- Runs: Strava's running watts are never scored against the cycling FTP (`foreignTss`). They
+  use rating, then heart rate; the watts number is a last resort. A typed TSS sets `tssOwn`.

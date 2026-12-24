@@ -14,16 +14,23 @@
   //   heart rate  the same sum with effort read from average heart rate: 60 bpm
   //               is no effort, 90% of max (about threshold) is an all-out hour.
   //               Needs a max heart rate.
+  // A run from Strava can carry a TSS too, but it is running watts against the
+  // cycling FTP, which reads far too hard. It only counts when there is no
+  // rating or heart rate to go on. One typed in by hand (tssOwn) is trusted.
   function loadOf(a){
-    if(a.tss !== null && a.tss !== undefined) return {v:a.tss, from:'power'};
+    var has = a.tss !== null && a.tss !== undefined;
+    if(has && !foreignTss(a)) return {v:a.tss, from:'power'};
     var hrs = (a.durationSec || 0) / 3600, hr = a.avgHr || (a.stats && a.stats.avgHr);
     if(a.rpe && hrs) return {v:Math.round(hrs * a.rpe * a.rpe), from:'rating'};
     if(hr && hrs && maxHr){
       var f = Math.max(0, Math.min(1.1, (hr - 60) / (maxHr * 0.9 - 60)));
       return {v:Math.round(hrs * f * f * 100), from:'heart rate'};
     }
-    return {v:0, from:null};
+    return has ? {v:a.tss, from:'running power'} : {v:0, from:null};
   }
+  function foreignTss(a){ return a.type !== 'ride' && a.type !== 'indoor' && !!a.stravaActivityId && !a.tssOwn; }
+  // The load as shown: ~ marks an estimate, nothing when there is none.
+  function loadText(a){ var l = loadOf(a); return l.v ? (l.from === 'power' ? '' : '~') + l.v : ''; }
   function effLoad(a){ return loadOf(a).v; }
 
   // CTL/ATL/TSB day by day from the first activity to today.
