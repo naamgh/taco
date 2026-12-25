@@ -48,8 +48,8 @@ records). Hosted on GitHub Pages at naamgh.github.io.
 - Clock at zero: ride saved at once, colour floods up, `Done` shows (no stats). Tapping, or
   3 s without pedalling on a connected trainer, drains it to the summary. The trainer holds
   45% FTP until then. End early skips Done.
-- Summary: plain page. Ride blocks in real zone colours, one per lap. Nothing moves:
-  he found the old ripple gimmicky. Same screen for old rides.
+- Summary: plain page. Ride blocks in real zone colours, one per lap, flat at
+  that lap's average power. Nothing moves: he found the old ripple gimmicky. Same screen for old rides.
 - Left out on purpose: heart rate zones, max power.
 
 ## The opened workout
@@ -151,7 +151,10 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
 - Needle (his pick): on target within 5%, bar spans 30% each side. Needle and skyline mark use a
   5 s average of this leg only; the power number and its under/over text use 2 s (`steadyPower`).
   ERG shows the raw reading. Recording is always raw.
-- `drawRidden`: thin line of ridden power over the skyline, ERG only (he asked for that), about
-  5 s smoothing. Ridden blocks keep the height they were ridden at (`legFactor`).
+- `drawRidden`: thin line of ridden power over the skyline, Resistance only, about 5 s
+  smoothing. He wants ERG clean. Ridden blocks keep the height they were ridden at (`legFactor`).
+- 20-minute test: `goalFtp` (start screen, saved on the device) becomes watts to hold (/ 0.95) and
+  drives the same needle; arrows move it 1 W of FTP. Empty = no guide. Never touches the result.
+- Ramp test: `paintRampFtp` shows 75% of the step's target where the arrows would be, then the result.
 - `ftmsWrite` queues: Bluetooth allows one write at a time.
 - `effort.res` marks rides mostly in Resistance; low power there isn't held against the FTP.

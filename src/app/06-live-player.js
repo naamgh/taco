@@ -152,6 +152,7 @@
     liveState.samples = [];
     liveState.startDateMs = Date.now();
     liveState.ftp = hasFtp() ? ftp : null;
+    loadGoal();
     liveState.maxHr = maxHr || null;
     liveState.savedId = null;
     liveState.rpe = null;
@@ -256,6 +257,7 @@
     paintWaitingDevice(trainerState, els.wdTrainerBtn, els.wdTrainerText, 'Connect trainer');
     paintWaitingDevice(hrState, els.wdHrBtn, els.wdHrText, 'Connect HR');
     paintWaitingFtp();
+    paintGoal();
   }
 
   function waitingSubText(){
@@ -583,16 +585,22 @@
 
   // The ramp test's steps ARE the measurement: adjusting them mid-test would
   // move the failure point and invalidate the estimate. An all-out effort has
-  // no target to move.
+  // no target to move unless the rider set a goal.
   function intensityLocked(){
     var step = liveState.flat[liveState.idx];
-    return !!(liveState.workout && liveState.workout.test === 'ramp') || !!(step && step.pct === null);
+    return !!(liveState.workout && liveState.workout.test === 'ramp') || !!(step && step.pct === null && !goalWatts());
   }
 
   // Overall trim — scales every leg (the old single intensity control).
   function adjustOverall(deltaPct){
     if(!liveState.active || liveState.phase !== 'running') return;
     if(intensityLocked()) return;
+    if(liveState.flat[liveState.idx].pct === null){   // the 20-minute test: 1 W of goal FTP a press
+      goalFtp = Math.max(80, Math.min(500, goalFtp + deltaPct));
+      renderLivePlayer();
+      drawLiveBlocks();
+      return;
+    }
     var next = Math.round(liveState.workFactor * 100) + deltaPct;
     next = Math.max(INTENSITY_MIN, Math.min(INTENSITY_MAX, next));
     if(next === Math.round(liveState.workFactor * 100)) return;
@@ -907,7 +915,7 @@
     liveState.legFactor[liveState.idx] = factorFor(step);
     var soon = next && next.work && !next.prep && liveState.remaining <= 10;
     lvPut('seg', soon ? 'Get ready' : legName(step));
-    var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
+    var nextW = !next ? null : next.pct === null ? goalWatts() : hasFtp() ? targetWatts(next, 0) : null;
     lvPut('nextLbl', next ? 'Next' : '');
     lvPut('next', next ? legName(next).replace(/ \d+ of \d+$/, '') : 'Last one');   // no count: "Threshold 1 255 W" reads as 1255
     lvPut('nextW', nextW !== null ? nextW + ' W' : '');
@@ -928,14 +936,17 @@
 
     var intLocked = intensityLocked();
     var tw = hasFtp() ? targetWatts(step) : null;   // no FTP, no made-up target
-    if(step.pct === null) lvPut('tgt', 'Max');
+    var goal = step.pct === null ? goalWatts() : null;
+    if(step.pct === null) lvPut('tgt', goal ? '' + goal : 'Max');
     else lvNum('tgt', tw);
     // A ramp also says where it is heading, and a trimmed ride by how much.
-    var note = [];
+    var note = goal ? ['for FTP ' + goalFtp] : [];
     if(step.pct !== null && isRamp(step) && hasFtp()) note.push('to ' + Math.round(watts(step.pctEnd) * factorFor(step)) + ' W');
-    if(!intLocked && Math.round(liveState.workFactor * 100) !== 100) note.push('at ' + Math.round(liveState.workFactor * 100) + '%');
+    if(!intLocked && !goal && Math.round(liveState.workFactor * 100) !== 100) note.push('at ' + Math.round(liveState.workFactor * 100) + '%');
     lvPut('tgtNote', note.join(', '));
-    lvShow('test', step.pct === null ? els.liveTestNote.textContent : '');
+    lvShow('test', step.pct !== null ? '' : goal ? 'Keep the needle in the middle'
+      : 'The hardest you can hold for 20 min');
+    paintRampFtp(step);
 
     lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked); });
     paintRideMode(step);
@@ -1030,7 +1041,8 @@
     var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
     var gap = small ? 1.5 : 3, radius = small ? 3 : 6, px = small ? 13 : 20, at = 0, out = '', labels = '';
     liveState.flat.forEach(function(s, i){
-      var sf = i < liveState.idx ? liveState.legFactor[i] || 1 : factorFor(s), a = s.pct === null ? null : s.pct * sf, b = s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf;
+      var sf = i < liveState.idx ? liveState.legFactor[i] || 1 : factorFor(s), aim = s.pct === null && hasFtp() && goalWatts() ? goalWatts() / ftp * 100 : null;
+      var a = s.pct === null ? aim : s.pct * sf, b = s.pct === null ? aim : (isRamp(s) ? s.pctEnd : s.pct) * sf;
       var x0 = at / total * W + gap / 2; at += s.seconds;
       var x1 = at / total * W - gap / 2;
       if(x1 < x0 + 0.8){ var m = (x0 + x1) / 2; x0 = m - 0.4; x1 = m + 0.4; }
@@ -1051,15 +1063,15 @@
     LV.skyIdx = null;
     drawRidden();
   }
-  // ERG only: the power actually ridden, a thin line over the blocks behind the
+  // Resistance only: the power actually ridden, a thin line over the blocks behind the
   // playhead. About 5 s of smoothing, more on a small screen, where that is
-  // under a pixel or two. Resistance has the needle and the mark instead.
+  // under a pixel or two. ERG stays clean.
   var RIDDEN_SEC = 5;
   function drawRidden(){
     var W = LV.sky[0].box.clientWidth, H = LV.sky[0].box.clientHeight, total = liveState.totalSeconds, f = rideFtp();
     var s = liveState.samples, n = s.length, d = '';
     if(!W || !H || !total) return;
-    if(f && rideMode(liveState.flat[liveState.idx]) === 'erg'){
+    if(f && rideMode(liveState.flat[liveState.idx]) === 'res'){
       var size = Math.max(RIDDEN_SEC, Math.ceil(total / W * 2)), pts = [], run = [];
       for(var i = 0; i < n; i += size){
         var sum = 0, c = 0, z = Math.min(n, i + size);
@@ -1373,7 +1385,7 @@
       var mins = (lap.end - lap.start) / 60;
       if(mins < 18) return {ok:false, why:'The test was cut short at ' + Math.round(mins) + ' minutes — it needs the full 20 for a reliable number.'};
       var avg = vals.reduce(function(a, b){ return a + b; }, 0) / vals.length;
-      return {ok:true, ftp:Math.round(avg * 0.95), basis:'20-min average ' + Math.round(avg) + ' W × 0.95'};
+      return {ok:true, ftp:Math.round(avg * FTP20_SHARE), basis:'20-min average ' + Math.round(avg) + ' W × 0.95'};
     }
 
     if(wo.test === 'ramp'){
@@ -1392,7 +1404,7 @@
       if(pw.filter(function(v){ return v !== null; }).length < 60) return {ok:false, why:'No power data was recorded during the ramp.'};
       if(best === 0) return {ok:false, why:'Not enough of the ramp was ridden to estimate.'};
       var reached = liveState.rampFailedAtStep || steps[steps.length - 1].label;
-      return {ok:true, ftp:Math.round(best * 0.75), basis:'best 1-min ' + Math.round(best) + ' W × 0.75, reached ' + reached};
+      return {ok:true, ftp:Math.round(best * RAMP_SHARE), basis:'best 1-min ' + Math.round(best) + ' W × 0.75, reached ' + reached};
     }
     return null;
   }
@@ -1479,6 +1491,8 @@
     if(!(v >= 80 && v <= 500)) return;
     setFtp(v);
     paintWaitingFtp();
+    loadGoal();
+    paintGoal();
   });
 
   // Closing a ride opened from the log goes back to the log.

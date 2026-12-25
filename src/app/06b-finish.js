@@ -94,7 +94,7 @@
   }, true);
 
   // ---- the ride as blocks ----
-  // One block per planned leg, as it was actually ridden: height is real power,
+  // One block per planned leg, as it was actually ridden: height is its average power,
   // colour is the zone it landed in. `work` marks the efforts, which show their watts.
   var RIDE_BIN = 10;
   function riddenBlocks(){
@@ -122,14 +122,13 @@
     }
     if(!laps.length) laps = [{start:0, end:n, type:main, work:false}];
     var secs = {}, list = laps.map(function(l){
-      var end = Math.min(n, l.end), pts = [], a;
+      var end = Math.min(n, l.end), a;
       for(a = l.start; a < end; a += RIDE_BIN){
         var b = Math.min(end, a + RIDE_BIN), w = mean(a, b), z = zoneOf(w, l.type);
-        pts.push(w);
         if(w !== null) secs[z] = (secs[z] || 0) + b - a;
       }
       var avg = mean(l.start, end);
-      return {start:l.start, end:end, pts:pts, avg:avg, pct:l.pct, zone:zoneOf(avg, l.type), work:!l.prep && !!(l.work || l.type === main || l.type === 'test')};
+      return {start:l.start, end:end, avg:avg, pct:l.pct, zone:zoneOf(avg, l.type), work:!l.prep && !!(l.work || l.type === main || l.type === 'test')};
     });
     return {list:list, secs:secs, total:n, hasPower:hasP};
   }
@@ -139,24 +138,17 @@
     var box = els.summaryRide, W = box.clientWidth, H = box.clientHeight, R = SUM.ride;
     if(!R || !R.total || !W || !H){ box.innerHTML = ''; return; }
     var small = W < 600, f = rideFtp(), gap = small ? 1.5 : 3, head = small ? 20 : 34, top = f ? f * 1.2 : 1;
-    R.list.forEach(function(l){ l.pts.forEach(function(w){ if(w) top = Math.max(top, w); }); });
+    R.list.forEach(function(l){ if(l.avg) top = Math.max(top, l.avg); });
     // With no power recorded, the plan stands in for the shape.
     function y(w, pct){ return Math.min(H - 3, H - (R.hasPower ? (w || 0) / top : blockFrac(pct)) * (H - head)); }
     var B = R.list.map(function(l){
       var x0 = l.start / R.total * W + (l.start ? gap / 2 : 0), x1 = Math.max(l.end / R.total * W - (l.end < R.total ? gap / 2 : 0), x0 + 0.8);
-      var n = Math.max(2, Math.ceil((x1 - x0) / (small ? 7 : 12))), ys = [], m = l.pts.length;
-      for(var i = 0; i <= n; i++){
-        // A light average hides the second-by-second flicker, not the shape.
-        var c = (m - 1) * i / n, a = Math.max(0, Math.round(c - 2)), b = Math.min(m - 1, Math.round(c + 2)), t = 0, k = 0;
-        for(var j = a; j <= b; j++) if(l.pts[j] !== null){ t += l.pts[j]; k++; }
-        ys.push(y(k ? t / k : 0, l.pct));
-      }
-      return {x0:x0, x1:x1, ys:ys, work:l.work, r:Math.min(small ? 3 : 6, (x1 - x0) / 2), zone:l.zone, avg:l.avg};
+      return {x0:x0, x1:x1, y:y(l.avg, l.pct), work:l.work, r:Math.min(small ? 3 : 6, (x1 - x0) / 2), zone:l.zone, avg:l.avg};
     });
     var px = small ? 0 : 32, out = B.map(function(b){ return '<path d="' + blockPath(b, H) + '" style="fill:var(--c-' + b.zone + ')"/>'; }).join('');
     if(px && R.hasPower) B.forEach(function(b){
       if(!b.work || b.avg === null) return;
-      var text = Math.round(b.avg) + ' W', low = Math.max.apply(null, b.ys);
+      var text = Math.round(b.avg) + ' W', low = b.y;
       if(b.x1 - b.x0 > text.length * px * 0.44 + 10 && H - low > px + 24) out += '<text x="' + ((b.x0 + b.x1) / 2).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="' + px + '" style="fill:var(--on-' + b.zone + ')">' + text + '</text>';
     });
     box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your power and heart rate over the ride">' + out + ridePulse(W, H, small) + '</svg>';
@@ -182,15 +174,12 @@
     return '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (small ? 2.5 : 4) + '" stroke-linejoin="round" stroke-linecap="round"/>';
   }
   function blockPath(b, H){
-    var n = b.ys.length - 1, r = b.r, p = b.ys.map(function(y, k){ return [b.x0 + (b.x1 - b.x0) * k / n, y]; });
+    var r = b.r;
     function f(v){ return v.toFixed(1); }
-    var a = p[0], z = p[n], d = 'M' + f(a[0]) + ' ' + (H + 2) + 'L' + f(a[0]) + ' ' + f(a[1] + r) + 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f(a[0] + r) + ' ' + f(a[1]);
-    for(var k = 1; k < n; k++){
-      var q = p[k], nx = p[k + 1];
-      if(q[0] > b.x0 + r && q[0] < b.x1 - r) d += 'Q' + f(q[0]) + ' ' + f(q[1]) + ' ' + f((q[0] + Math.min(nx[0], b.x1 - r)) / 2) + ' ' + f((q[1] + nx[1]) / 2);
-    }
-    return d + 'L' + f(z[0] - r) + ' ' + f(z[1]) + 'Q' + f(z[0]) + ' ' + f(z[1]) + ' ' + f(z[0]) + ' ' + f(z[1] + r) + 'L' + f(z[0]) + ' ' + (H + 2) + 'Z';
+    return 'M' + f(b.x0) + ' ' + (H + 2) + 'V' + f(b.y + r) + 'Q' + f(b.x0) + ' ' + f(b.y) + ' ' + f(b.x0 + r) + ' ' + f(b.y) +
+      'H' + f(b.x1 - r) + 'Q' + f(b.x1) + ' ' + f(b.y) + ' ' + f(b.x1) + ' ' + f(b.y + r) + 'V' + (H + 2) + 'Z';
   }
+
   // ---- numbers ----
   function countSummary(u){
     var e = 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);

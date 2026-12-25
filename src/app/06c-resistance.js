@@ -42,8 +42,43 @@
     if(!v.length) return liveReadouts.power;
     return Math.round(v.reduce(function(a, r){ return a + r.w; }, 0) / v.length);
   }
+  // ---- guides for the two FTP tests ----
+  // 20-minute test: the rider's goal FTP, as the watts to hold (FTP is 95% of
+  // the average). It steers the needle; it never touches the result.
+  var GOAL_KEY = 'ftpPlan_goalFtp_v1', FTP20_SHARE = 0.95, RAMP_SHARE = 0.75, goalFtp = null;
+  var goalInput = document.getElementById('wdGoalInput');
+  function goalWatts(){
+    return goalFtp && liveState.workout && liveState.workout.test === 'ftp20' ? Math.round(goalFtp / FTP20_SHARE) : null;
+  }
+  function validGoal(v){ v = Math.round(+v); return v >= 80 && v <= 500 ? v : null; }
+  // Opens on the last goal, or today's FTP once that has been reached.
+  function loadGoal(){
+    var saved = null;
+    try{ saved = validGoal(localStorage.getItem(GOAL_KEY)); }catch(e){}
+    goalFtp = Math.max(saved || 0, hasFtp() ? ftp : 0) || null;
+    goalInput.value = goalFtp || '';
+  }
+  function paintGoal(){
+    var w = goalWatts();
+    document.getElementById('wdGoal').hidden = !(liveState.workout && liveState.workout.test === 'ftp20');
+    document.getElementById('wdGoalSay').textContent = w ? 'Hold ' + w + ' W for 20 minutes' : 'Leave empty to ride without a guide';
+  }
+  goalInput.addEventListener('input', function(){
+    goalFtp = validGoal(goalInput.value);
+    if(goalFtp) try{ localStorage.setItem(GOAL_KEY, String(goalFtp)); }catch(e){}
+    paintGoal();
+    renderLivePlayer(); layoutLive();
+  });
+  // Ramp test: what the step being ridden is worth, then the real result.
+  function paintRampFtp(step){
+    if(!liveState.workout || liveState.workout.test !== 'ramp') return;
+    var on = /^Step /.test(step.label), done = !on && liveState.laps.length ? estimateFtp() : null;
+    lvNum('ftpNow', on && hasFtp() ? Math.round(targetWatts(step) * RAMP_SHARE) : done && done.ok ? done.ftp : null);
+    lvPut('ftpNote', on ? 'if you finish this step' : done && done.ok ? 'your result' : 'from step 1');
+  }
   function needleTarget(){
     var step = liveState.flat[liveState.idx];
+    if(step && step.pct === null) return goalWatts();
     return step && hasFtp() && rideMode(step) === 'res' ? targetWatts(step) : null;
   }
   function paintNeedle(){
@@ -67,6 +102,7 @@
     var was = LV.tank.className;
     LV.tank.classList.toggle('res', res);
     LV.tank.classList.toggle('needle', needle);
+    LV.tank.classList.toggle('ramp', !!liveState.workout && liveState.workout.test === 'ramp');
     lvEach(LV.c.mode, function(n){
       n.classList.toggle('locked', forced);
       [].forEach.call(n.children, function(b){
