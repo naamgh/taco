@@ -1777,6 +1777,8 @@
   .lv-nums b{min-width:1.62em;}
   .lv-el b{min-width:2.4em;}
   .lv-tgt small{width:0;}
+  .lv-ftp,.ramp .lv-trim{display:none;}
+  .ramp .lv-ftp{display:block;}
   .lv-trim{display:flex;gap:8px;align-self:center;margin-left:-16px;}
   .lv-trim .lv-pill{width:46px;height:46px;min-width:0;padding:0;border-radius:23px;}
   .lv-trim svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
@@ -2945,7 +2947,10 @@
   #liveWaiting .wd-warn{display:none;}
   #liveWaiting .wd-tile,#liveWaiting .wd-ftp{font-size:16px;font-weight:500;padding:14px 0;}
   #liveWaiting .wd-tile::after{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;content:"Connect";padding:9px 16px;border:1.5px solid currentColor;border-radius:19px;}
-  #liveWaiting .wd-ftp{order:6;max-width:none;margin:0;}
+  #liveWaiting .wd-nums{order:6;}
+  #liveWaiting .wd-ftp{max-width:none;margin:0;}
+  #liveWaiting .wd-ftp[hidden]{display:none;}
+  #liveWaiting .wd-ftp small{display:block;margin-top:3px;font-size:14px;font-weight:500;opacity:.85;}
   #liveWaiting .wd-ftp .device-dot{display:none;}
   #liveWaiting .wd-ftp-input{background:none;border:1.5px solid var(--border);color:var(--wi);width:96px;text-align:right;}
   #liveWaiting .waiting-actions{order:8;display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:20px;}
@@ -2958,7 +2963,7 @@
   /* ---------- PHONE ---------- */
   @media(max-width:900px){
     body{--mtab-h:calc(64px + env(safe-area-inset-bottom));}
-    #searchBox,.intro-field input,#wdFtpInput{font-size:16px!important;}
+    #searchBox,.intro-field input,#wdFtpInput,#wdGoalInput{font-size:16px!important;}
     .tests-btn{display:none;}
 
     /* tab bar */
@@ -3276,7 +3281,7 @@
     #liveWaiting .waiting-sub{font-size:18px;margin-top:8px;}
     #liveWaiting .waiting-readouts{grid-row:4;align-self:end;margin:14px 0 0;max-width:440px;}
     #liveWaiting .waiting-devices{grid-column:2;grid-row:1;margin:0;align-self:end;}
-    #liveWaiting .wd-ftp{grid-column:2;grid-row:2/5;align-self:start;}
+    #liveWaiting .wd-nums{grid-column:2;grid-row:2/5;align-self:start;}
     #liveWaiting .waiting-actions{grid-column:1/3;grid-row:5;grid-template-columns:auto minmax(200px,300px);justify-content:start;}
     #liveWaiting.counting .waiting-countdown{font-size:min(60vw,88vh)!important;}
   }
@@ -4310,11 +4315,18 @@
       </div>
       <!-- FTP at the foot: one more thing to get right before starting,
            fixable without leaving, but out of the way of the start itself. -->
+      <div class="wd-nums">
       <div class="wd-ftp" id="wdFtp">
         <span class="device-dot" id="wdFtpDot"></span>
         <span id="wdFtpText">FTP</span>
         <input id="wdFtpInput" class="wd-ftp-input" type="number" min="80" max="500" step="1"
                placeholder="&#8212;" aria-label="FTP in watts">
+      </div>
+      <!-- 20-minute test only: what to aim for, turned into watts to hold. -->
+      <div class="wd-ftp" id="wdGoal" hidden>
+        <label for="wdGoalInput">Goal FTP<small id="wdGoalSay"></small></label>
+        <input id="wdGoalInput" class="wd-ftp-input" type="number" inputmode="numeric" min="80" max="500" step="1" placeholder="None">
+      </div>
       </div>
     </div>
 
@@ -4327,7 +4339,7 @@
           <div class="lv-title">
             <h2 class="lv-seg" id="liveSegmentLabel" data-f="seg"></h2>
             <p class="live-cue" id="liveCue" data-f="cue" style="display:none;" aria-live="polite"></p>
-            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly with your gears.</p>
+            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;"></p>
           </div>
           <div class="live-top-actions">
             <button class="lv-pill live-fs-btn" id="liveFullscreenBtn" type="button" aria-label="Full screen">
@@ -4361,6 +4373,8 @@
             <div class="lv-num lv-el"><span>Elapsed</span><b id="trTotalTime" data-f="el">0:00</b><small data-f="total"></small></div>
             <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwNote"></small></div>
             <div class="lv-num lv-tgt"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
+            <!-- Ramp test: takes the place of the arrows, which are locked there. -->
+            <div class="lv-num lv-ftp"><span>FTP</span><b data-f="ftpNow">&#8212;</b><small data-f="ftpNote"></small></div>
             <!-- Moves the target, for this leg and the rest of the ride. -->
             <div class="lv-trim" id="liveIntensity" data-c="effort" role="group" aria-label="Effort">
               <button class="lv-pill" id="intMinus" type="button" aria-label="Easier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5L12 19l6.5-6.5"/></svg></button>
@@ -7770,6 +7784,7 @@
     liveState.samples = [];
     liveState.startDateMs = Date.now();
     liveState.ftp = hasFtp() ? ftp : null;
+    loadGoal();
     liveState.maxHr = maxHr || null;
     liveState.savedId = null;
     liveState.rpe = null;
@@ -7874,6 +7889,7 @@
     paintWaitingDevice(trainerState, els.wdTrainerBtn, els.wdTrainerText, 'Connect trainer');
     paintWaitingDevice(hrState, els.wdHrBtn, els.wdHrText, 'Connect HR');
     paintWaitingFtp();
+    paintGoal();
   }
 
   function waitingSubText(){
@@ -8201,16 +8217,22 @@
 
   // The ramp test's steps ARE the measurement: adjusting them mid-test would
   // move the failure point and invalidate the estimate. An all-out effort has
-  // no target to move.
+  // no target to move unless the rider set a goal.
   function intensityLocked(){
     var step = liveState.flat[liveState.idx];
-    return !!(liveState.workout && liveState.workout.test === 'ramp') || !!(step && step.pct === null);
+    return !!(liveState.workout && liveState.workout.test === 'ramp') || !!(step && step.pct === null && !goalWatts());
   }
 
   // Overall trim — scales every leg (the old single intensity control).
   function adjustOverall(deltaPct){
     if(!liveState.active || liveState.phase !== 'running') return;
     if(intensityLocked()) return;
+    if(liveState.flat[liveState.idx].pct === null){   // the 20-minute test: 1 W of goal FTP a press
+      goalFtp = Math.max(80, Math.min(500, goalFtp + deltaPct));
+      renderLivePlayer();
+      drawLiveBlocks();
+      return;
+    }
     var next = Math.round(liveState.workFactor * 100) + deltaPct;
     next = Math.max(INTENSITY_MIN, Math.min(INTENSITY_MAX, next));
     if(next === Math.round(liveState.workFactor * 100)) return;
@@ -8525,7 +8547,7 @@
     liveState.legFactor[liveState.idx] = factorFor(step);
     var soon = next && next.work && !next.prep && liveState.remaining <= 10;
     lvPut('seg', soon ? 'Get ready' : legName(step));
-    var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
+    var nextW = !next ? null : next.pct === null ? goalWatts() : hasFtp() ? targetWatts(next, 0) : null;
     lvPut('nextLbl', next ? 'Next' : '');
     lvPut('next', next ? legName(next).replace(/ \d+ of \d+$/, '') : 'Last one');   // no count: "Threshold 1 255 W" reads as 1255
     lvPut('nextW', nextW !== null ? nextW + ' W' : '');
@@ -8546,14 +8568,17 @@
 
     var intLocked = intensityLocked();
     var tw = hasFtp() ? targetWatts(step) : null;   // no FTP, no made-up target
-    if(step.pct === null) lvPut('tgt', 'Max');
+    var goal = step.pct === null ? goalWatts() : null;
+    if(step.pct === null) lvPut('tgt', goal ? '' + goal : 'Max');
     else lvNum('tgt', tw);
     // A ramp also says where it is heading, and a trimmed ride by how much.
-    var note = [];
+    var note = goal ? ['for FTP ' + goalFtp] : [];
     if(step.pct !== null && isRamp(step) && hasFtp()) note.push('to ' + Math.round(watts(step.pctEnd) * factorFor(step)) + ' W');
-    if(!intLocked && Math.round(liveState.workFactor * 100) !== 100) note.push('at ' + Math.round(liveState.workFactor * 100) + '%');
+    if(!intLocked && !goal && Math.round(liveState.workFactor * 100) !== 100) note.push('at ' + Math.round(liveState.workFactor * 100) + '%');
     lvPut('tgtNote', note.join(', '));
-    lvShow('test', step.pct === null ? els.liveTestNote.textContent : '');
+    lvShow('test', step.pct !== null ? '' : goal ? 'Keep the needle in the middle'
+      : 'The hardest you can hold for 20 min');
+    paintRampFtp(step);
 
     lvEach(LV.c.effort, function(n){ n.classList.toggle('locked', intLocked); });
     paintRideMode(step);
@@ -8648,7 +8673,8 @@
     var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
     var gap = small ? 1.5 : 3, radius = small ? 3 : 6, px = small ? 13 : 20, at = 0, out = '', labels = '';
     liveState.flat.forEach(function(s, i){
-      var sf = i < liveState.idx ? liveState.legFactor[i] || 1 : factorFor(s), a = s.pct === null ? null : s.pct * sf, b = s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf;
+      var sf = i < liveState.idx ? liveState.legFactor[i] || 1 : factorFor(s), aim = s.pct === null && hasFtp() && goalWatts() ? goalWatts() / ftp * 100 : null;
+      var a = s.pct === null ? aim : s.pct * sf, b = s.pct === null ? aim : (isRamp(s) ? s.pctEnd : s.pct) * sf;
       var x0 = at / total * W + gap / 2; at += s.seconds;
       var x1 = at / total * W - gap / 2;
       if(x1 < x0 + 0.8){ var m = (x0 + x1) / 2; x0 = m - 0.4; x1 = m + 0.4; }
@@ -8669,15 +8695,15 @@
     LV.skyIdx = null;
     drawRidden();
   }
-  // ERG only: the power actually ridden, a thin line over the blocks behind the
+  // Resistance only: the power actually ridden, a thin line over the blocks behind the
   // playhead. About 5 s of smoothing, more on a small screen, where that is
-  // under a pixel or two. Resistance has the needle and the mark instead.
+  // under a pixel or two. ERG stays clean.
   var RIDDEN_SEC = 5;
   function drawRidden(){
     var W = LV.sky[0].box.clientWidth, H = LV.sky[0].box.clientHeight, total = liveState.totalSeconds, f = rideFtp();
     var s = liveState.samples, n = s.length, d = '';
     if(!W || !H || !total) return;
-    if(f && rideMode(liveState.flat[liveState.idx]) === 'erg'){
+    if(f && rideMode(liveState.flat[liveState.idx]) === 'res'){
       var size = Math.max(RIDDEN_SEC, Math.ceil(total / W * 2)), pts = [], run = [];
       for(var i = 0; i < n; i += size){
         var sum = 0, c = 0, z = Math.min(n, i + size);
@@ -8991,7 +9017,7 @@
       var mins = (lap.end - lap.start) / 60;
       if(mins < 18) return {ok:false, why:'The test was cut short at ' + Math.round(mins) + ' minutes — it needs the full 20 for a reliable number.'};
       var avg = vals.reduce(function(a, b){ return a + b; }, 0) / vals.length;
-      return {ok:true, ftp:Math.round(avg * 0.95), basis:'20-min average ' + Math.round(avg) + ' W × 0.95'};
+      return {ok:true, ftp:Math.round(avg * FTP20_SHARE), basis:'20-min average ' + Math.round(avg) + ' W × 0.95'};
     }
 
     if(wo.test === 'ramp'){
@@ -9010,7 +9036,7 @@
       if(pw.filter(function(v){ return v !== null; }).length < 60) return {ok:false, why:'No power data was recorded during the ramp.'};
       if(best === 0) return {ok:false, why:'Not enough of the ramp was ridden to estimate.'};
       var reached = liveState.rampFailedAtStep || steps[steps.length - 1].label;
-      return {ok:true, ftp:Math.round(best * 0.75), basis:'best 1-min ' + Math.round(best) + ' W × 0.75, reached ' + reached};
+      return {ok:true, ftp:Math.round(best * RAMP_SHARE), basis:'best 1-min ' + Math.round(best) + ' W × 0.75, reached ' + reached};
     }
     return null;
   }
@@ -9097,6 +9123,8 @@
     if(!(v >= 80 && v <= 500)) return;
     setFtp(v);
     paintWaitingFtp();
+    loadGoal();
+    paintGoal();
   });
 
   // Closing a ride opened from the log goes back to the log.
@@ -9641,7 +9669,7 @@
   }, true);
 
   // ---- the ride as blocks ----
-  // One block per planned leg, as it was actually ridden: height is real power,
+  // One block per planned leg, as it was actually ridden: height is its average power,
   // colour is the zone it landed in. `work` marks the efforts, which show their watts.
   var RIDE_BIN = 10;
   function riddenBlocks(){
@@ -9669,14 +9697,13 @@
     }
     if(!laps.length) laps = [{start:0, end:n, type:main, work:false}];
     var secs = {}, list = laps.map(function(l){
-      var end = Math.min(n, l.end), pts = [], a;
+      var end = Math.min(n, l.end), a;
       for(a = l.start; a < end; a += RIDE_BIN){
         var b = Math.min(end, a + RIDE_BIN), w = mean(a, b), z = zoneOf(w, l.type);
-        pts.push(w);
         if(w !== null) secs[z] = (secs[z] || 0) + b - a;
       }
       var avg = mean(l.start, end);
-      return {start:l.start, end:end, pts:pts, avg:avg, pct:l.pct, zone:zoneOf(avg, l.type), work:!l.prep && !!(l.work || l.type === main || l.type === 'test')};
+      return {start:l.start, end:end, avg:avg, pct:l.pct, zone:zoneOf(avg, l.type), work:!l.prep && !!(l.work || l.type === main || l.type === 'test')};
     });
     return {list:list, secs:secs, total:n, hasPower:hasP};
   }
@@ -9686,24 +9713,17 @@
     var box = els.summaryRide, W = box.clientWidth, H = box.clientHeight, R = SUM.ride;
     if(!R || !R.total || !W || !H){ box.innerHTML = ''; return; }
     var small = W < 600, f = rideFtp(), gap = small ? 1.5 : 3, head = small ? 20 : 34, top = f ? f * 1.2 : 1;
-    R.list.forEach(function(l){ l.pts.forEach(function(w){ if(w) top = Math.max(top, w); }); });
+    R.list.forEach(function(l){ if(l.avg) top = Math.max(top, l.avg); });
     // With no power recorded, the plan stands in for the shape.
     function y(w, pct){ return Math.min(H - 3, H - (R.hasPower ? (w || 0) / top : blockFrac(pct)) * (H - head)); }
     var B = R.list.map(function(l){
       var x0 = l.start / R.total * W + (l.start ? gap / 2 : 0), x1 = Math.max(l.end / R.total * W - (l.end < R.total ? gap / 2 : 0), x0 + 0.8);
-      var n = Math.max(2, Math.ceil((x1 - x0) / (small ? 7 : 12))), ys = [], m = l.pts.length;
-      for(var i = 0; i <= n; i++){
-        // A light average hides the second-by-second flicker, not the shape.
-        var c = (m - 1) * i / n, a = Math.max(0, Math.round(c - 2)), b = Math.min(m - 1, Math.round(c + 2)), t = 0, k = 0;
-        for(var j = a; j <= b; j++) if(l.pts[j] !== null){ t += l.pts[j]; k++; }
-        ys.push(y(k ? t / k : 0, l.pct));
-      }
-      return {x0:x0, x1:x1, ys:ys, work:l.work, r:Math.min(small ? 3 : 6, (x1 - x0) / 2), zone:l.zone, avg:l.avg};
+      return {x0:x0, x1:x1, y:y(l.avg, l.pct), work:l.work, r:Math.min(small ? 3 : 6, (x1 - x0) / 2), zone:l.zone, avg:l.avg};
     });
     var px = small ? 0 : 32, out = B.map(function(b){ return '<path d="' + blockPath(b, H) + '" style="fill:var(--c-' + b.zone + ')"/>'; }).join('');
     if(px && R.hasPower) B.forEach(function(b){
       if(!b.work || b.avg === null) return;
-      var text = Math.round(b.avg) + ' W', low = Math.max.apply(null, b.ys);
+      var text = Math.round(b.avg) + ' W', low = b.y;
       if(b.x1 - b.x0 > text.length * px * 0.44 + 10 && H - low > px + 24) out += '<text x="' + ((b.x0 + b.x1) / 2).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="' + px + '" style="fill:var(--on-' + b.zone + ')">' + text + '</text>';
     });
     box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your power and heart rate over the ride">' + out + ridePulse(W, H, small) + '</svg>';
@@ -9729,15 +9749,12 @@
     return '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (small ? 2.5 : 4) + '" stroke-linejoin="round" stroke-linecap="round"/>';
   }
   function blockPath(b, H){
-    var n = b.ys.length - 1, r = b.r, p = b.ys.map(function(y, k){ return [b.x0 + (b.x1 - b.x0) * k / n, y]; });
+    var r = b.r;
     function f(v){ return v.toFixed(1); }
-    var a = p[0], z = p[n], d = 'M' + f(a[0]) + ' ' + (H + 2) + 'L' + f(a[0]) + ' ' + f(a[1] + r) + 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f(a[0] + r) + ' ' + f(a[1]);
-    for(var k = 1; k < n; k++){
-      var q = p[k], nx = p[k + 1];
-      if(q[0] > b.x0 + r && q[0] < b.x1 - r) d += 'Q' + f(q[0]) + ' ' + f(q[1]) + ' ' + f((q[0] + Math.min(nx[0], b.x1 - r)) / 2) + ' ' + f((q[1] + nx[1]) / 2);
-    }
-    return d + 'L' + f(z[0] - r) + ' ' + f(z[1]) + 'Q' + f(z[0]) + ' ' + f(z[1]) + ' ' + f(z[0]) + ' ' + f(z[1] + r) + 'L' + f(z[0]) + ' ' + (H + 2) + 'Z';
+    return 'M' + f(b.x0) + ' ' + (H + 2) + 'V' + f(b.y + r) + 'Q' + f(b.x0) + ' ' + f(b.y) + ' ' + f(b.x0 + r) + ' ' + f(b.y) +
+      'H' + f(b.x1 - r) + 'Q' + f(b.x1) + ' ' + f(b.y) + ' ' + f(b.x1) + ' ' + f(b.y + r) + 'V' + (H + 2) + 'Z';
   }
+
   // ---- numbers ----
   function countSummary(u){
     var e = 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
@@ -9872,8 +9889,43 @@
     if(!v.length) return liveReadouts.power;
     return Math.round(v.reduce(function(a, r){ return a + r.w; }, 0) / v.length);
   }
+  // ---- guides for the two FTP tests ----
+  // 20-minute test: the rider's goal FTP, as the watts to hold (FTP is 95% of
+  // the average). It steers the needle; it never touches the result.
+  var GOAL_KEY = 'ftpPlan_goalFtp_v1', FTP20_SHARE = 0.95, RAMP_SHARE = 0.75, goalFtp = null;
+  var goalInput = document.getElementById('wdGoalInput');
+  function goalWatts(){
+    return goalFtp && liveState.workout && liveState.workout.test === 'ftp20' ? Math.round(goalFtp / FTP20_SHARE) : null;
+  }
+  function validGoal(v){ v = Math.round(+v); return v >= 80 && v <= 500 ? v : null; }
+  // Opens on the last goal, or today's FTP once that has been reached.
+  function loadGoal(){
+    var saved = null;
+    try{ saved = validGoal(localStorage.getItem(GOAL_KEY)); }catch(e){}
+    goalFtp = Math.max(saved || 0, hasFtp() ? ftp : 0) || null;
+    goalInput.value = goalFtp || '';
+  }
+  function paintGoal(){
+    var w = goalWatts();
+    document.getElementById('wdGoal').hidden = !(liveState.workout && liveState.workout.test === 'ftp20');
+    document.getElementById('wdGoalSay').textContent = w ? 'Hold ' + w + ' W for 20 minutes' : 'Leave empty to ride without a guide';
+  }
+  goalInput.addEventListener('input', function(){
+    goalFtp = validGoal(goalInput.value);
+    if(goalFtp) try{ localStorage.setItem(GOAL_KEY, String(goalFtp)); }catch(e){}
+    paintGoal();
+    renderLivePlayer(); layoutLive();
+  });
+  // Ramp test: what the step being ridden is worth, then the real result.
+  function paintRampFtp(step){
+    if(!liveState.workout || liveState.workout.test !== 'ramp') return;
+    var on = /^Step /.test(step.label), done = !on && liveState.laps.length ? estimateFtp() : null;
+    lvNum('ftpNow', on && hasFtp() ? Math.round(targetWatts(step) * RAMP_SHARE) : done && done.ok ? done.ftp : null);
+    lvPut('ftpNote', on ? 'if you finish this step' : done && done.ok ? 'your result' : 'from step 1');
+  }
   function needleTarget(){
     var step = liveState.flat[liveState.idx];
+    if(step && step.pct === null) return goalWatts();
     return step && hasFtp() && rideMode(step) === 'res' ? targetWatts(step) : null;
   }
   function paintNeedle(){
@@ -9897,6 +9949,7 @@
     var was = LV.tank.className;
     LV.tank.classList.toggle('res', res);
     LV.tank.classList.toggle('needle', needle);
+    LV.tank.classList.toggle('ramp', !!liveState.workout && liveState.workout.test === 'ramp');
     lvEach(LV.c.mode, function(n){
       n.classList.toggle('locked', forced);
       [].forEach.call(n.children, function(b){
