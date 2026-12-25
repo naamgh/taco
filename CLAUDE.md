@@ -37,7 +37,10 @@ records). Hosted on GitHub Pages at naamgh.github.io.
 ## Ride screen
 - The liquid fills the whole screen; `drawLiveBlocks` draws the workout as a skyline along
   its bottom edge in shades of `currentColor`. No block times.
-- Heart rate and cadence plots show the whole ride so far.
+- What's next sits right under the clock (`.lv-next`), and all three averages share one row
+  under the plots (`.lv-avg`): his pick, 25 Dec 2026. Don't put them back under each number.
+- Heart rate and cadence plots show the whole ride so far, with one line through the middle
+  (140, 90). He found upper and lower lines suffocating.
 - Down/up arrows beside Target trim the whole ride. Number boxes have fixed widths so the
   arrows never move under a finger.
 

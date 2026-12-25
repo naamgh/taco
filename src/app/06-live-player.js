@@ -904,9 +904,10 @@
     var soon = next && next.work && !next.prep && liveState.remaining <= 10;
     lvPut('seg', soon ? 'Get ready' : legName(step));
     var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
-    lvPut('next', next
-      ? (soon ? '' : 'Next: ') + legName(next) + ', ' + fmtMin(next.seconds / 60) + (nextW !== null ? ' at ' + nextW + '\u00a0W' : '')
-      : 'Last one, then you\u2019re done');
+    lvPut('nextLbl', next ? 'Next' : '');
+    lvPut('next', next ? legName(next).replace(/ \d+ of \d+$/, '') : 'Last one');   // no count: "Threshold 1 255 W" reads as 1255
+    lvPut('nextW', nextW !== null ? nextW + ' W' : '');
+    lvPut('nextLen', next ? fmtMin(next.seconds / 60) : 'then you\u2019re done');
 
     var clock = clockText(liveState.remaining);
     if(clock !== LV.clock){
@@ -952,7 +953,7 @@
     lvPut('pause', liveState.paused ? 'Resume' : 'Pause');
   }
 
-  // Ride-so-far averages, in small print under each number. Power is the plain
+  // Ride-so-far averages, together in one row under the plots. Power is the plain
   // mean of every recorded second; cadence drops coasting zeros (they'd drag
   // it down); HR is a straight mean. Built from the recorded samples, which
   // the target trims never touch, so they read true to what was ridden.
@@ -964,9 +965,11 @@
       if(x.hr != null){ hS += x.hr; hC++; }
       if(x.cadence != null && x.cadence > 0){ cS += x.cadence; cC++; }
     }
-    if(needleTarget() === null) lvPut('pwAvg', pC ? 'avg ' + Math.round(pS / pC) : '');   // otherwise it says under or over
-    lvPut('hrAvg', hC ? 'avg ' + Math.round(hS / hC) : liveReadouts.hr === null ? 'Not connected' : '');
-    lvPut('cadAvg', cC ? 'avg ' + Math.round(cS / cC) : '');
+    lvNum('avP', pC ? Math.round(pS / pC) : null);
+    lvNum('avH', hC ? Math.round(hS / hC) : null);
+    lvNum('avC', cC ? Math.round(cS / cC) : null);
+    lvPut('hrNote', !hC && liveReadouts.hr === null ? 'Not connected' : '');
+    if(needleTarget() === null) lvPut('pwNote', '');   // Resistance: under or over (paintNeedle)
   }
 
   els.livePauseBtn.addEventListener('click', function(){
@@ -1049,8 +1052,8 @@
   var PLOT_MIN_SEC = 300;
   function plotSpec(key){
     // The heart-rate scale stretches for a rider whose max goes past 190.
-    return key === 'hr' ? {lo:80, hi:Math.max(190, rideMaxHr() || 0), ticks:[100, 140, 180], win:4}
-                        : {lo:55, hi:120, ticks:[70, 90, 110], win:4};
+    return key === 'hr' ? {lo:80, hi:Math.max(190, rideMaxHr() || 0), mid:140, win:4}
+                        : {lo:55, hi:120, mid:90, win:4};
   }
   function drawLivePlots(){
     if(!liveState.active) return;
@@ -1060,11 +1063,9 @@
       if(W < 40 || H < 24) return;
       var sp = plotSpec(key), x0 = 30, x1 = W - 8;
       function y(v){ return H - 6 - Math.max(0, Math.min(1, (v - sp.lo) / (sp.hi - sp.lo))) * (H - 12); }
-      var ticks = H < 90 ? [sp.ticks[0], sp.ticks[2]] : sp.ticks;
-      var out = ticks.map(function(t){
-        var ty = y(t).toFixed(1);
-        return '<path d="M' + x0 + ' ' + ty + 'H' + x1 + '" stroke="currentColor" opacity=".2"/><text x="0" y="' + (+ty + 4) + '">' + t + '</text>';
-      }).join('');
+      // One quiet line through the middle to read against; more than that boxed the plot in.
+      var ty = y(sp.mid).toFixed(1);
+      var out = '<path d="M' + x0 + ' ' + ty + 'H' + x1 + '" stroke="currentColor" opacity=".2"/><text x="0" y="' + (+ty + 4) + '">' + sp.mid + '</text>';
       var vals = smoothSeries(liveState.samples, key, sp.win), d = '', pen = false, n = vals.length;
       var span = Math.max(PLOT_MIN_SEC, n - 1), step = 1;
       function x(i){ return x0 + i / span * (x1 - x0); }

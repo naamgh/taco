@@ -456,7 +456,6 @@
         <div class="lv-top">
           <div class="lv-title">
             <h2 class="lv-seg" id="liveSegmentLabel" data-f="seg"></h2>
-            <p class="lv-next" id="liveNext" data-f="next"></p>
             <p class="live-cue" id="liveCue" data-f="cue" style="display:none;" aria-live="polite"></p>
             <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly, using your gears or the gradient.</p>
           </div>
@@ -470,24 +469,27 @@
         </div>
 
         <div class="lv-clk" id="lvClk" role="timer" aria-label="Time left in this interval"><span data-f="clk"></span></div>
+        <!-- What's next sits right under the countdown, where the eyes already are. -->
+        <p class="lv-next" id="liveNext"><span data-f="nextLbl"></span><b data-f="next"></b><b class="w" data-f="nextW"></b><span data-f="nextLen"></span></p>
 
         <div class="lv-plots">
           <div class="lv-plot" data-plot="hr">
             <div class="lv-g"><svg aria-hidden="true"></svg></div>
-            <div class="lv-num"><span>Heart rate</span><b id="trHr" data-f="hr">&#8212;</b><small data-f="hrAvg"></small></div>
+            <div class="lv-num"><span>Heart rate</span><b id="trHr" data-f="hr">&#8212;</b><small data-f="hrNote"></small></div>
           </div>
           <div class="lv-plot" data-plot="cadence">
             <div class="lv-g"><svg aria-hidden="true"></svg></div>
-            <div class="lv-num"><span>Cadence</span><b id="trCadence" data-f="cad">&#8212;</b><small data-f="cadAvg"></small></div>
+            <div class="lv-num"><span>Cadence</span><b id="trCadence" data-f="cad">&#8212;</b><small></small></div>
           </div>
         </div>
+        <div class="lv-avg"><span>Average</span><b><i data-f="avP">&#8212;</i><small>W</small></b><b><i data-f="avH">&#8212;</i><small>bpm</small></b><b><i data-f="avC">&#8212;</i><small>rpm</small></b></div>
 
         <div class="lv-bot">
           <!-- Resistance mode: how far the power is from the target. -->
           <div class="lv-needle" aria-hidden="true"><i></i><i></i><i data-f="needle"></i></div>
           <div class="lv-nums">
             <div class="lv-num lv-el"><span>Elapsed</span><b id="trTotalTime" data-f="el">0:00</b><small data-f="total"></small></div>
-            <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
+            <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwNote"></small></div>
             <div class="lv-num lv-tgt"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
             <!-- ERG: scales the whole ride. Resistance: changes the gradient. -->
             <div class="lv-trim" id="liveIntensity" data-c="effort" role="group" aria-label="Effort">

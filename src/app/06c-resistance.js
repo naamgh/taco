@@ -60,7 +60,7 @@
       n.style.left = (50 + Math.max(-1, Math.min(1, d / tw / NEEDLE_SPAN)) * 49).toFixed(1) + '%';
       n.hidden = p === null;
     });
-    lvPut('pwAvg', p === null ? '' : on ? 'On target' : Math.abs(d) + (d < 0 ? ' under' : ' over'));
+    lvPut('pwNote', p === null ? '' : on ? 'On target' : Math.abs(d) + (d < 0 ? ' under' : ' over'));
   }
   function paintRideMode(step){
     var res = rideMode(step) === 'res', needle = needleTarget() !== null, forced = !!forcedMode(step);
