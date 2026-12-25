@@ -48,8 +48,8 @@ records). Hosted on GitHub Pages at naamgh.github.io.
 - Clock at zero: ride saved at once, colour floods up, `Done` shows (no stats). Tapping, or
   3 s without pedalling on a connected trainer, drains it to the summary. The trainer holds
   45% FTP until then. End early skips Done.
-- Summary: plain page. Ride blocks in real zone colours, one per lap; only efforts ripple
-  (never warm-up, rests or cool-down). Heart rate line never moves. Same screen for old rides.
+- Summary: plain page. Ride blocks in real zone colours, one per lap. Nothing moves:
+  he found the old ripple gimmicky. Same screen for old rides.
 - Left out on purpose: heart rate zones, max power.
 
 ## The opened workout
@@ -145,10 +145,13 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
 ## ERG or Resistance (06c-resistance.js)
 - `rideMode(step)` decides: ramp test always ERG, an all-out effort (pct null) always Resistance,
   otherwise the rider's saved choice. `applyCurrentTarget` sends watts or `setHill`.
-- Shown as Gradient, 0% up. Resistance = FTMS hill simulation (0x11), or a resistance level (0x04) when the trainer lacks
-  or refuses it. Starts at 0% each ride, 1% a press, never moves by itself.
-- Needle (his pick): on target within 5%, bar spans 30% each side. In Resistance the power number,
-  needle, skyline mark and under/over text all use the same 2 s average (`steadyPower`); ERG shows
-  the raw reading. Recording is always raw.
+- Resistance = a flat road (FTMS 0x11, 0%), or a fixed resistance level (0x04) when the trainer
+  lacks or refuses it. He rides a normal cassette, so gears do the work. The arrows move the
+  target in both modes; he tried gradient arrows and found them no use. Locked on an all-out effort.
+- Needle (his pick): on target within 5%, bar spans 30% each side. Needle and skyline mark use a
+  5 s average of this leg only; the power number and its under/over text use 2 s (`steadyPower`).
+  ERG shows the raw reading. Recording is always raw.
+- `drawRidden`: thin line of ridden power over the skyline, ERG only (he asked for that), about
+  5 s smoothing. Ridden blocks keep the height they were ridden at (`legFactor`).
 - `ftmsWrite` queues: Bluetooth allows one write at a time.
 - `effort.res` marks rides mostly in Resistance; low power there isn't held against the FTP.

@@ -75,12 +75,11 @@
     if(trainerState.connected && trainerState.controlChar) stopTrainer();
     els.livePlayer.style.display = 'none';
     showSummary({fromDone:true});
-    var el = DONE.el, W = el.clientWidth, H = el.clientHeight, landed = false;
+    var el = DONE.el, W = el.clientWidth, H = el.clientHeight;
     animateDone(1700, function(u, t){
       var e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       el.style.clipPath = waterPath(W, -20 + (H + 40) * e, H, t, 4 + 8 * (1 - u));
       countSummary((u - 0.25) / 0.75);
-      if(u > 0.72 && !landed){ landed = true; SUM.kick = now(); }   // the colour reaches the blocks
     }, function(){
       el.hidden = true; el.style.clipPath = '';
       DONE.on = DONE.leaving = false;
@@ -96,7 +95,7 @@
 
   // ---- the ride as blocks ----
   // One block per planned leg, as it was actually ridden: height is real power,
-  // colour is the zone it landed in. `work` marks the efforts, which ripple.
+  // colour is the zone it landed in. `work` marks the efforts, which show their watts.
   var RIDE_BIN = 10;
   function riddenBlocks(){
     var s = liveState.samples, n = s.length, f = rideFtp(), wo = liveState.workout, main = wo ? wo.zone : null;
@@ -135,11 +134,9 @@
     return {list:list, secs:secs, total:n, hasPower:hasP};
   }
 
-  // Quick to draw every frame: only the efforts are redrawn once it has settled.
-  var SUM = {kick:-1e9, raf:0, blocks:null};
+  var SUM = {ride:null};
   function drawRide(){
     var box = els.summaryRide, W = box.clientWidth, H = box.clientHeight, R = SUM.ride;
-    SUM.blocks = null;
     if(!R || !R.total || !W || !H){ box.innerHTML = ''; return; }
     var small = W < 600, f = rideFtp(), gap = small ? 1.5 : 3, head = small ? 20 : 34, top = f ? f * 1.2 : 1;
     R.list.forEach(function(l){ l.pts.forEach(function(w){ if(w) top = Math.max(top, w); }); });
@@ -156,18 +153,15 @@
       }
       return {x0:x0, x1:x1, ys:ys, work:l.work, r:Math.min(small ? 3 : 6, (x1 - x0) / 2), zone:l.zone, avg:l.avg};
     });
-    var px = small ? 0 : 32, out = B.map(function(b){ return '<path style="fill:var(--c-' + b.zone + ')"/>'; }).join('');
+    var px = small ? 0 : 32, out = B.map(function(b){ return '<path d="' + blockPath(b, H) + '" style="fill:var(--c-' + b.zone + ')"/>'; }).join('');
     if(px && R.hasPower) B.forEach(function(b){
       if(!b.work || b.avg === null) return;
       var text = Math.round(b.avg) + ' W', low = Math.max.apply(null, b.ys);
       if(b.x1 - b.x0 > text.length * px * 0.44 + 10 && H - low > px + 24) out += '<text x="' + ((b.x0 + b.x1) / 2).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="' + px + '" style="fill:var(--on-' + b.zone + ')">' + text + '</text>';
     });
     box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Your power and heart rate over the ride">' + out + ridePulse(W, H, small) + '</svg>';
-    [].forEach.call(box.querySelectorAll('path'), function(n, i){ if(B[i]) B[i].el = n; });
-    SUM.blocks = B; SUM.small = small; SUM.H = H;
-    B.forEach(function(b){ blockPath(b, 0, 0); });
   }
-  // Heart rate over the top. It never moves.
+  // Heart rate over the top.
   function ridePulse(W, H, small){
     var s = liveState.samples, n = s.length, step = Math.max(1, Math.round(n / (W / 3))), pts = [], lo = 1e9, hi = 0;
     for(var i = 0; i < n; i += step){
@@ -187,32 +181,16 @@
     });
     return '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (small ? 2.5 : 4) + '" stroke-linejoin="round" stroke-linecap="round"/>';
   }
-  function blockPath(b, amp, t){
-    var n = b.ys.length - 1, H = SUM.H, wl = SUM.small ? 74 : 150, r = b.r, p = b.ys.map(function(y, k){
-      var x = b.x0 + (b.x1 - b.x0) * k / n;
-      return [x, amp ? Math.min(H - 3, y - amp * (Math.sin((x / wl - t * 0.5) * 6.283) * 0.72 + Math.sin((x / wl * 1.7 + t * 0.36) * 6.283) * 0.28)) : y];
-    });
+  function blockPath(b, H){
+    var n = b.ys.length - 1, r = b.r, p = b.ys.map(function(y, k){ return [b.x0 + (b.x1 - b.x0) * k / n, y]; });
     function f(v){ return v.toFixed(1); }
     var a = p[0], z = p[n], d = 'M' + f(a[0]) + ' ' + (H + 2) + 'L' + f(a[0]) + ' ' + f(a[1] + r) + 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f(a[0] + r) + ' ' + f(a[1]);
     for(var k = 1; k < n; k++){
       var q = p[k], nx = p[k + 1];
       if(q[0] > b.x0 + r && q[0] < b.x1 - r) d += 'Q' + f(q[0]) + ' ' + f(q[1]) + ' ' + f((q[0] + Math.min(nx[0], b.x1 - r)) / 2) + ' ' + f((q[1] + nx[1]) / 2);
     }
-    b.el.setAttribute('d', d + 'L' + f(z[0] - r) + ' ' + f(z[1]) + 'Q' + f(z[0]) + ' ' + f(z[1]) + ' ' + f(z[0]) + ' ' + f(z[1] + r) + 'L' + f(z[0]) + ' ' + (H + 2) + 'Z');
+    return d + 'L' + f(z[0] - r) + ' ' + f(z[1]) + 'Q' + f(z[0]) + ' ' + f(z[1]) + ' ' + f(z[0]) + ' ' + f(z[1] + r) + 'L' + f(z[0]) + ' ' + (H + 2) + 'Z';
   }
-  // A small swell as the colour lands, then a slow, shallow ripple. Efforts only:
-  // warm-up, rests and cool-down are drawn once and left alone.
-  function rippleFrame(){
-    SUM.raf = 0;
-    if(els.summaryModal.style.display === 'none') return;
-    var t = now(), a = (t - SUM.kick) / 1000;
-    if(SUM.blocks && a >= 0 && !calmMotion()){
-      var amp = ((SUM.small ? 1.7 : 3) + (SUM.small ? 5 : 9) * Math.exp(-a / 1.6)) * Math.min(1, a / 0.5);
-      SUM.blocks.forEach(function(b){ if(b.work) blockPath(b, amp, t / 1000); });
-    }
-    SUM.raf = requestAnimationFrame(rippleFrame);
-  }
-
   // ---- numbers ----
   function countSummary(u){
     var e = 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
@@ -289,9 +267,7 @@
     m.style.display = 'flex';
     m.scrollTop = 0;
     layoutSummary();
-    SUM.kick = opts.fromDone ? 1e15 : now();   // from Done, the ripple waits for the colour to land
     if(opts.fromDone) countSummary(0);
-    if(!SUM.raf) SUM.raf = requestAnimationFrame(rippleFrame);
     if(!opts.fromLog && !opts.fromDone) playFinishChime();   // Done has already played it
     if(!opts.fromLog) saveCurrentRide();                     // a no-op when Done has saved it
   }

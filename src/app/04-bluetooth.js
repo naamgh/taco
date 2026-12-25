@@ -88,7 +88,7 @@
   }
 
   // One write at a time: Bluetooth refuses a second while one is in flight, and
-  // quick presses of the hill or effort buttons would otherwise be lost.
+  // quick presses of the effort buttons would otherwise be lost.
   var ftmsLast = Promise.resolve();
   function ftmsWrite(opcode, paramBytes){
     var run = function(){ return ftmsWriteNow(opcode, paramBytes); };
@@ -120,44 +120,45 @@
     try{ await ftmsWrite(0x05, buf); }catch(e){}
   }
 
-  // Resistance mode: a hill, in percent. Trainers that can simulate a road get
-  // the grade with ordinary tyres and wind (Crr 0.004, Cw 0.51, no wind). The
-  // rest get a plain resistance level, a share of whatever range they report.
-  async function setHill(pct){
-    if(trainerState.canHill !== false){
+  // Resistance mode: a flat road. Trainers that can simulate one get ordinary
+  // tyres and wind (Crr 0.004, Cw 0.51, no wind). The rest get a plain
+  // resistance level, a share of whatever range they report. Gears do the rest.
+  var FLAT_LEVEL = 0.25;
+  async function setFlatRoad(){
+    if(trainerState.canRoad !== false){
       var buf = new Uint8Array(6), v = new DataView(buf.buffer);
       v.setInt16(0, 0, true);
-      v.setInt16(2, Math.round(pct * 100), true);
+      v.setInt16(2, 0, true);
       v.setUint8(4, 40);
       v.setUint8(5, 51);
       try{ await ftmsWrite(0x11, buf); return; }catch(e){}
     }
-    await setHillLevel(pct);
+    await setRoadLevel();
   }
-  async function setHillLevel(pct){
+  async function setRoadLevel(){
     var r = trainerState.levels || {min:0, max:100}, b = new Uint8Array(2);
-    new DataView(b.buffer).setInt16(0, Math.round((r.min + (r.max - r.min) * (0.15 + pct / HILL_MAX * 0.65)) * 10), true);
+    new DataView(b.buffer).setInt16(0, Math.round((r.min + (r.max - r.min) * FLAT_LEVEL) * 10), true);
     try{ await ftmsWrite(0x04, b); }catch(e){}
   }
   // What the trainer says it can do. Unknown counts as yes: the reply to the
-  // first hill settles it (onFtmsReply).
+  // first try settles it (onFtmsReply).
   async function readTrainerFeatures(service){
-    trainerState.canHill = null; trainerState.levels = null;
+    trainerState.canRoad = null; trainerState.levels = null;
     try{
       var f = await (await service.getCharacteristic(FTMS_FEATURE)).readValue();
-      trainerState.canHill = !!(f.getUint32(4, true) & 0x2000);
+      trainerState.canRoad = !!(f.getUint32(4, true) & 0x2000);
     }catch(e){}
     try{
       var r = await (await service.getCharacteristic(FTMS_LEVEL_RANGE)).readValue();
       trainerState.levels = {min:r.getInt16(0, true) / 10, max:r.getInt16(2, true) / 10};
     }catch(e){}
   }
-  // Replies read [0x80, the command, 1 = done]. A hill turned down becomes a level.
+  // Replies read [0x80, the command, 1 = done]. A road turned down becomes a level.
   function onFtmsReply(e){
     var v = e.target.value;
     if(!v || v.byteLength < 3 || v.getUint8(0) !== 0x80 || v.getUint8(1) !== 0x11 || v.getUint8(2) === 1) return;
-    trainerState.canHill = false;
-    if(liveState.active && !liveState.paused && rideMode(liveState.flat[liveState.idx]) === 'res') setHillLevel(hill);
+    trainerState.canRoad = false;
+    if(liveState.active && !liveState.paused && rideMode(liveState.flat[liveState.idx]) === 'res') setRoadLevel();
   }
 
   // Not every trainer puts FTMS in its advertising packet, so if the filtered

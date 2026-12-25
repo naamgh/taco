@@ -1752,7 +1752,8 @@
   .lv-bot .lv-num b{font-size:56px;}
   /* The skyline: the whole workout, edge to edge, in shades of the liquid. */
   .lv-sky{position:absolute;left:0;right:0;bottom:0;height:var(--sky);}
-  .lv-past,.lv-ahead{position:absolute;inset:0;overflow:hidden;}
+  .lv-ridden{pointer-events:none;}
+  .lv-past,.lv-ahead,.lv-ridden{position:absolute;inset:0;overflow:hidden;}
   .lv-sky svg{display:block;width:100%;height:100%;}
   .lv-sky text{font-family:var(--head);}
   .lv-sky u{position:absolute;top:-8px;bottom:0;width:4px;margin-left:-2px;border-radius:2px 2px 0 0;background:currentColor;}
@@ -1837,10 +1838,6 @@
   .lv-mode .on b{color:var(--inv);}
   .lv-mode button:focus-visible{outline:2px solid currentColor;outline-offset:4px;}
   .lv-mode.locked button:not(.on){opacity:.35;cursor:default;}
-  .lv-nums .lv-hill{display:none;min-width:62px;text-align:center;}
-  .lv-hill b{min-width:0!important;}
-  .res .lv-hill{display:block;}
-  .res .lv-trim{gap:6px;margin-left:0;align-self:flex-start;align-items:center;}
   .needle [data-f="pwNote"]{font-size:15px;font-weight:600;opacity:1;}
   .lv-needle{display:none;position:relative;height:34px;}
   .needle .lv-needle{display:block;}
@@ -1851,14 +1848,9 @@
   .lv-needle i{position:absolute;top:9px;left:0;right:0;height:16px;border-radius:8px;background:currentColor;opacity:.17;}
   .lv-needle i:nth-child(2){left:41.8%;right:41.8%;border-radius:4px;opacity:.42;}
   .lv-needle i:last-child{top:0;left:50%;right:auto;width:8px;height:34px;margin-left:-4px;border-radius:4px;opacity:1;transition:left .5s linear;}
-  @media(max-width:1180px){.res .lv-nums{gap:22px;}}
   @media(max-width:760px),(max-aspect-ratio:1/1){
     .needle .lv-bot{flex-wrap:nowrap;}
     .needle .lv-needle{flex:none;}
-    .res .lv-nums{gap:18px;}
-    .res .lv-trim{margin-left:auto;}
-    .res .lv-trim .lv-pill{width:48px;height:48px;}
-    .lv-nums .lv-hill{min-width:50px;}
     .lv-ctl .lv-pill{padding:0 8px;}
     .lv-mode button{height:39px;padding:0 12px;}
   }
@@ -1871,14 +1863,8 @@
     .needle .lv-bot{gap:9px;}
   }
   @media(max-width:374px){
-    .res .lv-nums{gap:10px;}
-    .res .lv-trim{gap:3px;}
-    .res .lv-trim .lv-pill{width:44px;height:44px;}
     .lv-mode button{padding:0 9px;font-size:13px;}
     .lv-seg{font-size:29px;}
-    .res .lv-bot .lv-num b{font-size:36px;}
-    .res .lv-nums .lv-num{min-width:54px;}
-    .res .lv-nums .lv-hill{min-width:44px;}
   }
   @media(max-height:520px) and (min-aspect-ratio:1/1){
     .lv-needle{height:16px;margin-bottom:-14px;}
@@ -1886,8 +1872,6 @@
     .lv-needle i:last-child{height:16px;}
     .needle .lv-num [data-f="pwNote"]{display:block;font-size:12px;}
     .lv-mode button{height:29px;padding:0 10px;font-size:13px;}
-    .res .lv-trim .lv-pill{width:42px;height:42px;}
-    .lv-nums .lv-hill{min-width:42px;}
   }
 
   /* ---------- FIRST-RUN FTP PROMPT ---------- */

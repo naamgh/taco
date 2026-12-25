@@ -457,7 +457,7 @@
           <div class="lv-title">
             <h2 class="lv-seg" id="liveSegmentLabel" data-f="seg"></h2>
             <p class="live-cue" id="liveCue" data-f="cue" style="display:none;" aria-live="polite"></p>
-            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly, using your gears or the gradient.</p>
+            <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly with your gears.</p>
           </div>
           <div class="live-top-actions">
             <button class="lv-pill live-fs-btn" id="liveFullscreenBtn" type="button" aria-label="Full screen">
@@ -491,10 +491,9 @@
             <div class="lv-num lv-el"><span>Elapsed</span><b id="trTotalTime" data-f="el">0:00</b><small data-f="total"></small></div>
             <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwNote"></small></div>
             <div class="lv-num lv-tgt"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
-            <!-- ERG: scales the whole ride. Resistance: changes the gradient. -->
+            <!-- Moves the target, for this leg and the rest of the ride. -->
             <div class="lv-trim" id="liveIntensity" data-c="effort" role="group" aria-label="Effort">
               <button class="lv-pill" id="intMinus" type="button" aria-label="Easier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5L12 19l6.5-6.5"/></svg></button>
-              <div class="lv-num lv-hill"><span>Gradient</span><b data-f="hill">0%</b><small></small></div>
               <button class="lv-pill" id="intPlus" type="button" aria-label="Harder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
             </div>
           </div>
@@ -505,7 +504,7 @@
           </div>
         </div>
         <!-- The whole workout as a skyline along the bottom, inside the liquid. -->
-        <div class="lv-sky" id="lvSky" role="img" aria-label="The whole workout"><div class="lv-past"></div><div class="lv-ahead"></div><u><i data-f="level"></i></u><em data-f="at"></em></div>
+        <div class="lv-sky" id="lvSky" role="img" aria-label="The whole workout"><div class="lv-past"></div><div class="lv-ahead"></div><div class="lv-ridden"></div><u><i data-f="level"></i></u><em data-f="at"></em></div>
       </div>
     </div>
   </div>

@@ -165,7 +165,7 @@
     liveState.lapStartSec = 0;
     liveState.workFactor = 1;
     liveState.resSec = 0;
-    hill = 0;
+    liveState.legFactor = [];
     liveState.rampBelow = 0;
     liveState.rampFailedAtStep = null;
     liveState.idleSec = 0;
@@ -559,7 +559,7 @@
     var step = liveState.flat[liveState.idx];
     if(!step) return;
     if(trainerState.connected && trainerState.controlChar){
-      if(rideMode(step) === 'res'){ setHill(hill); liveState.lastErgWatts = null; return; }
+      if(rideMode(step) === 'res'){ setFlatRoad(); liveState.lastErgWatts = null; return; }
       var w = targetWatts(step);
       setErgTarget(w);
       liveState.lastErgWatts = w;
@@ -582,21 +582,22 @@
   }
 
   // The ramp test's steps ARE the measurement: adjusting them mid-test would
-  // move the failure point and invalidate the estimate.
+  // move the failure point and invalidate the estimate. An all-out effort has
+  // no target to move.
   function intensityLocked(){
-    return !!(liveState.workout && liveState.workout.test === 'ramp');
+    var step = liveState.flat[liveState.idx];
+    return !!(liveState.workout && liveState.workout.test === 'ramp') || !!(step && step.pct === null);
   }
 
   // Overall trim — scales every leg (the old single intensity control).
   function adjustOverall(deltaPct){
     if(!liveState.active || liveState.phase !== 'running') return;
     if(intensityLocked()) return;
-    if(rideMode(liveState.flat[liveState.idx]) === 'res'){ moveHill(deltaPct); return; }   // the same buttons, moving the hill
     var next = Math.round(liveState.workFactor * 100) + deltaPct;
     next = Math.max(INTENSITY_MIN, Math.min(INTENSITY_MAX, next));
     if(next === Math.round(liveState.workFactor * 100)) return;
     liveState.workFactor = next / 100;
-    applyCurrentTarget();
+    if(rideMode(liveState.flat[liveState.idx]) === 'erg') applyCurrentTarget();   // in Resistance only the screen changes
     renderLivePlayer();
     flashBlockWatts();
   }
@@ -685,6 +686,7 @@
       updateRampTarget();
       renderLivePlayer();
       drawLivePlots();
+      drawRidden();
     }
   }
 
@@ -846,7 +848,7 @@
     LV.wet = wet;
     LV.clk = document.getElementById('lvClk');
     LV.sky = [].map.call(LV.tank.querySelectorAll('.lv-sky'), function(n){
-      return {box:n, past:n.querySelector('.lv-past'), ahead:n.querySelector('.lv-ahead'), head:n.querySelector('u'), at:n.querySelector('em')};
+      return {box:n, past:n.querySelector('.lv-past'), ahead:n.querySelector('.lv-ahead'), ridden:n.querySelector('.lv-ridden'), head:n.querySelector('u'), at:n.querySelector('em')};
     });
     LV.f = {};
     [].forEach.call(LV.tank.querySelectorAll('[data-f]'), function(n){
@@ -875,7 +877,7 @@
 
   function updateLiveReadoutsUI(){
     if(!liveState.active) return;
-    lvNum('pw', LV.tank.classList.contains('res') ? steadyPower() : liveReadouts.power);   // ERG holds it steady already
+    lvNum('pw', LV.tank.classList.contains('res') ? steadyPower(NUMBER_MS) : liveReadouts.power);   // ERG holds it steady already
     paintNeedle();
     lvNum('hr', liveReadouts.hr);
     lvNum('cad', liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : null);
@@ -902,6 +904,7 @@
     var step = liveState.flat[liveState.idx];
     var next = liveState.flat[liveState.idx + 1];
     if(!step) return;
+    liveState.legFactor[liveState.idx] = factorFor(step);
     var soon = next && next.work && !next.prep && liveState.remaining <= 10;
     lvPut('seg', soon ? 'Get ready' : legName(step));
     var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
@@ -1019,7 +1022,7 @@
 
   // The workout as a skyline, edge to edge along the bottom of the liquid and
   // drawn as shades of whatever colour is behind it, so it can never vanish into
-  // a block's own colour. Heights follow the trims. No labels, except each
+  // a block's own colour. Heights follow the trims, except legs already ridden. No labels, except each
   // effort's new watts for a moment after a trim.
   function drawLiveBlocks(){
     var W = LV.sky[0].box.clientWidth, H = LV.sky[0].box.clientHeight, total = liveState.totalSeconds;
@@ -1027,7 +1030,7 @@
     var small = W < 600, flash = Date.now() < (liveState.wattsFlashUntil || 0) && hasFtp();
     var gap = small ? 1.5 : 3, radius = small ? 3 : 6, px = small ? 13 : 20, at = 0, out = '', labels = '';
     liveState.flat.forEach(function(s, i){
-      var sf = factorFor(s), a = s.pct === null ? null : s.pct * sf, b = s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf;
+      var sf = i < liveState.idx ? liveState.legFactor[i] || 1 : factorFor(s), a = s.pct === null ? null : s.pct * sf, b = s.pct === null ? null : (isRamp(s) ? s.pctEnd : s.pct) * sf;
       var x0 = at / total * W + gap / 2; at += s.seconds;
       var x1 = at / total * W - gap / 2;
       if(x1 < x0 + 0.8){ var m = (x0 + x1) / 2; x0 = m - 0.4; x1 = m + 0.4; }
@@ -1046,7 +1049,39 @@
       s.ahead.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + labels + '</svg>';
     });
     LV.skyIdx = null;
+    drawRidden();
   }
+  // ERG only: the power actually ridden, a thin line over the blocks behind the
+  // playhead. About 5 s of smoothing, more on a small screen, where that is
+  // under a pixel or two. Resistance has the needle and the mark instead.
+  var RIDDEN_SEC = 5;
+  function drawRidden(){
+    var W = LV.sky[0].box.clientWidth, H = LV.sky[0].box.clientHeight, total = liveState.totalSeconds, f = rideFtp();
+    var s = liveState.samples, n = s.length, d = '';
+    if(!W || !H || !total) return;
+    if(f && rideMode(liveState.flat[liveState.idx]) === 'erg'){
+      var size = Math.max(RIDDEN_SEC, Math.ceil(total / W * 2)), pts = [], run = [];
+      for(var i = 0; i < n; i += size){
+        var sum = 0, c = 0, z = Math.min(n, i + size);
+        for(var j = i; j < z; j++) if(s[j].power !== null){ sum += s[j].power; c++; }
+        // A drop-out or a skipped leg breaks the line instead of bridging it.
+        if(!c || (run.length && s[z - 1].p - run[run.length - 1].p > size + 2)){ if(run.length) pts.push(run); run = []; }
+        if(c) run.push({p:s[z - 1].p, x:((s[i].p + s[z - 1].p) / 2 / total * W).toFixed(1), y:(H - riddenFrac(sum / c / f * 100) * H).toFixed(1)});
+      }
+      if(run.length) pts.push(run);
+      pts.forEach(function(r){
+        if(r.length < 2) return;
+        d += 'M' + r[0].x + ' ' + r[0].y;
+        for(var k = 1; k < r.length - 1; k++) d += 'Q' + r[k].x + ' ' + r[k].y + ' ' + ((+r[k].x + +r[k + 1].x) / 2).toFixed(1) + ' ' + ((+r[k].y + +r[k + 1].y) / 2).toFixed(1);
+        d += 'L' + r[r.length - 1].x + ' ' + r[r.length - 1].y;
+      });
+    }
+    LV.sky.forEach(function(k){
+      k.ridden.innerHTML = d ? '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (W < 600 ? 1.4 : 1.75) + '" opacity=".75" stroke-linejoin="round" stroke-linecap="round"/></svg>' : '';
+    });
+  }
+  // The blocks' own scale, but easing down to nothing when the pedals stop.
+  function riddenFrac(pct){ return pct < BLOCK_LO ? pct / BLOCK_LO * BLOCK_FLOOR : blockFrac(pct); }
 
   // The plots show the whole ride so far. The line grows across for the first
   // five minutes, then stays full width and draws the history in tighter.
