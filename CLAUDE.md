@@ -147,6 +147,8 @@ phone layout ≤900px. See DESIGN.md / PRODUCT.md; mockups in `mockups/`.
   otherwise the rider's saved choice. `applyCurrentTarget` sends watts or `setHill`.
 - Shown as Gradient, 0% up. Resistance = FTMS hill simulation (0x11), or a resistance level (0x04) when the trainer lacks
   or refuses it. Starts at 0% each ride, 1% a press, never moves by itself.
-- Needle (his pick): on target within 5%, bar spans 30% each side, 3 s average.
+- Needle (his pick): on target within 5%, bar spans 30% each side. In Resistance the power number,
+  needle, skyline mark and under/over text all use the same 2 s average (`steadyPower`); ERG shows
+  the raw reading. Recording is always raw.
 - `ftmsWrite` queues: Bluetooth allows one write at a time.
 - `effort.res` marks rides mostly in Resistance; low power there isn't held against the FTP.

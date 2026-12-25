@@ -73,7 +73,7 @@
   function handleBikeData(event){
     var data = parseIndoorBikeData(event.target.value);
     liveReadouts.trainerAtMs = now();   // freshness, for auto-pause
-    if(data.power !== undefined){ liveReadouts.power = data.power; }
+    if(data.power !== undefined){ liveReadouts.power = data.power; notePower(data.power); }
     if(data.cadence !== undefined){ liveReadouts.cadence = data.cadence; }
     if(data.hr !== undefined && !hrState.connected){ liveReadouts.hr = data.hr; }
     updateLiveReadoutsUI();

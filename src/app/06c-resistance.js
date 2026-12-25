@@ -33,14 +33,21 @@
     renderLivePlayer();
   }
 
-  // Under, on or over: a three-second average, so one hard pedal stroke doesn't
-  // throw the needle. On target is within 5%; the bar covers 30% either side.
-  var ON_TARGET = 0.05, NEEDLE_SPAN = 0.3;
+  // Two-second power, for the number, the needle, the skyline mark and the
+  // under/over text, so they always agree. Averages every reading the trainer
+  // sent in that time. Display only: the ride is recorded from raw readings.
+  // On target is within 5%; the bar covers 30% either side.
+  var ON_TARGET = 0.05, NEEDLE_SPAN = 0.3, SMOOTH_MS = 2000, recentPower = [];
+  function notePower(w){
+    var t = now();
+    recentPower.push({t:t, w:w});
+    while(recentPower[0].t <= t - SMOOTH_MS) recentPower.shift();
+  }
   function steadyPower(){
     if(liveReadouts.power === null) return null;
-    var s = liveState.samples, v = [liveReadouts.power];
-    for(var i = s.length - 1; i >= 0 && v.length < 3; i--) if(s[i].power !== null) v.push(s[i].power);
-    return v.reduce(function(a, b){ return a + b; }, 0) / v.length;
+    var t = now(), v = recentPower.filter(function(r){ return r.t > t - SMOOTH_MS; });
+    if(!v.length) return liveReadouts.power;
+    return Math.round(v.reduce(function(a, r){ return a + r.w; }, 0) / v.length);
   }
   function needleTarget(){
     var step = liveState.flat[liveState.idx];

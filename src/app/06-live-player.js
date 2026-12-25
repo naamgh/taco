@@ -172,6 +172,7 @@
 
     // Don't carry the last session's readouts into the new one.
     liveReadouts.power = null;
+    recentPower = [];
     liveReadouts.cadence = null;
     liveReadouts.hr = null;
 
@@ -874,7 +875,7 @@
 
   function updateLiveReadoutsUI(){
     if(!liveState.active) return;
-    lvNum('pw', liveReadouts.power);
+    lvNum('pw', LV.tank.classList.contains('res') ? steadyPower() : liveReadouts.power);   // ERG holds it steady already
     paintNeedle();
     lvNum('hr', liveReadouts.hr);
     lvNum('cad', liveReadouts.cadence !== null ? Math.round(liveReadouts.cadence) : null);
