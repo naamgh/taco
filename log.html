@@ -1721,14 +1721,23 @@
   .lv-tank{--sky:calc(122px + env(safe-area-inset-bottom));position:relative;flex:1;min-height:0;overflow:hidden;}
   .lv-face{
     position:absolute;inset:0;display:grid;color:var(--text-strong);
-    grid-template-columns:minmax(0,52fr) minmax(0,48fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:36px;
+    grid-template-columns:minmax(0,52fr) minmax(0,48fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px 36px;
     padding:calc(26px + env(safe-area-inset-top)) calc(40px + env(safe-area-inset-right)) calc(var(--sky) + 20px) calc(40px + env(safe-area-inset-left));
   }
   .lv-wet{background:var(--z);color:var(--zi);pointer-events:none;clip-path:inset(0);}
   .lv-top{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;min-width:0;}
   .lv-title{min-width:0;}
   .lv-seg{margin:0;font:400 44px/1.02 var(--head);}
-  .lv-next{margin:6px 0 0;font-size:16px;text-wrap:balance;}
+  .lv-next,.lv-avg{display:flex;align-items:baseline;gap:14px;min-width:0;margin:0 0 14px;white-space:nowrap;}
+  .lv-next{grid-area:3/1;font-size:16px;}
+  .lv-next b{font:400 44px/1.16 var(--head);}
+  .lv-next b:not(.w){min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .lv-next :empty{display:none;}
+  .lv-avg{grid-area:3/2;justify-content:space-between;font-size:14px;font-weight:500;}
+  .lv-avg b{font:400 34px/1 var(--head);}
+  .lv-avg i{font-style:normal;}
+  .lv-avg i.dash{opacity:.45;}
+  .lv-avg small{margin-left:5px;font:500 13px var(--sans);}
   .lv-title .live-cue{margin:8px 0 0;padding:0;background:none;border:0;border-radius:0;color:inherit;text-align:left;max-width:60ch;font-size:16px;font-weight:600;line-height:1.35;}
   .live-top-actions{display:flex;gap:10px;flex:none;}
   .lv-pill{height:44px;min-width:44px;padding:0 18px;border:1.5px solid currentColor;border-radius:22px;background:none;color:inherit;font:600 14px/1 var(--sans);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;}
@@ -1741,7 +1750,7 @@
   .lv-clk>span{display:flex;margin-left:-.02em;}
   .lv-clk i{display:block;width:.475em;text-align:center;font-style:normal;}
   .lv-clk i.c{width:.23em;}
-  .lv-plots{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);row-gap:20px;padding:12px 0;align-self:center;height:100%;max-height:560px;}
+  .lv-plots{grid-area:2/2;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);row-gap:20px;padding:12px 0;align-self:center;height:100%;max-height:560px;}
   .lv-plot{display:grid;grid-template-columns:minmax(0,1fr) 118px;column-gap:28px;align-items:center;min-height:0;}
   .lv-g{position:relative;height:100%;min-height:0;}
   .lv-g svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
@@ -1750,7 +1759,7 @@
   .lv-num small{font-size:12px;opacity:.8;min-height:1.3em;}
   .lv-num b{display:block;font:400 68px/1 var(--head);margin:2px 0;white-space:nowrap;}
   .lv-num b.dash{opacity:.45;}
-  .lv-bot{grid-column:1/3;display:flex;align-items:flex-end;gap:22px 40px;}
+  .lv-bot{grid-area:4/1/5/3;display:flex;align-items:flex-end;gap:22px 40px;}
   .lv-nums{display:flex;gap:34px;}
   .lv-nums .lv-num{min-width:88px;}
   .lv-bot .lv-num b{font-size:56px;}
@@ -1779,15 +1788,21 @@
   }
   /* Phones and tablets held upright: one column. */
   @media(max-width:760px),(max-aspect-ratio:1/1){
-    .lv-face{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr) auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(var(--sky) + 40px);row-gap:10px;}
+    .lv-face{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.15fr) auto minmax(0,1fr) auto auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(var(--sky) + 40px);row-gap:8px;}
     .lv-tank{--sky:calc(84px + env(safe-area-inset-bottom));}
     .lv-el{display:none;}   /* the time rides above the skyline instead */
     .lv-sky em{display:block;position:absolute;bottom:calc(100% + 11px);left:clamp(66px,var(--at,0%),calc(100% - 66px));transform:translateX(-50%);font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;}
     .lv-trim .lv-pill{width:52px;height:52px;border-radius:26px;}
     .lv-trim{margin-left:-4px;}
-    .lv-top,.lv-bot{grid-column:1;}
+    .lv-top,.lv-bot,.lv-next,.lv-avg,.lv-plots{grid-area:auto;}
     .lv-seg{font-size:34px;}
-    .lv-next,.lv-title .live-cue{font-size:15px;}
+    .lv-title .live-cue{font-size:15px;}
+    .lv-next{justify-content:center;gap:9px;margin:0;font-size:14px;}
+    .lv-next b{font-size:28px;}
+    .lv-avg{gap:12px;margin:0 0 4px;font-size:13px;}
+    .lv-avg b{font-size:26px;}
+    .lv-avg small{margin-left:3px;font-size:12px;}
+    .lv-plots small{display:none;}
     .live-fs-btn{display:none;}
     .lv-clk{justify-content:center;}
     .lv-plots{row-gap:12px;padding:4px 0;grid-template-rows:minmax(0,1fr) minmax(0,1fr);}
@@ -1803,7 +1818,7 @@
   /* Short upright screens: keep the numbers, drop the lines. */
   @media(max-height:640px) and (max-aspect-ratio:1/1){
     .lv-g{display:none;}
-    .lv-face{grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:6px;}
+    .lv-face{grid-template-rows:auto minmax(0,1fr) auto auto auto auto;row-gap:6px;}
     .lv-plots{grid-template-rows:auto;grid-template-columns:auto auto;justify-content:start;column-gap:34px;height:auto;}
     .lv-plot{display:block;}
     .lv-tank{--sky:calc(64px + env(safe-area-inset-bottom));}
@@ -1812,7 +1827,10 @@
   @media(max-height:520px) and (min-aspect-ratio:1/1){
     .lv-tank{--sky:calc(54px + env(safe-area-inset-bottom));}
     .lv-face{padding-top:10px;padding-bottom:calc(var(--sky) + 12px);row-gap:2px;}
-    .lv-seg{font-size:26px;}.lv-next,.lv-title .live-cue{font-size:13px;margin-top:2px;}
+    .lv-seg{font-size:26px;}.lv-title .live-cue{font-size:13px;margin-top:2px;}
+    .lv-next,.lv-avg{margin:0 0 2px;gap:9px;font-size:12px;}
+    .lv-next b{font-size:24px;}
+    .lv-avg b{font-size:22px;}
     .lv-num b,.lv-bot .lv-num b{font-size:32px;}.lv-num span{font-size:12px;}.lv-num small{display:none;}
     .lv-plots{row-gap:8px;padding:2px 0;grid-template-rows:minmax(0,1fr) minmax(0,1fr);}
     .lv-plot{grid-template-columns:minmax(0,1fr) 62px;column-gap:20px;}
@@ -1836,7 +1854,7 @@
   .lv-hill b{min-width:0!important;}
   .res .lv-hill{display:block;}
   .res .lv-trim{gap:6px;margin-left:0;align-self:flex-start;align-items:center;}
-  .needle [data-f="pwAvg"]{font-size:15px;font-weight:600;opacity:1;}
+  .needle [data-f="pwNote"]{font-size:15px;font-weight:600;opacity:1;}
   .lv-needle{display:none;position:relative;height:34px;}
   .needle .lv-needle{display:block;}
   .needle .lv-bot{flex-wrap:wrap;}
@@ -1870,12 +1888,16 @@
     .res .lv-trim{gap:3px;}
     .res .lv-trim .lv-pill{width:44px;height:44px;}
     .lv-mode button{padding:0 9px;font-size:13px;}
+    .lv-seg{font-size:29px;}
+    .res .lv-bot .lv-num b{font-size:36px;}
+    .res .lv-nums .lv-num{min-width:54px;}
+    .res .lv-nums .lv-hill{min-width:44px;}
   }
   @media(max-height:520px) and (min-aspect-ratio:1/1){
     .lv-needle{height:16px;margin-bottom:-14px;}
     .lv-needle i{top:4px;height:8px;}
     .lv-needle i:last-child{height:16px;}
-    .needle .lv-num [data-f="pwAvg"]{display:block;font-size:12px;}
+    .needle .lv-num [data-f="pwNote"]{display:block;font-size:12px;}
     .lv-mode button{height:29px;padding:0 10px;font-size:13px;}
     .res .lv-trim .lv-pill{width:42px;height:42px;}
     .lv-nums .lv-hill{min-width:42px;}
@@ -3086,11 +3108,17 @@
     #logModal .dock-rest span{font-size:15px;color:var(--text-dim);}
   }
   @media(max-width:900px) and (prefers-reduced-motion:reduce){.app-shell>.detail-pane,.app-shell>.detail-pane.open{transition:none;}}
-  /* Upright but not tall (most phones with the browser bars showing): the averages
-     would run into the label below, so the plots keep just the live numbers. */
+  /* Upright but not tall (most phones with the browser bars showing): no room for
+     small print, so the plots keep just the live numbers. */
   @media(max-height:740px) and (max-aspect-ratio:1/1){
-    .lv-plots .lv-num small{display:none;}
-    .lv-plots .lv-num b{font-size:40px;}
+    .lv-plots .lv-num b{font-size:32px;margin:0;}
+    .lv-plots{row-gap:8px;padding:0;}
+    .lv-tank{--sky:calc(66px + env(safe-area-inset-bottom));}
+    .lv-ctl .lv-pill{height:44px;}
+    .lv-mode button{height:35px;}
+  }
+  @media(min-height:641px) and (max-height:740px) and (max-aspect-ratio:1/1){
+    .lv-face{grid-template-rows:auto minmax(0,1fr) auto minmax(108px,1fr) auto auto;row-gap:7px;}
   }
 
   /* ---------- DESKTOP: the same look as the phone ----------
@@ -4314,7 +4342,6 @@
         <div class="lv-top">
           <div class="lv-title">
             <h2 class="lv-seg" id="liveSegmentLabel" data-f="seg"></h2>
-            <p class="lv-next" id="liveNext" data-f="next"></p>
             <p class="live-cue" id="liveCue" data-f="cue" style="display:none;" aria-live="polite"></p>
             <p class="live-cue" id="liveTestNote" data-f="test" style="display:none;">This is your test effort. Your trainer is in Resistance mode so you can push past your old FTP. Pace it evenly, using your gears or the gradient.</p>
           </div>
@@ -4328,24 +4355,27 @@
         </div>
 
         <div class="lv-clk" id="lvClk" role="timer" aria-label="Time left in this interval"><span data-f="clk"></span></div>
+        <!-- What's next sits right under the countdown, where the eyes already are. -->
+        <p class="lv-next" id="liveNext"><span data-f="nextLbl"></span><b data-f="next"></b><b class="w" data-f="nextW"></b><span data-f="nextLen"></span></p>
 
         <div class="lv-plots">
           <div class="lv-plot" data-plot="hr">
             <div class="lv-g"><svg aria-hidden="true"></svg></div>
-            <div class="lv-num"><span>Heart rate</span><b id="trHr" data-f="hr">&#8212;</b><small data-f="hrAvg"></small></div>
+            <div class="lv-num"><span>Heart rate</span><b id="trHr" data-f="hr">&#8212;</b><small data-f="hrNote"></small></div>
           </div>
           <div class="lv-plot" data-plot="cadence">
             <div class="lv-g"><svg aria-hidden="true"></svg></div>
-            <div class="lv-num"><span>Cadence</span><b id="trCadence" data-f="cad">&#8212;</b><small data-f="cadAvg"></small></div>
+            <div class="lv-num"><span>Cadence</span><b id="trCadence" data-f="cad">&#8212;</b><small></small></div>
           </div>
         </div>
+        <div class="lv-avg"><span>Average</span><b><i data-f="avP">&#8212;</i><small>W</small></b><b><i data-f="avH">&#8212;</i><small>bpm</small></b><b><i data-f="avC">&#8212;</i><small>rpm</small></b></div>
 
         <div class="lv-bot">
           <!-- Resistance mode: how far the power is from the target. -->
           <div class="lv-needle" aria-hidden="true"><i></i><i></i><i data-f="needle"></i></div>
           <div class="lv-nums">
             <div class="lv-num lv-el"><span>Elapsed</span><b id="trTotalTime" data-f="el">0:00</b><small data-f="total"></small></div>
-            <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwAvg"></small></div>
+            <div class="lv-num"><span>Power</span><b id="trPower" data-f="pw">&#8212;</b><small data-f="pwNote"></small></div>
             <div class="lv-num lv-tgt"><span>Target</span><b id="trTarget" data-f="tgt">&#8212;</b><small data-f="tgtNote"></small></div>
             <!-- ERG: scales the whole ride. Resistance: changes the gradient. -->
             <div class="lv-trim" id="liveIntensity" data-c="effort" role="group" aria-label="Effort">
@@ -8508,9 +8538,10 @@
     var soon = next && next.work && !next.prep && liveState.remaining <= 10;
     lvPut('seg', soon ? 'Get ready' : legName(step));
     var nextW = next && hasFtp() ? targetWatts(next, 0) : null;
-    lvPut('next', next
-      ? (soon ? '' : 'Next: ') + legName(next) + ', ' + fmtMin(next.seconds / 60) + (nextW !== null ? ' at ' + nextW + '\u00a0W' : '')
-      : 'Last one, then you\u2019re done');
+    lvPut('nextLbl', next ? 'Next' : '');
+    lvPut('next', next ? legName(next).replace(/ \d+ of \d+$/, '') : 'Last one');   // no count: "Threshold 1 255 W" reads as 1255
+    lvPut('nextW', nextW !== null ? nextW + ' W' : '');
+    lvPut('nextLen', next ? fmtMin(next.seconds / 60) : 'then you\u2019re done');
 
     var clock = clockText(liveState.remaining);
     if(clock !== LV.clock){
@@ -8556,7 +8587,7 @@
     lvPut('pause', liveState.paused ? 'Resume' : 'Pause');
   }
 
-  // Ride-so-far averages, in small print under each number. Power is the plain
+  // Ride-so-far averages, together in one row under the plots. Power is the plain
   // mean of every recorded second; cadence drops coasting zeros (they'd drag
   // it down); HR is a straight mean. Built from the recorded samples, which
   // the target trims never touch, so they read true to what was ridden.
@@ -8568,9 +8599,11 @@
       if(x.hr != null){ hS += x.hr; hC++; }
       if(x.cadence != null && x.cadence > 0){ cS += x.cadence; cC++; }
     }
-    if(needleTarget() === null) lvPut('pwAvg', pC ? 'avg ' + Math.round(pS / pC) : '');   // otherwise it says under or over
-    lvPut('hrAvg', hC ? 'avg ' + Math.round(hS / hC) : liveReadouts.hr === null ? 'Not connected' : '');
-    lvPut('cadAvg', cC ? 'avg ' + Math.round(cS / cC) : '');
+    lvNum('avP', pC ? Math.round(pS / pC) : null);
+    lvNum('avH', hC ? Math.round(hS / hC) : null);
+    lvNum('avC', cC ? Math.round(cS / cC) : null);
+    lvPut('hrNote', !hC && liveReadouts.hr === null ? 'Not connected' : '');
+    if(needleTarget() === null) lvPut('pwNote', '');   // Resistance: under or over (paintNeedle)
   }
 
   els.livePauseBtn.addEventListener('click', function(){
@@ -8653,8 +8686,8 @@
   var PLOT_MIN_SEC = 300;
   function plotSpec(key){
     // The heart-rate scale stretches for a rider whose max goes past 190.
-    return key === 'hr' ? {lo:80, hi:Math.max(190, rideMaxHr() || 0), ticks:[100, 140, 180], win:4}
-                        : {lo:55, hi:120, ticks:[70, 90, 110], win:4};
+    return key === 'hr' ? {lo:80, hi:Math.max(190, rideMaxHr() || 0), mid:140, win:4}
+                        : {lo:55, hi:120, mid:90, win:4};
   }
   function drawLivePlots(){
     if(!liveState.active) return;
@@ -8664,11 +8697,9 @@
       if(W < 40 || H < 24) return;
       var sp = plotSpec(key), x0 = 30, x1 = W - 8;
       function y(v){ return H - 6 - Math.max(0, Math.min(1, (v - sp.lo) / (sp.hi - sp.lo))) * (H - 12); }
-      var ticks = H < 90 ? [sp.ticks[0], sp.ticks[2]] : sp.ticks;
-      var out = ticks.map(function(t){
-        var ty = y(t).toFixed(1);
-        return '<path d="M' + x0 + ' ' + ty + 'H' + x1 + '" stroke="currentColor" opacity=".2"/><text x="0" y="' + (+ty + 4) + '">' + t + '</text>';
-      }).join('');
+      // One quiet line through the middle to read against; more than that boxed the plot in.
+      var ty = y(sp.mid).toFixed(1);
+      var out = '<path d="M' + x0 + ' ' + ty + 'H' + x1 + '" stroke="currentColor" opacity=".2"/><text x="0" y="' + (+ty + 4) + '">' + sp.mid + '</text>';
       var vals = smoothSeries(liveState.samples, key, sp.win), d = '', pen = false, n = vals.length;
       var span = Math.max(PLOT_MIN_SEC, n - 1), step = 1;
       function x(i){ return x0 + i / span * (x1 - x0); }
@@ -9863,7 +9894,7 @@
       n.style.left = (50 + Math.max(-1, Math.min(1, d / tw / NEEDLE_SPAN)) * 49).toFixed(1) + '%';
       n.hidden = p === null;
     });
-    lvPut('pwAvg', p === null ? '' : on ? 'On target' : Math.abs(d) + (d < 0 ? ' under' : ' over'));
+    lvPut('pwNote', p === null ? '' : on ? 'On target' : Math.abs(d) + (d < 0 ? ' under' : ' over'));
   }
   function paintRideMode(step){
     var res = rideMode(step) === 'res', needle = needleTarget() !== null, forced = !!forcedMode(step);
