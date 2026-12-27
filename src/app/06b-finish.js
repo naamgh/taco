@@ -155,7 +155,12 @@
   }
   // Heart rate over the top.
   function ridePulse(W, H, small){
-    var s = liveState.samples, n = s.length, step = Math.max(1, Math.round(n / (W / 3))), pts = [], lo = 1e9, hi = 0;
+    var d = pulsePath(W, H, 3);
+    return d ? '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (small ? 2.5 : 4) + '" stroke-linejoin="round" stroke-linecap="round"/>' : '';
+  }
+  // Shared with the share image. One point every `every` pixels.
+  function pulsePath(W, H, every){
+    var s = liveState.samples, n = s.length, step = Math.max(1, Math.round(n / (W / every))), pts = [], lo = 1e9, hi = 0;
     for(var i = 0; i < n; i += step){
       var t = 0, c = 0;
       for(var j = i; j < Math.min(n, i + step); j++) if(s[j].hr){ t += s[j].hr; c++; }
@@ -171,7 +176,7 @@
       d += (pen ? 'L' : 'M') + ((i + 0.5) / pts.length * W).toFixed(1) + ' ' + (H * 0.8 - (v - lo) / (hi - lo) * H * 0.64).toFixed(1);
       pen = true;
     });
-    return '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (small ? 2.5 : 4) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    return d;
   }
   function blockPath(b, H){
     var r = b.r;

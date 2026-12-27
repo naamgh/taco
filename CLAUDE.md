@@ -77,6 +77,9 @@ records). Hosted on GitHub Pages at naamgh.github.io.
   opens `#actPage`. Taco gold band for outside activities, the zone's colour for indoor.
 - Heart rate: the bar shows every zone, the key names only the top two. No heart rate, no section.
 - `rpeLadderHtml` / `paintRpeLadder` are shared with the summary.
+- Share image (`buildShareImage`, 06-live-player.js): 2000 x 1500, full zone colour, ride time as the
+  giant number, blocks and heart rate from the summary (`riddenBlocks`, `blockPath`, `pulsePath`).
+  His pick over a summary-style version, 28 Dec 2026. Same colours in light and dark mode.
 
 ## Guide and Zones (09a-reference.js)
 - One shell (`#refPage`), full page on a phone, panel on desktop. Keep the Guide true when a feature changes.

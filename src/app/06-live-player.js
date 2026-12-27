@@ -1519,7 +1519,7 @@
   });
   function exportBasename(){
     var nameSlug = (liveState.workout ? liveState.workout.name : 'ride').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    var dateSlug = new Date(liveState.startDateMs).toISOString().slice(0, 10);
+    var dateSlug = dayKey(liveState.startDateMs);   // the rider's own date: UTC is still yesterday on a Sydney morning
     return nameSlug + '-' + dateSlug;
   }
 
@@ -1528,13 +1528,7 @@
     downloadBinary(bytes, exportBasename() + '.fit', 'application/octet-stream');
   });
 
-  // ---- summary image ----
-  // A 4:3 landscape PNG for Strava's timeline: hero name, the focus zone, the
-  // effort ribbon, and two chunky time-in-zone pies. It gets shown around a
-  // fifth of this size in the feed, so every type size here is set to survive
-  // that rather than to look balanced at full resolution.
-  var IMG_W = 2000, IMG_H = 1500;
-  var IMG_SANS = '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
+  var IMG_SANS = '"Segoe UI", "Helvetica Neue", Arial, sans-serif';   // the Fitness charts use these two
   var IMG_MONO = 'Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
 
   // Cuts a string down with an ellipsis until it fits the given width.
@@ -1545,399 +1539,121 @@
     return t.replace(/\s+$/, '') + '…';
   }
 
-  // A smoothed line through a series, x = plan position, plus an optional
-  // gradient area beneath. Nulls break the line so gaps stay gaps.
-  function ribbonPoints(samples, key, win, W, total, mapY){
-    var sm = smoothSeries(samples, key, win), pts = [];
-    for(var i = 0; i < sm.length; i++){
-      if(sm[i] === null) continue;
-      pts.push({x: (samples[i].p / total) * W, y: mapY(sm[i])});
-    }
-    return pts;
-  }
-  function ribbonPath(ctx, pts){
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for(var j = 1; j < pts.length - 1; j++){
-      var mx = (pts[j].x + pts[j + 1].x) / 2, my = (pts[j].y + pts[j + 1].y) / 2;
-      ctx.quadraticCurveTo(pts[j].x, pts[j].y, mx, my);
-    }
-    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-  }
-
-  // Brand blue, everywhere on the poster.
-  var IMG_ACCENT = '#6E8BFF';        // focus slices, focus zone tag
-  var IMG_BLOCK = '#6479E6';         // the power blocks: a tad darker than the accent
-  var IMG_HR = '#FF453A';
-  function imgMix(h1, h2, t){
-    var a = h1.replace('#', ''), b = h2.replace('#', '');
-    function ch(s, i){ return parseInt(s.slice(i, i + 2), 16); }
-    var r = Math.round(ch(a, 0) + (ch(b, 0) - ch(a, 0)) * t);
-    var g = Math.round(ch(a, 2) + (ch(b, 2) - ch(a, 2)) * t);
-    var bl = Math.round(ch(a, 4) + (ch(b, 4) - ch(a, 4)) * t);
-    return '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
-  }
-
-  // The effort plot: solid power blocks in the brand blue, on a floor, with
-  // the Coggan zone bands behind for a y-axis, and the HR line over the top.
-  // One colour, one shape — the pie below it is the same blue, so the big
-  // slice reads as these blocks summed.
-  function drawRibbon(ctx, ox, oy, W, H, focusZone){
-    var total = liveState.totalSeconds, samples = liveState.samples;
-    ctx.save();
-    ctx.translate(ox, oy);
-
-    // Power scale: 40% at the floor up to whatever the ride (or plan) peaked.
-    var peak = 100;
-    var f = rideFtp();
-    samples.forEach(function(s){ if(s.power !== null) peak = Math.max(peak, s.power / f * 100); });
-    liveState.flat.forEach(function(s){ if(s.pct !== null) peak = Math.max(peak, s.pct, s.pctEnd || 0); });
-    var pmin = 40, pmax = Math.max(120, Math.ceil((peak + 8) / 5) * 5);
-    function yPct(pct){ return H - Math.max(0, Math.min(1, (pct - pmin) / (pmax - pmin))) * H; }
-    function pMap(w){ return yPct(f > 0 ? w / f * 100 : 0); }
-
-    // Zone bands: hairlines at the boundaries, a tag at the left edge, the
-    // focus zone's tag in the accent so axis, blocks and slice agree.
-    ctx.font = '700 24px ' + IMG_SANS;
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    var lo = pmin;
-    POWER_PIE_ZONES.forEach(function(z, i){
-      var hi = z.hi === null ? pmax : Math.min(z.hi, pmax);
-      if(hi <= lo) return;
-      var y1 = yPct(hi), y0 = yPct(lo);
-      if(i > 0){
-        ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
-      }
-      if(y0 - y1 > 26){
-        ctx.fillStyle = i === focusZone ? IMG_ACCENT : 'rgba(255,255,255,0.55)';
-        ctx.fillText(z.z, -14, (y0 + y1) / 2);
-      }
-      lo = hi;
-    });
-
-    // The blocks, as a single shape so there are no seams at the edges.
-    var pwr = ribbonPoints(samples, 'power', 25, W, total, pMap);
-    if(pwr.length > 1){
-      var g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, imgMix(IMG_BLOCK, '#FFFFFF', 0.12));
-      g.addColorStop(0.5, IMG_BLOCK);
-      g.addColorStop(1, shadeHex(IMG_BLOCK, 0.68));
-      ctx.beginPath(); ribbonPath(ctx, pwr);
-      ctx.lineTo(pwr[pwr.length - 1].x, H); ctx.lineTo(pwr[0].x, H); ctx.closePath();
-      ctx.fillStyle = g; ctx.fill();
-      // a light top edge, so the blocks read as lit solids like the pie faces
-      ctx.beginPath(); ribbonPath(ctx, pwr);
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
-    }
-
-    // Floor: a baseline and a soft plinth, so the plot sits on the same ground
-    // as the pies rather than dissolving into the background.
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.stroke();
-    var fl = ctx.createLinearGradient(0, H, 0, H + 56);
-    fl.addColorStop(0, 'rgba(255,255,255,0.07)'); fl.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = fl; ctx.fillRect(0, H, W, 56);
-
-    // HR on its own range, sitting in the upper band — the one signal colour.
-    var hrs = samples.map(function(s){ return s.hr; }).filter(function(v){ return v !== null; });
-    if(hrs.length > 30){
-      var hlo = Math.min.apply(null, hrs) - 4, hhi = Math.max.apply(null, hrs) + 4;
-      var hr = ribbonPoints(samples, 'hr', 15, W, total, function(v){ return H - 10 - ((v - hlo) / (hhi - hlo)) * (H - 20); });
-      if(hr.length > 1){
-        ctx.beginPath(); ribbonPath(ctx, hr);
-        ctx.strokeStyle = IMG_HR; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
-      }
-    }
-    ctx.restore();
-  }
-
-  // The headline is the workout's structure with the percentages turned into
-  // the rider's actual watts — "5 × 6 min @ 207 W" says more on a feed than
-  // "@ 94%" does, and the name is on the Strava post already.
+  // ---- share image ----
+  // A 4:3 PNG for Strava and friends, drawn like the ride screen: the whole
+  // image is the workout's zone colour and the ride time is the giant number,
+  // so it still reads when a feed shows it at a fifth of this size. Always the
+  // light theme's colours, so posts look the same whichever theme is on.
+  var SHARE_COLORS = {recovery:'#CFC2A6', endurance:'#5877B8', tempo:'#5FAE4B', sweetspot:'#FFC02B', threshold:'#F27A1A', vo2:'#D4263A', anaerobic:'#85308A', test:'#85308A'};
+  var SHARE_WHITE = /^(endurance|vo2|anaerobic|test)$/;   // white ink on these, dark on the rest
   function structureHeadline(wo){
     if(!wo) return '';
     var f = rideFtp();
     if(wo.test || !f) return wo.short || '';
-    return String(wo.short || '').replace(/(\d+)%/g, function(m, p){ return Math.round(f * p / 100) + ' W'; });
+    return String(wo.short || '').replace(/(\d+)%/g, function(m, p){ return Math.round(f * p / 100) + ' W'; }).replace(/ — /g, ': ').replace(/ ?@ ?/g, ' at ');
   }
-
-  // Letter-spaced centred text. Canvas has no tracking of its own, and the
-  // subtitle needs it to read as a label rather than a word.
-  function trackedText(ctx, text, cx, y, track){
-    var chars = text.split('');
-    var widths = chars.map(function(ch){ return ctx.measureText(ch).width; });
-    var total = widths.reduce(function(a, b){ return a + b; }, 0) + track * (chars.length - 1);
-    var x = cx - total / 2, prev = ctx.textAlign;
-    ctx.textAlign = 'left';
-    chars.forEach(function(ch, i){ ctx.fillText(ch, x, y); x += widths[i] + track; });
-    ctx.textAlign = prev;
+  // The Taaco wordmark in any ink. Null if it can't be drawn; the image goes out without it.
+  async function shareLogo(w, h, ink){
+    try{
+      var url = getComputedStyle(document.querySelector('.wordmark')).getPropertyValue('--word').trim().replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+      var img = new Image(), c = document.createElement('canvas'), x = c.getContext('2d');
+      img.src = url;
+      await img.decode();
+      c.width = w; c.height = h;
+      x.drawImage(img, 0, 0, w, h);
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = ink; x.fillRect(0, 0, w, h);
+      return c;
+    }catch(e){ return null; }
   }
+  async function buildShareImage(){
+    var W = 2000, H = 1500, pad = 100, room = W - pad * 2, skyTop = 1170, sky = H - skyTop;
+    var wo = liveState.workout, zone = (wo && wo.zone) || liveState.zone, S = computeSummary(liveState.samples), R = riddenBlocks();
+    if(!SHARE_COLORS[zone]) zone = 'recovery';
+    var ink = SHARE_WHITE.test(zone) ? '#FFFFFF' : '#14140F';
+    var c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = W; c.height = H;
+    function head(px){ x.font = '400 ' + px + 'px "Big Shoulders", Inter, Impact, sans-serif'; }
+    function sans(px){ x.font = '500 ' + px + 'px ' + IMG_MONO; }
+    try{ await Promise.all([document.fonts.load('400 100px "Big Shoulders"'), document.fonts.load('500 40px Inter')]); }catch(e){}
+    x.fillStyle = SHARE_COLORS[zone]; x.fillRect(0, 0, W, H);
+    x.fillStyle = ink; x.textBaseline = 'alphabetic';
 
-  // Multiply a hex colour towards black (f<1) for the extruded pie wall.
-  function shadeHex(hex, f){
-    var c = String(hex).replace('#', '');
-    if(c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
-    var r = Math.round(parseInt(c.slice(0, 2), 16) * f);
-    var g = Math.round(parseInt(c.slice(2, 4), 16) * f);
-    var b = Math.round(parseInt(c.slice(4, 6), 16) * f);
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
-  }
+    var logoW = 210, logoH = 142, logo = await shareLogo(logoW, logoH, ink);
+    if(logo) x.drawImage(logo, W - pad - logoW, 84);
 
-  // One elliptical disc of wedges. Used for both the extrusion and the top.
-  function pieWedges(ctx, cx, cy, rx, ry, slices, total, colorFn){
-    var a = -Math.PI / 2;
-    slices.forEach(function(s, i){
-      if(!s.sec) return;
-      var frac = s.sec / total, a2 = a + frac * 2 * Math.PI;
-      ctx.beginPath();
-      if(frac >= 0.999){
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      } else {
-        ctx.moveTo(cx, cy);
-        ctx.ellipse(cx, cy, rx, ry, 0, a, a2);
-        ctx.closePath();
-      }
-      ctx.fillStyle = colorFn(s, i);
-      ctx.fill();
-      a = a2;
-    });
-  }
+    // Name, then what the session was and when.
+    var name = wo ? wo.name : 'Indoor ride', px = 170, nameRoom = room - logoW - 60;
+    head(px);
+    while(px > 90 && x.measureText(name).width > nameRoom){ px -= 5; head(px); }
+    x.fillText(fitText(x, name, nameRoom), pad, 213);
+    var day = new Date(liveState.startDateMs || Date.now()).toLocaleDateString('en-AU', {weekday:'short', day:'numeric', month:'short', year:'numeric'}).replace(/,/g, '');
+    sans(42);
+    x.fillText(fitText(x, [structureHeadline(wo), day].filter(Boolean).join(', '), room), pad, 287);
 
-  // A chunky 3D pie: the disc redrawn downwards in a darker shade builds the
-  // side wall, then the lit top face goes over it. Drawing bottom-up means the
-  // back of the extrusion is covered without any depth sorting.
-  // `opts.tint` darkens the lit top face and `opts.gloss` sets the highlight
-  // strength. The exported image dials both down so the pies don't outshout
-  // the effort ribbon; the summary keeps them at full strength, where there's
-  // no ribbon to compete with.
-  function drawPie3d(ctx, cx, cy, rx, ry, depth, slices, total, focusIdx, opts){
-    opts = opts || {};
-    var tint = opts.tint != null ? opts.tint : 1;
-    var gloss = opts.gloss != null ? opts.gloss : 0.22;
-    for(var d = depth; d >= 1; d--){
-      var f = (0.42 + 0.12 * (1 - d / depth)) * tint;
-      pieWedges(ctx, cx, cy + d, rx, ry, slices, total, function(s){ return shadeHex(s.color, f); });
-    }
-    pieWedges(ctx, cx, cy, rx, ry, slices, total, function(s){
-      return tint === 1 ? s.color : shadeHex(s.color, tint);
-    });
+    // Ride time, as big as the width allows.
+    var time = mmss(S.duration);
+    head(700);
+    px = Math.min(700, Math.floor(700 * room / x.measureText(time).width));
+    head(px);
+    var m = x.measureText(time), tall = m.actualBoundingBoxAscent;
+    x.fillText(time, pad + m.actualBoundingBoxLeft, 340 + (560 + tall) / 2);
 
-    // Hairline between wedges, so neighbouring zones stay distinct.
-    var a = -Math.PI / 2;
-    ctx.strokeStyle = 'rgba(10,12,17,0.55)';
-    ctx.lineWidth = Math.max(1, rx * 0.011);
-    slices.forEach(function(s){
-      if(!s.sec) return;
-      var frac = s.sec / total, a2 = a + frac * 2 * Math.PI;
-      if(frac < 0.999){
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + rx * Math.cos(a), cy + ry * Math.sin(a));
-        ctx.stroke();
-      }
-      a = a2;
+    var at = pad;
+    [['Normalised', S.np, 'W'], ['Heart rate', S.avgHr, 'bpm'], ['Max heart rate', S.maxHr, 'bpm'], ['Training stress', S.tss, '']].forEach(function(r){
+      if(r[1] === null || r[1] === undefined) return;
+      sans(38);
+      x.fillText(r[0], at, 965);
+      var wide = x.measureText(r[0]).width, unit = r[2] ? x.measureText(r[2]).width + 10 : 0;
+      head(120);
+      var w = x.measureText(r[1]).width;
+      x.fillText(r[1], at - 2, 1084);
+      sans(38);
+      if(r[2]) x.fillText(r[2], at + w + 10, 1084);
+      at += Math.max(wide, w + unit) + 150;
     });
 
-    // Gloss: a soft highlight across the upper-left of the top face.
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
-    var gl = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx * 0.4, cy + ry);
-    gl.addColorStop(0, 'rgba(255,255,255,' + gloss + ')');
-    gl.addColorStop(0.55, 'rgba(255,255,255,' + (gloss * 0.18).toFixed(3) + ')');
-    gl.addColorStop(1, 'rgba(0,0,0,0.16)');
-    ctx.fillStyle = gl;
-    ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
-    ctx.restore();
-
-    // Labels are sized from the radius, so the same renderer serves the big
-    // exported pie and the small one in the summary.
-    var fPct = rx * 0.223, fZone = rx * 0.158, fOther = rx * 0.187;
-    var a3 = -Math.PI / 2;
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    // Ink on the zone-coloured summary pies; white with a soft shadow on the
-    // exported poster, where the slices are blue and slate.
-    if(opts.whiteLabels){
-      ctx.fillStyle = '#FFFFFF';
-      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
-    } else {
-      ctx.fillStyle = '#0A0C11';
-    }
-    slices.forEach(function(s, i){
-      if(!s.sec){ return; }
-      var frac = s.sec / total, a2 = a3 + frac * 2 * Math.PI, mid = (a3 + a2) / 2;
-      var pct = Math.round(frac * 100);
-      var lx = cx + rx * 0.58 * Math.cos(mid), ly = cy + ry * 0.58 * Math.sin(mid);
-      if(i === focusIdx && pct >= 12){
-        // The zone that matters gets the full readout.
-        ctx.font = '800 ' + fPct.toFixed(1) + 'px ' + IMG_SANS;
-        ctx.fillText(pct + '%', lx, ly - rx * 0.079);
-        ctx.font = '800 ' + fZone.toFixed(1) + 'px ' + IMG_SANS;
-        ctx.fillText(s.z, lx, ly + rx * 0.10);
-      } else if(pct >= 6){
-        // The rest name their zone rather than their share: the zone is the
-        // useful fact, and "Z2" fits where a percentage would be tight.
-        ctx.font = '800 ' + fOther.toFixed(1) + 'px ' + IMG_SANS;
-        ctx.fillText(s.z, lx, ly);
-      }
-      a3 = a2;
+    // The ride: one block per lap at its average power, as on the summary.
+    var f = rideFtp(), top = f ? f * 1.2 : 1, gap = 5;
+    R.list.forEach(function(l){ if(l.avg) top = Math.max(top, l.avg); });
+    R.list.forEach(function(l){
+      var x0 = l.start / R.total * W + (l.start ? gap / 2 : 0), x1 = Math.max(l.end / R.total * W - (l.end < R.total ? gap / 2 : 0), x0 + 1);
+      var tallB = Math.max(4, (R.hasPower ? (l.avg || 0) / top : blockFrac(l.pct)) * sky);
+      x.globalAlpha = l.work ? 0.32 : 0.16;
+      x.fillStyle = '#14140F';
+      x.fill(new Path2D(blockPath({x0:x0, x1:x1, y:H - tallB, r:Math.min(10, (x1 - x0) / 2, tallB / 2)}, H)));
+      x.globalAlpha = 1;
+      if(!l.work || !l.avg) return;
+      var text = Math.round(l.avg) + ' W';
+      head(64);
+      if(x1 - x0 < x.measureText(text).width + 24 || tallB < 130) return;
+      x.fillStyle = ink; x.textAlign = 'center';
+      x.fillText(text, (x0 + x1) / 2, H - 36);
+      x.textAlign = 'left';
     });
-    ctx.restore();
-  }
-
-  // Heading, pie and a caption naming the dominant zone. `caption` is the
-  // rider's own name for the effort (the workout's zone for power, the HR
-  // zone's name for heart rate); the line under it says which Coggan zone
-  // that landed in, so the two vocabularies meet instead of competing.
-  function drawPieBlock(ctx, cx, cy, rx, ry, depth, heading, slices, total, focusIdx, opts, caption){
-    // Ground shadow, so the pie sits the way the plot does.
-    var gy = cy + depth + 12;
-    var sh = ctx.createRadialGradient(cx, gy, 10, cx, gy, rx * 1.15);
-    sh.addColorStop(0, 'rgba(0,0,0,0.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.save();
-    ctx.translate(0, gy); ctx.scale(1, 0.32); ctx.translate(0, -gy);
-    ctx.fillStyle = sh; ctx.fillRect(cx - rx * 1.3, gy - rx * 1.3, rx * 2.6, rx * 2.6);
-    ctx.restore();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#7E869E';
-    ctx.font = '700 38px ' + IMG_SANS;
-    // Sits just above the top face. `depth` extrudes downwards, so it must not
-    // be subtracted here — doing so pushed the heading up into the ribbon.
-    trackedText(ctx, heading, cx, cy - ry - 48, 6);
-
-    drawPie3d(ctx, cx, cy, rx, ry, depth, slices, total, focusIdx, opts);
-
-    var f = slices[focusIdx];
-    if(f && f.sec){
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#8FA6FF';
-      ctx.font = '800 46px ' + IMG_SANS;
-      trackedText(ctx, (caption || f.label).toUpperCase(), cx, cy + ry + depth + 90, 3);
-      ctx.fillStyle = '#7E869E';
-      ctx.font = '600 36px ' + IMG_SANS;
-      trackedText(ctx, Math.round(f.sec / 60) + ' MIN IN ' + f.z, cx, cy + ry + depth + 140, 2);
+    var hr = pulsePath(W, sky, 3);
+    if(hr){
+      x.translate(0, skyTop);
+      x.strokeStyle = ink; x.lineWidth = 9; x.lineJoin = x.lineCap = 'round';
+      x.stroke(new Path2D(hr));
     }
-  }
-
-  // ---- share image (the "Monolith" poster): chunky title, one effort plot,
-  // big AVG/MAX HR + ride stats. The plot style is the rider's choice. ----
-  var IMG_STYLE_KEY = 'ftpPlan_imgStyle_v1';
-  var IMG_STYLES = ['bars', 'blocks', 'skyline', 'matrix'];
-  function imgStyle(){ try{ var v = localStorage.getItem(IMG_STYLE_KEY); return IMG_STYLES.indexOf(v) >= 0 ? v : 'blocks'; }catch(e){ return 'blocks'; } }
-
-  // Downsample the ride to N columns of normalised power (0..1 against an FTP
-  // ceiling) and HR (0..1 against its own min/max). `work` flags the hard bins.
-  function imgBins(samples, N, f){
-    var n = samples.length, i, k, peak = 100;
-    for(i = 0; i < n; i++){ if(samples[i].power != null) peak = Math.max(peak, samples[i].power / f * 100); }
-    var pmax = Math.max(125, Math.ceil((peak + 8) / 5) * 5);
-    var hrs = []; for(i = 0; i < n; i++){ if(samples[i].hr != null) hrs.push(samples[i].hr); }
-    var hlo = hrs.length ? Math.min.apply(null, hrs) - 4 : 0, hhi = hrs.length ? Math.max.apply(null, hrs) + 4 : 1;
-    var bins = [];
-    for(i = 0; i < N; i++){
-      var a = Math.floor(i / N * n), b = Math.max(a + 1, Math.floor((i + 1) / N * n)), ps = 0, pc = 0, hs = 0, hc = 0;
-      for(k = a; k < b; k++){ var s = samples[k]; if(s){ if(s.power != null){ ps += s.power; pc++; } if(s.hr != null){ hs += s.hr; hc++; } } }
-      var pctF = pc ? (ps / pc) / f * 100 : 0;
-      bins.push({ p: Math.max(0, Math.min(1, (pctF - 18) / (pmax - 18))), hr: hc ? (hs / hc - hlo) / (hhi - hlo) : null, work: pctF >= 74 });
-    }
-    return bins;
-  }
-
-  function imgPlot(ctx, style, px, py, pw, ph, bins, accent){
-    var N = bins.length, base = py + ph, A = accent, LINE = '#EFEDE6', DIM = '#2A2D36', i, k, c, r;
-    function baseline(){ ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, base); ctx.lineTo(px + pw, base); ctx.stroke(); }
-    function hrLine(){
-      var any = false; for(i = 0; i < N; i++) if(bins[i].hr != null){ any = true; break; }
-      if(!any) return;
-      ctx.beginPath(); var started = false;
-      for(i = 0; i < N; i++){ if(bins[i].hr == null) continue; var x = px + (i + 0.5) / N * pw, y = base - bins[i].hr * (ph - 26) - 14; if(!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y); }
-      ctx.strokeStyle = LINE; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
-    }
-    if(style === 'bars'){
-      var bw = pw / N;
-      for(i = 0; i < N; i++){ var bh = bins[i].p * ph; ctx.fillStyle = bins[i].work ? A : DIM; ctx.fillRect(px + i * bw, base - bh, Math.max(1, bw - 2), bh); }
-      baseline(); hrLine();
-    } else if(style === 'blocks'){
-      ctx.fillStyle = '#15171F'; ctx.fillRect(px, base - ph * 0.5, pw, ph * 0.5);
-      i = 0;
-      while(i < N){ var j = i; while(j < N && bins[j].work === bins[i].work) j++; if(bins[i].work){ var mx = 0; for(k = i; k < j; k++) mx = Math.max(mx, bins[k].p); var bx = px + i / N * pw, bwn = (j - i) / N * pw, bhn = mx * ph; roundRect(ctx, bx + 6, base - bhn, Math.max(4, bwn - 12), bhn, 12); ctx.fillStyle = A; ctx.fill(); } i = j; }
-      baseline(); hrLine();
-    } else if(style === 'skyline'){
-      ctx.beginPath(); ctx.moveTo(px, base);
-      for(i = 0; i < N; i++) ctx.lineTo(px + i / (N - 1) * pw, base - bins[i].p * ph);
-      ctx.lineTo(px + pw, base); ctx.closePath(); ctx.globalAlpha = 0.92; ctx.fillStyle = A; ctx.fill(); ctx.globalAlpha = 1;
-      baseline(); hrLine();
-    } else {   // matrix — an LED meter, HR as a bright dotted trace
-      var cols = 58, rows = 15, cw = pw / cols, rh = ph / rows, rad = Math.min(cw, rh) * 0.3;
-      for(c = 0; c < cols; c++){
-        var bn = bins[Math.min(N - 1, Math.floor(c / cols * N))], fill = Math.round(bn.p * rows);
-        for(r = 0; r < rows; r++){ var cy = base - rh * (r + 0.5), cx = px + cw * (c + 0.5); ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 6.2832); ctx.fillStyle = r < fill ? (bn.work ? A : '#3A3F55') : '#181A22'; ctx.fill(); }
-        if(bn.hr != null){ var hy = base - bn.hr * (ph - 26) - 14; ctx.beginPath(); ctx.arc(px + cw * (c + 0.5), hy, 9, 0, 6.2832); ctx.fillStyle = LINE; ctx.fill(); }
-      }
-    }
-  }
-
-  function buildSummaryImage(style){
-    style = IMG_STYLES.indexOf(style) >= 0 ? style : imgStyle();
-    var c = document.createElement('canvas'); c.width = IMG_W; c.height = IMG_H;
-    var ctx = c.getContext('2d');
-    var pad = 110, W = IMG_W - pad * 2;
-    var samples = liveState.samples, wo = liveState.workout, f = rideFtp() || 250;
-    var S = computeSummary(samples);
-    var zone = (wo && wo.zone) || liveState.zone;
-    var accent = (zone && !(wo && wo.test) && ZONES[zone] && ZONES[zone].hex) || IMG_ACCENT;
-
-    ctx.fillStyle = '#0C0D10'; ctx.fillRect(0, 0, IMG_W, IMG_H);
-
-    // Title — the ride's name, chunky; shrinks to fit the frame.
-    ctx.fillStyle = '#F2F1EC'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    var name = (wo ? wo.name : 'Indoor ride').toUpperCase();
-    var ts = 196; ctx.font = '900 ' + ts + 'px "Arial Black", ' + IMG_SANS;
-    while(ts > 92 && ctx.measureText(name).width > W){ ts -= 6; ctx.font = '900 ' + ts + 'px "Arial Black", ' + IMG_SANS; }
-    ctx.fillText(fitText(ctx, name, W), pad, 332);
-
-    // Effort plot (the rider's chosen style) with the HR line over it.
-    imgPlot(ctx, style, pad, 452, W, 560, imgBins(samples, 150, f), accent);
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(pad, 1116); ctx.lineTo(IMG_W - pad, 1116); ctx.stroke();
-
-    // Big AVG / MAX heart rate.
-    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    var avgT = S.avgHr != null ? '' + S.avgHr : '—', maxT = S.maxHr != null ? '' + S.maxHr : '—';
-    ctx.font = '900 184px "Arial Black", ' + IMG_SANS;
-    ctx.fillStyle = accent; ctx.fillText(avgT, pad, 1322);
-    var aw = ctx.measureText(avgT).width;
-    ctx.fillStyle = '#F2F1EC'; ctx.fillText(maxT, pad + aw + 100, 1322);
-    ctx.font = '700 32px ' + IMG_MONO; ctx.fillStyle = '#6B7180';
-    ctx.fillText('AVG BPM', pad + 8, 1376);
-    ctx.fillText('MAX BPM', pad + aw + 108, 1376);
-
-    // Ride stats, right.
-    ctx.textAlign = 'right'; ctx.font = '800 52px ' + IMG_MONO; ctx.fillStyle = '#F2F1EC';
-    ctx.fillText(mmss(S.duration) + '  ·  ' + (S.np != null ? S.np : '—') + 'W  ·  TSS ' + (S.tss != null ? S.tss : '—'), IMG_W - pad, 1300);
     return c;
   }
 
-  // Share image: one tap exports the Bars-style 4:3 PNG — no style picker, so social posts stay uniform.
-  if(els.openShareBtn) els.openShareBtn.addEventListener('click', function(){
-    var label = this.querySelector('.open-share-label');
+  // One tap, one look, so posts stay uniform.
+  if(els.openShareBtn) els.openShareBtn.addEventListener('click', async function(){
+    var btn = this, label = btn.querySelector('.open-share-label'), name = exportBasename() + '.png';
+    if(btn.disabled) return;
+    btn.disabled = true;
     try{
-      var canvas = buildSummaryImage('bars');
-      var name = exportBasename() + '.png';
-      if(canvas.toBlob){
-        canvas.toBlob(function(blob){ downloadBinary(blob, name, 'image/png'); }, 'image/png');
-      } else {
-        var a = document.createElement('a');
-        a.href = canvas.toDataURL('image/png'); a.download = name;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      }
+      var canvas = await buildShareImage();
+      var blob = await new Promise(function(done){ canvas.toBlob(done, 'image/png'); });
+      if(!blob) throw new Error('No image');
+      downloadBinary(blob, name, 'image/png');
+      if(label) label.textContent = 'Share image';
     }catch(e){
       console.error('Image export failed:', e);
       if(label) label.textContent = 'Image export failed';
     }
+    btn.disabled = false;
   });
